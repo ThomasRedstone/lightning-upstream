@@ -354,6 +354,17 @@ ApplicationWindow {
         }
     }
 
+    // On-screen-keyboard inset. A phone keyboard covers the bottom of the
+    // window, where the composer lives. Insetting the content roots, rather
+    // than each surface, moves the composer, its pickers and Settings
+    // together. Popups on the window overlay are NOT covered and need their
+    // own handling. Qt 6 reports keyboardRectangle in logical pixels; if the
+    // inset is doubled or halved on a device, devicePixelRatio is the suspect.
+    readonly property real keyboardInset:
+        Qt.inputMethod.visible
+        ? Math.max(0, Qt.inputMethod.keyboardRectangle.height)
+        : 0
+
     // The window is the only thing that knows its own size, so it is the
     // only writer of FormFactor; everything else reads.
     Binding {
@@ -515,8 +526,10 @@ ApplicationWindow {
         id: pageLoader
         objectName: "pageLoader"
         anchors.fill: parent
-        anchors.bottomMargin:
-            (voiceDockFallback.visible ? voiceDockFallback.height : 0)
+        // Lift the whole chat shell clear of the on-screen keyboard. Zero
+        // on any window without one, so desktop geometry is unchanged.
+        anchors.bottomMargin: window.keyboardInset
+            + (voiceDockFallback.visible ? voiceDockFallback.height : 0)
             + (sharedPlaybackDock.visible ? sharedPlaybackDock.height : 0)
 
         Keys.onSpacePressed: (event) => window.toggleAudibleMedia(event)
@@ -588,8 +601,8 @@ ApplicationWindow {
         id: settingsViewLoader
         objectName: "settingsViewLoader"
         anchors.fill: parent
-        anchors.bottomMargin:
-            (voiceDockFallback.visible ? voiceDockFallback.height : 0)
+        anchors.bottomMargin: window.keyboardInset
+            + (voiceDockFallback.visible ? voiceDockFallback.height : 0)
             + (sharedPlaybackDock.visible ? sharedPlaybackDock.height : 0)
         Keys.onSpacePressed: (event) => window.toggleAudibleMedia(event)
         property bool warm: false
