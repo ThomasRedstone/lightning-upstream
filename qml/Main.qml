@@ -12,7 +12,11 @@ ApplicationWindow {
                                                && startupGeometry.height > 0
     width: hasStartupGeometry ? startupGeometry.width : 1100
     height: hasStartupGeometry ? startupGeometry.height : 720
-    minimumWidth: 640
+    // Convergence: the floor is now a phone, not the desktop shell's own
+    // minimum. Dragging a desktop window below FormFactor.compactMaxWidth
+    // is the cheapest way to exercise the single-column layout without a
+    // device, so the window has to be allowed to get there.
+    minimumWidth: 360
     minimumHeight: 360
 
     // Start hidden, compute the position once, assign it imperatively, then
@@ -348,6 +352,19 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    // The window is the only thing that knows its own size, so it is the
+    // only writer of FormFactor; everything else reads.
+    Binding {
+        target: FormFactor
+        property: "windowWidth"
+        value: window.width
+    }
+    Binding {
+        target: FormFactor
+        property: "windowHeight"
+        value: window.height
     }
 
     Binding {

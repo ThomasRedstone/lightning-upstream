@@ -13,6 +13,8 @@ Item {
     signal discoverRoomsRequested()
     signal discoverAddressRequested()
     signal replacePaneRequested(string paneId)
+    // Single-column back navigation, forwarded from the pane's room header.
+    signal backRequested()
 
     readonly property int paneCount: app.panes ? app.panes.count : 0
     readonly property int narrowPaneThreshold: AppTheme.scaled(360)
@@ -273,6 +275,7 @@ Item {
                         (query) => root.searchAllRoomsRequested(query)
                     onDiscoverRoomsRequested: root.discoverRoomsRequested()
                     onDiscoverAddressRequested: root.discoverAddressRequested()
+                    onBackRequested: root.backRequested()
                 }
 
                 Rectangle {

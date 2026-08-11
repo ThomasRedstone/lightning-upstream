@@ -133,6 +133,9 @@ Rectangle {
     signal searchAllRoomsRequested(string query)
     signal discoverRoomsRequested()
     signal discoverAddressRequested()
+    // The room header's back button, present only in single-column mode.
+    // MainScreen owns what "back" means; the pane does not know it is a page.
+    signal backRequested()
 
     property var currentRoom: ({})
     property int spacesTick: 0
@@ -1498,6 +1501,7 @@ Rectangle {
                                  - (startVoiceCallButton.offered
                                     ? spacing + callFormatChevron.implicitWidth
                                       - AppTheme.spacing4 : 0)
+                                 - (FormFactor.compact ? 34 + spacing : 0)
                                  - 2 * spacing
                                  - identityFloor
                     return Math.max(
@@ -1520,6 +1524,16 @@ Rectangle {
                     }, header)
                 }
 
+                // Single-column back navigation. Absent at every width where
+                // the room list is visible beside the timeline, so the
+                // desktop header is unchanged.
+                IconButton {
+                    objectName: "compactBackButton"
+                    visible: FormFactor.compact
+                    iconName: "arrow_back"
+                    Accessible.name: qsTr("Back to conversations")
+                    onClicked: root.backRequested()
+                }
                 Avatar {
                     id: roomHeaderAvatar
                     objectName: "roomHeaderAvatar"

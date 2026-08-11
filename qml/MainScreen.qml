@@ -128,6 +128,37 @@ Item {
         return false
     }
 
+
+    // ── Convergent shell state ────────────────────────────────────────────
+    // At compact width only one column fits, so the three panes become
+    // pages instead. The panes themselves are untouched: they are the same
+    // components in the same SplitView, and only their `visible` state
+    // changes. Nothing is re-parented and nothing is reloaded, so a rotation
+    // or a window resize costs no state — the timeline keeps its position,
+    // the composer keeps its draft.
+    //
+    // At medium and expanded width every pane is visible and this state is
+    // inert, which is why the desktop layout is unchanged.
+    readonly property bool singleColumn: FormFactor.compact
+    property string compactPage: "rooms"   // "rooms" | "timeline"
+
+    function goBack() { shellRoot.compactPage = "rooms" }
+
+    // Selecting a room is what navigates forward. The room list, the quick
+    // switcher and a notification click all set app.currentRoomId, so
+    // watching the property covers every entry point without any of them
+    // needing to know the shell is in single-column mode.
+    Connections {
+        target: app
+        // Closing the room (Escape, app.navigateBack) returns to the list
+        // rather than leaving a phone on the Home surface behind it.
+        function onCurrentRoomIdChanged() {
+            if (!shellRoot.singleColumn)
+                return
+            shellRoot.compactPage = app.currentRoomId !== "" ? "timeline" : "rooms"
+        }
+    }
+
     Shortcut {
         enabled: !app.appLock.locked
         sequences: {
@@ -841,10 +872,13 @@ Item {
             }
         }
 
+        // In single-column mode the rail shares the rooms page and is hidden
+        // on the timeline page, where the room needs the full width.
         SpacesRail {
             id: spacesRail
             objectName: "spacesRail"
             visible: app.settings.spacesRailVisible
+                     && (!shellRoot.singleColumn || shellRoot.compactPage === "rooms")
             SplitView.preferredWidth: app.settings.spacesRailWidth
             SplitView.minimumWidth:
                 Math.max(AppTheme.compactDensity ? 62
@@ -890,9 +924,17 @@ Item {
             id: roomsPanel
             objectName: "roomsPanel"
             visible: app.settings.roomListVisible
+                     && (!shellRoot.singleColumn || shellRoot.compactPage === "rooms")
+            // fillWidth, not preferredWidth, carries the compact layout:
+            // SplitView ASSIGNS preferredWidth when the user drags a handle,
+            // and that assignment destroys any binding on it. The desktop
+            // clamp would also stop the list filling a phone screen, so
+            // single-column mode lifts it and takes what is left beside the
+            // rail.
+            SplitView.fillWidth:      shellRoot.singleColumn
             SplitView.preferredWidth: app.settings.roomListWidth
-            SplitView.minimumWidth:   app.settings.roomListMinWidth
-            SplitView.maximumWidth:   560
+            SplitView.minimumWidth:   shellRoot.singleColumn ? 0 : app.settings.roomListMinWidth
+            SplitView.maximumWidth:   shellRoot.singleColumn ? shellRoot.width : 560
             onMessageSearchRequested: messageSearchDialog.openDialog()
             onWidthChanged: if (!SplitView.view.resizing && widthSaver.dragged)
                                 widthSaver.restart()
@@ -914,7 +956,8 @@ Item {
                 property bool dragged: false
                 onTriggered: {
                     dragged = false
-                    if (!roomsPanel.visible || roomsPanel.width <= 0)
+                    if (!roomsPanel.visible || roomsPanel.width <= 0
+                            || shellRoot.singleColumn)
                         return
                     const chosen = Math.round(roomsPanel.width)
                     if (chosen < app.settings.roomListSnapThreshold) {
@@ -935,8 +978,11 @@ Item {
 
         ColumnLayout {
             id: timelineColumn
+            visible: !shellRoot.singleColumn || shellRoot.compactPage === "timeline"
             SplitView.fillWidth: true
-            SplitView.minimumWidth: 320
+            // The 320px floor is a desktop constraint; on a phone the pane IS
+            // the window, so it comes off or the timeline overflows the screen.
+            SplitView.minimumWidth: shellRoot.singleColumn ? 0 : 320
             spacing: 0
 
             RoomTabBar {
@@ -959,6 +1005,9 @@ Item {
                     quickSwitcher.replacePaneId = paneId
                     quickSwitcher.open()
                 }
+                // Single-column back navigation; inert at wider widths, where
+                // the pane never shows the button that emits this.
+                onBackRequested: shellRoot.goBack()
             }
         }
     }

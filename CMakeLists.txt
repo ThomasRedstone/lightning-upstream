@@ -1770,6 +1770,7 @@ set(APP_QML_FILES
     # Room and Space topics: selectable, links clickable.
     qml/TopicText.qml
     qml/AppTheme.qml
+    qml/FormFactor.qml
 )
 
 # Development-only demo control panel, added only when the demo option is on.
@@ -1794,7 +1795,8 @@ foreach(_qml_file IN LISTS APP_QML_FILES)
 endforeach()
 
 # AppTheme is a singleton; mark it so `pragma Singleton` is honored across
-# the module import boundary.
+# the module import boundary. FormFactor is the same arrangement for the
+# convergent shell's size classes.
 set_source_files_properties(qml/AppTheme.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # DownloadNotices arbitrates which surface shows a download's notice.
@@ -1802,6 +1804,8 @@ set_source_files_properties(qml/DownloadNotices.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # MotionPolicy is the one rule every animated image follows.
 set_source_files_properties(qml/MotionPolicy.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/FormFactor.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/SpoilerState.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -3906,6 +3910,23 @@ if(BUILD_TESTING)
     target_link_libraries(storm-band-qml-test PRIVATE Qt6::Test)
     add_test(NAME storm-band-qml COMMAND storm-band-qml-test)
     set_tests_properties(storm-band-qml PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Convergence: the FormFactor size-class singleton (real breakpoints
+    # through the real module) plus source contracts proving MainScreen and
+    # TimelinePane are still wired to it. The scans exist because an
+    # offscreen desktop-sized window cannot notice single-column mode
+    # regressing.
+    qt_add_executable(form-factor-qml-test
+        tests/FormFactorQmlTest.cpp
+        ${APP_LIB_SOURCES}
+    )
+    lightning_configure_qml_test(form-factor-qml-test)
+    target_compile_definitions(form-factor-qml-test PRIVATE
+        QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+    target_link_libraries(form-factor-qml-test PRIVATE Qt6::Test)
+    add_test(NAME form-factor-qml COMMAND form-factor-qml-test)
+    set_tests_properties(form-factor-qml PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # The recentEmoji property feeding the quick-react strip.
