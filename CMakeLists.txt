@@ -2159,11 +2159,37 @@ if(ENABLE_RUST_SDK_BACKEND)
         set(_cargo_profile_flag "")
     endif()
 
+    # Cross-compilation support (Ubuntu Touch / arm64 packaging). Empty by
+    # default, so a desktop build is byte-for-byte the command it always was.
+    # When set, cargo builds for the named triple and its output moves under
+    # <target-dir>/<triple>/<profile>/ — both have to change together.
+    set(LIGHTNING_RUST_TARGET "" CACHE STRING
+        "Rust target triple for cross-compiling the SDK staticlib (e.g. aarch64-unknown-linux-gnu)")
+    if(LIGHTNING_RUST_TARGET)
+        set(_cargo_target_flag --target ${LIGHTNING_RUST_TARGET})
+        set(_rust_profile_dir "${LIGHTNING_RUST_TARGET}/${_cargo_profile}")
+        message(STATUS "Rust SDK backend cross-compiling for ${LIGHTNING_RUST_TARGET}")
+    else()
+        set(_cargo_target_flag "")
+        set(_rust_profile_dir "${_cargo_profile}")
+    endif()
+
+    # The desktop build vendors nothing but runs against a warm registry
+    # cache, so --offline holds there. A fresh packaging container has no
+    # cache and cannot satisfy it; turn this OFF to let cargo fetch. --locked
+    # is kept either way, so the resolved dependency set cannot drift.
+    option(LIGHTNING_CARGO_OFFLINE "Pass --offline to cargo (needs a warm registry cache)" ON)
+    if(LIGHTNING_CARGO_OFFLINE)
+        set(_cargo_offline_flag --offline)
+    else()
+        set(_cargo_offline_flag "")
+    endif()
+
     set(_rust_dir "${CMAKE_SOURCE_DIR}/rust")
     set(_rust_out_dir "${CMAKE_BINARY_DIR}/rust")
-    set(_rust_staticlib "${_rust_out_dir}/${_cargo_profile}/libmatrix_client_rust.a")
+    set(_rust_staticlib "${_rust_out_dir}/${_rust_profile_dir}/libmatrix_client_rust.a")
     lightning_document_worker_artifact_name(_document_worker_name)
-    set(_rust_document_worker "${_rust_out_dir}/${_cargo_profile}/${_document_worker_name}")
+    set(_rust_document_worker "${_rust_out_dir}/${_rust_profile_dir}/${_document_worker_name}")
 
     # Glob the crate's sources so editing any of them re-runs cargo;
     # CONFIGURE_DEPENDS picks up added or removed files.
@@ -2185,8 +2211,8 @@ if(ENABLE_RUST_SDK_BACKEND)
         OUTPUT ${_rust_staticlib} "${_rust_document_worker}"
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${_rust_out_dir}
-            ${CARGO_EXECUTABLE} build ${_cargo_profile_flag}
-                --offline --locked
+            ${CARGO_EXECUTABLE} build ${_cargo_profile_flag} ${_cargo_target_flag}
+                ${_cargo_offline_flag} --locked
                 ${LIGHTNING_CARGO_FEATURE_ARGS}
                 --manifest-path ${_rust_dir}/Cargo.toml
         ${_patch_gnu_stack_cmd}

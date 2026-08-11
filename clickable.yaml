@@ -1,0 +1,68 @@
+ns: 3
+
+# Ubuntu Touch build config for the packaging spike.
+# See packaging/ubuntu-touch/README.md — this has never been run.
+
+builder: cmake
+framework: ubuntu-touch-24.04-2.x
+restrict_arch: arm64
+
+build_args:
+  - -DCMAKE_BUILD_TYPE=Release
+  - -DENABLE_RUST_SDK_BACKEND=ON
+  # Cross-compile the Rust staticlib. Without this cargo builds for the
+  # container's own architecture and the link fails.
+  - -DLIGHTNING_RUST_TARGET=aarch64-unknown-linux-gnu
+  # No vendored crates in rust/ and no warm registry cache in the container,
+  # so the desktop build's `--offline` cannot work here.
+  - -DLIGHTNING_CARGO_OFFLINE=OFF
+
+make_jobs: 4
+
+# Build-container setup: the Rust cross target and its linker.
+image_setup:
+  run:
+    - rustup target add aarch64-unknown-linux-gnu || true
+  env:
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+
+# Qt 6 and friends, installed into the target sysroot for linking.
+# Package names are a first guess against noble — expect to correct these.
+dependencies_target:
+  - qt6-base-dev
+  - qt6-declarative-dev
+  - qt6-multimedia-dev
+  - qt6-svg-dev
+  - qt6-wayland-dev
+  - libsqlite3-dev
+  - libsecret-1-dev
+
+# Runtime libraries bundled into the click. First guess; correct with `ldd`
+# on the built binary. This list is the main driver of package size.
+install_lib:
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Core.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Gui.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Qml*.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Quick*.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Network.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Sql.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Widgets.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Multimedia*.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6Svg.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6DBus.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6WaylandClient.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libQt6OpenGL.so.6*
+  - /usr/lib/${ARCH_TRIPLET}/libsecret-1.so.0*
+
+# Qt plugins and QML modules are not libraries — copy the trees wholesale and
+# point Qt at them from launch.sh. Trimming these is the first size win once
+# the thing actually starts.
+install_data:
+  packaging/ubuntu-touch/lightning.apparmor: lightning.apparmor
+  packaging/ubuntu-touch/lightning.desktop: lightning.desktop
+  packaging/ubuntu-touch/launch.sh: launch.sh
+  data/icons/hicolor/256x256/apps/lightning.png: lightning.png
+  /usr/lib/${ARCH_TRIPLET}/qt6/plugins: qt6/plugins
+  /usr/lib/${ARCH_TRIPLET}/qt6/qml: qt6/qml
+
+kill: matrix-client
