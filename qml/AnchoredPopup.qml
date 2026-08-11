@@ -27,7 +27,21 @@ Popup {
 
     readonly property Item overlayItem: Overlay.overlay
 
-    parent: anchorItem ? anchorItem : overlayItem
+    // ── Sheet mode ──
+    // At compact width the popover becomes a bottom sheet: full width,
+    // parented to the overlay rather than the control, pinned to the bottom
+    // of the window, fixed height, no grip. A phone has no room beside
+    // anything and a drag grip is not a finger gesture, so this is a second
+    // mode, not a tweak: it ignores the anchor entirely. A caller that must
+    // stay a popover even on a phone can set sheetMode false.
+    property bool sheetMode: FormFactor.compact
+    // Share of the window a sheet occupies; not the persisted picker share,
+    // which was chosen against a desktop window.
+    property real sheetHeightFraction: 0.55
+    readonly property bool resizable: !sheetMode
+
+    parent: sheetMode ? overlayItem
+                      : (anchorItem ? anchorItem : overlayItem)
 
     readonly property real maxWidth: {
         if (anchorItem)
@@ -61,6 +75,8 @@ Popup {
         userHeightFraction > 0 ? userHeightFraction : heightFraction
 
     width: {
+        if (sheetMode)
+            return overlayItem ? overlayItem.width : minWidth
         if (fixedWidth > 0)
             return Math.min(fixedWidth, maxWidth)
         var cap = userWidthFraction > 0 ? maxWidth
@@ -70,6 +86,12 @@ Popup {
         return Math.max(Math.min(want, cap), Math.min(minWidth, cap))
     }
     height: {
+        if (sheetMode) {
+            return overlayItem
+                   ? Math.max(minHeight,
+                              overlayItem.height * sheetHeightFraction)
+                   : minHeight
+        }
         if (fixedHeight > 0)
             return Math.min(fixedHeight, maxHeight)
         var cap = userHeightFraction > 0 ? maxHeight
@@ -86,21 +108,41 @@ Popup {
         target: root
         property: "x"
         value: root.anchoredX
-        when: root.anchorItem !== null
+        when: root.anchorItem !== null && !root.sheetMode
         restoreMode: Binding.RestoreNone
     }
     Binding {
         target: root
         property: "y"
         value: root.anchoredY
-        when: root.anchorItem !== null
+        when: root.anchorItem !== null && !root.sheetMode
+        restoreMode: Binding.RestoreNone
+    }
+
+    // Sheet placement: flush to the bottom edge, full width. Parented to the
+    // overlay, so these are window coordinates and no mapping is involved —
+    // the same reason the anchored bindings need none.
+    Binding {
+        target: root
+        property: "x"
+        value: 0
+        when: root.sheetMode
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: root
+        property: "y"
+        value: root.overlayItem ? root.overlayItem.height - root.height : 0
+        when: root.sheetMode
         restoreMode: Binding.RestoreNone
     }
 
     property bool preferAbove: false
     property bool placedAbove: false
     function placeAtPoint() {
-        if (!overlayItem)
+        // A sheet ignores the point entirely: it is pinned to the bottom
+        // edge by its own bindings, and writing x/y here would fight them.
+        if (sheetMode || !overlayItem)
             return
         x = Math.max(AppTheme.spacingS,
                      Math.min(anchorPoint.x - width / 2,
@@ -123,7 +165,7 @@ Popup {
         anchorItem ? "topLeft" : (placedAbove ? "topRight" : "bottomRight")
 
     function clampInsideWindow() {
-        if (!visible || !overlayItem || anchorItem)
+        if (!visible || !overlayItem || anchorItem || sheetMode)
             return
         x = Math.max(AppTheme.spacingS,
                      Math.min(x, overlayItem.width - width - AppTheme.spacingS))
