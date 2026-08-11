@@ -2422,6 +2422,15 @@ Item {
                         if (!overlayAt(eventPoint.position))
                             root.replyOnDoubleTap(bubble, eventPoint.position)
                     }
+                    // Touch has no right button, so a long press is the only
+                    // way to the context menu on a phone. A long press never
+                    // also emits tapped, so pin-on-tap and right-click behave
+                    // as before on a pointer-driven window.
+                    onLongPressed: {
+                        var p = bubble.mapToItem(root, point.position.x,
+                                                 point.position.y)
+                        root.openContextMenu(p.x, p.y)
+                    }
                 }
 
                 ColumnLayout {
@@ -3760,7 +3769,10 @@ Item {
                         visible: root.mediaHideable && !root.mediaHidden
                         enabled: !app.mediaVisibility
                                  || app.mediaVisibility.hiddenCount < app.mediaVisibility.capacity
-                        implicitWidth: 28; implicitHeight: 28
+                        // 28px is a pointer target; touch() lifts it to 44
+                        // at compact width and leaves it untouched otherwise.
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "visibility_off"
                         iconSize: 18
@@ -3777,7 +3789,10 @@ Item {
                     }
                     IconButton {
                         id: threadReactButton
-                        implicitWidth: 28; implicitHeight: 28
+                        // 28px is a pointer target; touch() lifts it to 44
+                        // at compact width and leaves it untouched otherwise.
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "add_reaction"
                         iconSize: 18
@@ -3804,7 +3819,10 @@ Item {
                         id: threadReplyButton
                         objectName: "messageReplyButton"
                         visible: !root.postForbidden
-                        implicitWidth: 28; implicitHeight: 28
+                        // 28px is a pointer target; touch() lifts it to 44
+                        // at compact width and leaves it untouched otherwise.
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "reply"
                         iconSize: 18
@@ -3829,7 +3847,8 @@ Item {
                         objectName: "messageThreadReplyButton"
                         visible: !root.inThreadPanel && !!pane.thread
                                  && pane.thread.supported && !root.postForbidden
-                        implicitWidth: 28; implicitHeight: 28
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "forum"
                         iconSize: 18
@@ -3850,7 +3869,8 @@ Item {
                     IconButton {
                         id: threadEditButton
                         objectName: "messageEditButton"
-                        implicitWidth: 28; implicitHeight: 28
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "edit_square"
                         iconSize: 18
@@ -3877,7 +3897,10 @@ Item {
                     }
                     IconButton {
                         id: threadMoreButton
-                        implicitWidth: 28; implicitHeight: 28
+                        // 28px is a pointer target; touch() lifts it to 44
+                        // at compact width and leaves it untouched otherwise.
+                        implicitWidth: FormFactor.touch(28)
+                        implicitHeight: FormFactor.touch(28)
                         radius: AppTheme.radiusControl
                         iconName: "more_vert"
                         iconSize: 18
