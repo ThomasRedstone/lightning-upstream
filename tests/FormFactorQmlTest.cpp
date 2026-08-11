@@ -1,0 +1,186 @@
+// FormFactor.qml: the convergent shell's size-class singleton, plus
+// source-level contract scans proving the shell is actually wired to it.
+//
+// The singleton half is real behaviour — the engine instantiates the real
+// singleton from the real "MatrixClient" module and the breakpoints are
+// exercised across the class boundaries.
+//
+// The scan half follows the idiom tests/ThemeTokensTest.cpp and
+// tests/StormBandQmlTest.cpp already use: assert against the checked-in
+// source. It is here because the thing most likely to break single-column
+// mode is not the arithmetic, it is somebody editing MainScreen.qml's
+// SplitView and dropping a `visible` binding — which no offscreen test on a
+// desktop-sized window would ever notice.
+#include <QtTest/QtTest>
+
+#include <QFile>
+#include <QQmlApplicationEngine>
+#include <QQmlEngine>
+#include <QString>
+
+namespace {
+
+QString readQml(const QString &name)
+{
+    QFile file(QStringLiteral(QML_DIR) + QLatin1Char('/') + name);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return {};
+    return QString::fromUtf8(file.readAll());
+}
+
+} // namespace
+
+class FormFactorQmlTest : public QObject
+{
+    Q_OBJECT
+
+private:
+    QQmlApplicationEngine m_engine;
+    QObject *m_formFactor = nullptr;
+
+    void setWidth(qreal w)
+    {
+        QVERIFY(m_formFactor);
+        m_formFactor->setProperty("windowWidth", w);
+    }
+
+    bool boolProp(const char *name) const
+    {
+        return m_formFactor->property(name).toBool();
+    }
+
+private slots:
+    void initTestCase()
+    {
+        m_formFactor = m_engine.singletonInstance<QObject *>(
+            QStringLiteral("MatrixClient"), QStringLiteral("FormFactor"));
+        QVERIFY2(m_formFactor,
+                 "FormFactor singleton is not registered in the MatrixClient "
+                 "module — check QT_QML_SINGLETON_TYPE in CMakeLists.txt");
+    }
+
+    // Unbound (width 0) must resolve to the existing desktop layout, not to
+    // a phone. A binding that has not run yet must never collapse the shell.
+    void defaultsToTheDesktopLayout()
+    {
+        setWidth(0);
+        QCOMPARE(m_formFactor->property("columns").toInt(), 3);
+        QVERIFY(!boolProp("compact"));
+        QVERIFY(!boolProp("medium"));
+        QVERIFY(!boolProp("expanded"));
+    }
+
+    void classesAreExclusiveAndOrdered_data()
+    {
+        QTest::addColumn<qreal>("width");
+        QTest::addColumn<QString>("expected");
+        QTest::addColumn<int>("columns");
+
+        QTest::newRow("phone portrait")    << qreal(360)  << "compact"  << 1;
+        QTest::newRow("just below break")  << qreal(599)  << "compact"  << 1;
+        QTest::newRow("at compact break")  << qreal(600)  << "medium"   << 2;
+        QTest::newRow("tablet")            << qreal(800)  << "medium"   << 2;
+        QTest::newRow("just below wide")   << qreal(999)  << "medium"   << 2;
+        QTest::newRow("at wide break")     << qreal(1000) << "expanded" << 3;
+        QTest::newRow("desktop default")   << qreal(1100) << "expanded" << 3;
+    }
+
+    void classesAreExclusiveAndOrdered()
+    {
+        QFETCH(qreal, width);
+        QFETCH(QString, expected);
+        QFETCH(int, columns);
+
+        setWidth(width);
+        QCOMPARE(boolProp("compact"), expected == QLatin1String("compact"));
+        QCOMPARE(boolProp("medium"), expected == QLatin1String("medium"));
+        QCOMPARE(boolProp("expanded"), expected == QLatin1String("expanded"));
+        QCOMPARE(m_formFactor->property("columns").toInt(), columns);
+
+        // Exactly one class, always.
+        const int active = int(boolProp("compact")) + int(boolProp("medium"))
+                           + int(boolProp("expanded"));
+        QCOMPARE(active, 1);
+    }
+
+    // touch() must be identity on a pointer-driven window, so adopting it in
+    // a delegate cannot change desktop metrics.
+    void touchTargetsGrowOnlyWhenCompact()
+    {
+        QVariant out;
+        setWidth(1100);
+        QVERIFY(QMetaObject::invokeMethod(m_formFactor, "touch",
+                                          Q_RETURN_ARG(QVariant, out),
+                                          Q_ARG(QVariant, 34)));
+        QCOMPARE(out.toInt(), 34);
+
+        setWidth(360);
+        QVERIFY(QMetaObject::invokeMethod(m_formFactor, "touch",
+                                          Q_RETURN_ARG(QVariant, out),
+                                          Q_ARG(QVariant, 34)));
+        QCOMPARE(out.toInt(), 44);
+
+        // Already large enough: never shrunk.
+        QVERIFY(QMetaObject::invokeMethod(m_formFactor, "touch",
+                                          Q_RETURN_ARG(QVariant, out),
+                                          Q_ARG(QVariant, 60)));
+        QCOMPARE(out.toInt(), 60);
+    }
+
+    // ── Source contracts ─────────────────────────────────────────────────
+
+    void windowFeedsTheSingleton()
+    {
+        const QString src = readQml(QStringLiteral("Main.qml"));
+        QVERIFY(!src.isEmpty());
+        QVERIFY2(src.contains(QStringLiteral("target: FormFactor")),
+                 "Main.qml must push its geometry into FormFactor; nothing "
+                 "else knows the window size");
+        QVERIFY(src.contains(QStringLiteral("property: \"windowWidth\"")));
+        QVERIFY2(src.contains(QStringLiteral("minimumWidth: 360")),
+                 "the window floor must allow a compact-width window, "
+                 "otherwise single-column mode is unreachable on desktop");
+    }
+
+    void shellPanesAreSizeClassAware()
+    {
+        const QString src = readQml(QStringLiteral("MainScreen.qml"));
+        QVERIFY(!src.isEmpty());
+
+        // All three panes gate on the size class. Without this the compact
+        // layout silently reverts to three clipped columns.
+        QVERIFY2(src.count(QStringLiteral("shellRoot.singleColumn")) >= 3,
+                 "every shell pane must gate on the size class");
+        QVERIFY(src.contains(QStringLiteral("shellRoot.compactPage === \"rooms\"")));
+        QVERIFY(src.contains(QStringLiteral("shellRoot.compactPage === \"timeline\"")));
+
+        // Forward navigation is driven by the room selection, not by the
+        // room list, so every entry point (quick switcher, notification
+        // click) reaches the timeline page too.
+        QVERIFY2(src.contains(QStringLiteral("onCurrentRoomIdChanged")),
+                 "single-column forward navigation must key on the selected "
+                 "room, not on a room-list click");
+        QVERIFY(src.contains(QStringLiteral("function goBack()")));
+        QVERIFY(src.contains(QStringLiteral("onBackRequested")));
+    }
+
+    void timelinePaneOffersBackOnlyWhenCompact()
+    {
+        const QString src = readQml(QStringLiteral("TimelinePane.qml"));
+        QVERIFY(!src.isEmpty());
+        QVERIFY(src.contains(QStringLiteral("signal backRequested()")));
+
+        const int button = src.indexOf(QStringLiteral("compactBackButton"));
+        QVERIFY2(button >= 0, "the room header needs a back affordance in "
+                              "single-column mode");
+        // The visibility gate must sit with the button, not somewhere hopeful
+        // further down the file.
+        const QString nearby = src.mid(button, 240);
+        QVERIFY2(nearby.contains(QStringLiteral("FormFactor.compact")),
+                 "the back button must be gated on the compact size class so "
+                 "the desktop header is unchanged");
+    }
+};
+
+QTEST_MAIN(FormFactorQmlTest)
+#include "FormFactorQmlTest.moc"
