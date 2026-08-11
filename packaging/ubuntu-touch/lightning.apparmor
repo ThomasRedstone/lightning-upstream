@@ -1,0 +1,10 @@
+{
+    "policy_version": 24.04,
+    "policy_groups": [
+        "networking",
+        "audio",
+        "content_exchange",
+        "content_exchange_source"
+    ],
+    "template": "ubuntu-sdk"
+}
