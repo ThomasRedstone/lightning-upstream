@@ -21,9 +21,33 @@ Answering three questions, cheaply, before any porting work starts:
    window appears. Everything else (touch, layout, confinement) is downstream
    of this working once.
 
-Explicitly **not** in scope: the app being usable on a phone. The shell needs
-~628 px minimum width, so expect a desktop layout crammed onto a phone screen.
-That is the expected result, not a bug to fix here.
+Explicitly **not** in scope: the app being fully usable on a phone. Expect
+missing touch affordances and desktop-shaped popovers.
+
+## Testing the convergent layout without a device
+
+The layout work does not need a phone, and should be checked on desktop
+first — a fault found by dragging a window is a fault you did not spend a
+cross-compile cycle on.
+
+```sh
+nix develop -c ctest --test-dir build-rust -R form-factor-qml --output-on-failure
+nix develop -c ./build-rust/matrix-client --backend=rust
+```
+
+Then drag the window narrower than 600 px. Expected:
+
+- below 600 px the timeline is replaced by the room list; selecting a room
+  swaps to the timeline; the room header grows a back arrow that returns
+- every icon control grows from 34 to 44 px, and the message action bar's
+  buttons from 28 to 44
+- long-pressing a message opens the context menu (right-click still does too)
+- at 600 px and above nothing changes at all — that is the contract, and it
+  is the thing most worth checking
+
+Known-unverified in that list: whether `SplitView` hides a pane cleanly or
+leaves a stray handle or gap. If something looks wrong at narrow width, that
+is the first suspect.
 
 ## Running it
 
