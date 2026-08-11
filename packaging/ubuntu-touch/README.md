@@ -42,12 +42,51 @@ Then drag the window narrower than 600 px. Expected:
 - every icon control grows from 34 to 44 px, and the message action bar's
   buttons from 28 to 44
 - long-pressing a message opens the context menu (right-click still does too)
+- the emoji and GIF pickers open as full-width bottom sheets with no resize
+  grip, instead of popovers pinned to the composer
+- Threads and Room Information take the whole pane as pages
 - at 600 px and above nothing changes at all — that is the contract, and it
   is the thing most worth checking
 
 Known-unverified in that list: whether `SplitView` hides a pane cleanly or
 leaves a stray handle or gap. If something looks wrong at narrow width, that
-is the first suspect.
+is the first suspect. Second suspect: if icon buttons do not resize *live*
+while dragging, QML is not capturing the dependency through the
+`FormFactor.touch()` call, and the fix is to inline the conditional.
+
+## State of the port
+
+Done, all of it unbuilt and unrun:
+
+- packaging scaffold (this directory) and Rust cross-compile plumbing
+- `FormFactor` size classes; single-column shell with back navigation
+- touch: long-press context menu, 44px targets, bottom sheets
+- on-screen-keyboard inset on both content roots
+- right-hand panels as pages on a narrow pane
+- bridge-network labelling in the room list (`bridge-network-test` covers
+  the logic properly — it is pure strings)
+
+Not done, and why — none of these are avoidable by writing more code here:
+
+- **Content Hub.** Seven files use `QtQuick.Dialogs.FileDialog`; a confined
+  click app cannot browse the filesystem and must import/export through
+  Content Hub peers instead. Whether a **Qt 6** Content Hub QML plugin
+  exists on 24.04-2.x is unknown, and guessing at the API would produce
+  something that compiles nowhere. Establish that first, on device.
+- **Secret storage.** No Secret Service on Ubuntu Touch, so `SecretStore`
+  falls back to plaintext QSettings. Per-app AppArmor isolation plus
+  24.04-2.0 user-data encryption may make that acceptable, but it is a
+  decision to take deliberately and document, not to inherit by fallback.
+- **Notifications.** Requires either a push helper plus a Matrix push
+  gateway, or an unconfined device-side daemon holding a sync. Which one
+  depends on infrastructure that is not in this repository.
+- **SMS.** No AppArmor policy group grants a click app telephony or ofono
+  access, and `history` is vetted-only. Anything here runs outside the click
+  system.
+- **Flick scrolling.** Turned out to need nothing: the timeline's
+  `WheelHandler` sets `acceptedDevices` to mouse and touchpad only, so
+  `ListView`'s built-in touch flicking was never suppressed. Recorded here
+  because it looks like an obvious gap and is not one.
 
 ## Running it
 
