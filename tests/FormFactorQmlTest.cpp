@@ -142,6 +142,19 @@ private slots:
                  "otherwise single-column mode is unreachable on desktop");
     }
 
+    // The composer sits at the bottom of the window, which is where a phone
+    // keyboard appears. Without an inset you type into a field you cannot
+    // see.
+    void contentRootsClearTheOnScreenKeyboard()
+    {
+        const QString src = readQml(QStringLiteral("Main.qml"));
+        QVERIFY(!src.isEmpty());
+        QVERIFY(src.contains(QStringLiteral("Qt.inputMethod.keyboardRectangle")));
+        QVERIFY2(src.count(QStringLiteral("anchors.bottomMargin: window.keyboardInset")) >= 2,
+                 "both content roots (chat shell and Settings) must inset for "
+                 "the keyboard, or one of them types underneath it");
+    }
+
     void shellPanesAreSizeClassAware()
     {
         const QString src = readQml(QStringLiteral("MainScreen.qml"));
