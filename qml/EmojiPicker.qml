@@ -55,7 +55,9 @@ AnchoredPopup {
     sizeSettingsKey: reactionMode ? "reaction" : "picker"
 
     readonly property real gripGrab: 8
-    readonly property bool gripShown: !compact
+    // No grip on the quick bar, and none on a bottom sheet (fixed size; a
+    // drag grip is not a finger gesture).
+    readonly property bool gripShown: !compact && resizable
     readonly property bool gripOnRight: gripCorner === "topRight"
                                         || gripCorner === "bottomRight"
     readonly property bool gripOnBottom: gripCorner === "bottomLeft"

@@ -213,6 +213,50 @@ private slots:
         QVERIFY(src.contains(QStringLiteral("acceptedButtons: Qt.RightButton")));
     }
 
+    // The pickers are anchored, resizable popovers — a pointer idiom end to
+    // end. At compact width they must become bottom sheets instead, which
+    // means ignoring the anchor rather than shrinking against it.
+    void anchoredPopupsBecomeSheetsWhenCompact()
+    {
+        const QString src = readQml(QStringLiteral("AnchoredPopup.qml"));
+        QVERIFY(!src.isEmpty());
+        QVERIFY(src.contains(QStringLiteral("property bool sheetMode")));
+        QVERIFY2(src.contains(QStringLiteral("FormFactor.compact")),
+                 "sheet mode must default from the size class");
+
+        // The anchored placement bindings must stand down in sheet mode, or
+        // they fight the bottom-edge bindings for x and y.
+        QCOMPARE(src.count(QStringLiteral(
+                     "when: root.anchorItem !== null && !root.sheetMode")), 2);
+        QCOMPARE(src.count(QStringLiteral("when: root.sheetMode")), 2);
+
+        // A sheet parents to the overlay, not to the control: the anchor is
+        // the thing it is deliberately ignoring.
+        QVERIFY(src.contains(QStringLiteral("parent: sheetMode ? overlayItem")));
+    }
+
+    void sheetsDropTheResizeGrip()
+    {
+        for (const QString &file : { QStringLiteral("EmojiPicker.qml"),
+                                     QStringLiteral("GifPicker.qml") }) {
+            const QString src = readQml(file);
+            QVERIFY2(!src.isEmpty(), qPrintable(file));
+            const int grip = src.indexOf(QStringLiteral("PopupResizeGrip {"));
+            QVERIFY2(grip >= 0, qPrintable(file));
+            // EmojiPicker routes it through gripShown, which also drops the
+            // grab band the grip needs; GifPicker gates the grip directly.
+            const bool gated = src.mid(grip, 320).contains(
+                                   QStringLiteral("visible: picker.resizable"))
+                || (src.mid(grip, 320).contains(
+                        QStringLiteral("visible: picker.gripShown"))
+                    && src.contains(QStringLiteral(
+                        "readonly property bool gripShown: !compact && resizable")));
+            QVERIFY2(gated,
+                     qPrintable(QStringLiteral("%1 keeps a drag grip on a "
+                                               "fixed-size sheet").arg(file)));
+        }
+    }
+
     void timelinePaneOffersBackOnlyWhenCompact()
     {
         const QString src = readQml(QStringLiteral("TimelinePane.qml"));

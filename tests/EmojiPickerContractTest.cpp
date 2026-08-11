@@ -304,8 +304,13 @@ private Q_SLOTS:
         const QString base = read(QStringLiteral(QML_DIR "/AnchoredPopup.qml"));
         QVERIFY(!base.isEmpty());
         QVERIFY(base.contains(QStringLiteral("property Item anchorItem")));
+        // Convergence: in sheet mode the popup is deliberately parented to
+        // the overlay (a bottom sheet has no anchor to track); the anchored
+        // contract applies to the popover branch.
         QVERIFY(base.contains(QStringLiteral(
-            "parent: anchorItem ? anchorItem : overlayItem")));
+            "parent: sheetMode ? overlayItem")));
+        QVERIFY(base.contains(QStringLiteral(
+            ": (anchorItem ? anchorItem : overlayItem)")));
 
         QVERIFY(!base.contains(QStringLiteral("mapToItem")));
         QVERIFY(!base.contains(QStringLiteral("Qt.callLater")));
@@ -332,7 +337,10 @@ private Q_SLOTS:
         const int endAt = base.indexOf(QStringLiteral("Connections {"), clampAt);
         QVERIFY(endAt > clampAt);
         const QString body = base.mid(clampAt, endAt - clampAt);
-        QVERIFY(body.contains(QStringLiteral("if (!visible || !overlayItem || anchorItem)")));
+        // sheetMode joined the guard with the convergent bottom sheets: a
+        // sheet is placed by its own geometry bindings, never clamped.
+        QVERIFY(body.contains(QStringLiteral(
+            "if (!visible || !overlayItem || anchorItem || sheetMode)")));
         QVERIFY(body.contains(QStringLiteral("Math.min(x, overlayItem.width - width")));
         QVERIFY(base.contains(QStringLiteral("function placeAtPoint()")));
         QVERIFY(base.contains(QStringLiteral("if (!root.anchorItem)\n                root.placeAtPoint()")));

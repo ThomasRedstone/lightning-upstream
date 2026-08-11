@@ -890,6 +890,8 @@ AnchoredPopup {
 
     PopupResizeGrip {
         popup: picker
+        // A sheet is fixed-size: no grip.
+        visible: picker.resizable
         grabMargin: picker.gripGrab
         arcCentre: AppTheme.radiusLg + 6
         outerRadius: AppTheme.radiusLg + 2
