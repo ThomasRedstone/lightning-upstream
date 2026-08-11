@@ -164,6 +164,42 @@ private slots:
         QVERIFY(src.contains(QStringLiteral("onBackRequested")));
     }
 
+    // Every icon control in the app inherits its size from IconButton, so
+    // this one line is what makes the whole UI finger-sized. If it reverts,
+    // compact mode regresses everywhere at once and nothing else notices.
+    void iconButtonsAreTouchSized()
+    {
+        const QString src = readQml(QStringLiteral("IconButton.qml"));
+        QVERIFY(!src.isEmpty());
+        // The 0.7.5 design system replaced the fixed 34px box with per-size
+        // metrics; the contract is that whatever box is chosen goes through
+        // FormFactor.touch(), not that the box is 34.
+        QVERIFY2(src.contains(QStringLiteral("FormFactor.touch(_metrics.box)")),
+                 "IconButton must route its implicit size through "
+                 "FormFactor.touch, or no control grows for touch");
+    }
+
+    // Touch has no right button. Without a long-press route the context menu
+    // is simply unreachable on a phone — every message action behind it
+    // included.
+    void messagesReachTheContextMenuWithoutARightButton()
+    {
+        const QString src = readQml(QStringLiteral("MessageDelegate.qml"));
+        QVERIFY(!src.isEmpty());
+
+        const int longPress = src.indexOf(QStringLiteral("onLongPressed"));
+        QVERIFY2(longPress >= 0,
+                 "MessageDelegate needs a long-press path to the context "
+                 "menu; right-click is pointer-only");
+        QVERIFY2(src.mid(longPress, 240)
+                     .contains(QStringLiteral("openContextMenu")),
+                 "the long press must open the context menu");
+
+        // The pointer route stays. A touch affordance that replaced
+        // right-click would be a desktop regression.
+        QVERIFY(src.contains(QStringLiteral("acceptedButtons: Qt.RightButton")));
+    }
+
     void timelinePaneOffersBackOnlyWhenCompact()
     {
         const QString src = readQml(QStringLiteral("TimelinePane.qml"));

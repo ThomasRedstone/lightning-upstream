@@ -34,8 +34,15 @@ AbstractButton {
         return storm ? AppTheme.bolt : AppTheme.focusRing
     }
 
-    implicitWidth: _metrics.box
-    implicitHeight: _metrics.box
+    // Convergence: the metrics boxes are design sizes for a pointer.
+    // FormFactor.touch() lifts them to the 44px minimum at compact width and
+    // returns them unchanged at every other size class, so this is the
+    // single edit that makes every icon control in the app finger-sized on a
+    // phone without touching a call site. Call sites that set their own
+    // implicit size (the 28px timeline action bar) still win, and opt in the
+    // same way.
+    implicitWidth: FormFactor.touch(_metrics.box)
+    implicitHeight: FormFactor.touch(_metrics.box)
     padding: 0
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
