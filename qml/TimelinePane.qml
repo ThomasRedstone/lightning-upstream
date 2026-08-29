@@ -6386,10 +6386,20 @@ Rectangle {
             }
 
             Item {
+                id: timelineEmptyState
                 objectName: "timelineEmptyState"
                 anchors.fill: parent
                 visible: pane.roomId !== "" && timeline.count === 0
                          && timeline.presentationReady && !root.paneUnavailable
+                // "No messages" is a CLAIM, and while the initial backfill
+                // is still fetching (or retrying — a bridged server may
+                // answer /messages only after poking the remote network) it
+                // is a claim nobody can stand behind. historySettled gates
+                // the wording, not the visibility: the room identity is
+                // true either way, only the verdict about history waits.
+                readonly property bool historySettled:
+                    !!pane.pagination && pane.pagination.reachedStart
+                    && !pane.pagination.busy
                 ColumnLayout {
                     anchors.centerIn: parent
                     width: Math.min(parent.width - AppTheme.spacing24 * 2, 380)
@@ -6422,7 +6432,9 @@ Rectangle {
                         wrapMode: Text.WordWrap
                         lineHeight: AppTheme.lineHeightBody
                         lineHeightMode: Text.ProportionalHeight
-                        text: root.currentRoom.isDirect === true
+                        text: !timelineEmptyState.historySettled
+                              ? qsTr("Loading history\u2026")
+                              : root.currentRoom.isDirect === true
                               ? qsTr("No messages here yet. Say hello.")
                               : qsTr("No messages here yet. Start the conversation.")
                         color: AppTheme.textMuted
