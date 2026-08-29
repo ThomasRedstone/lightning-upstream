@@ -20326,7 +20326,11 @@ pub(crate) fn raw_event_preview_line(
     }
 }
 
-const LATEST_EVENT_WATCH_CAP: usize = 200;
+// 1200, not 200: measured against a real unified inbox (1,028 joined rooms),
+// 200 registrations cost 8ms, and a cap below the account size leaves most of
+// the room list without preview text. If latest_event_watch_report's
+// elapsed_ms grows past a frame at this size, lower it with numbers in hand.
+const LATEST_EVENT_WATCH_CAP: usize = 1200;
 
 fn preview_bucket(room: &Room) -> String {
     let targets = room.direct_targets();
