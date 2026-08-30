@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
+import QtQuick.Window
 import MatrixClient
 
 Item {
@@ -9,9 +10,61 @@ Item {
     objectName: "loginScreen"
 
     function submit() {
-        if (!app.auth.isLoggingIn)
+        if (!app.auth.isLoggingIn) {
+            // Take the keyboard down with the form: on a phone it covers the
+            // progress state the user is now waiting on.
+            root.dismissKeyboard()
             app.auth.login(homeserverField.text, userField.text,
                            passField.text)
+        }
+    }
+
+    // ── On-screen keyboard (first exercised on Ubuntu Touch) ──
+    // Inert on a desktop. On a phone the keyboard covers half the window, and
+    // a form that cannot scroll its focused field into view strands every
+    // field below the fold.
+    function dismissKeyboard() {
+        // Clearing focus is what closes it: while an input holds active focus
+        // the platform may keep the panel up, so hide() alone bounces back.
+        // Whatever holds focus, not the named fields: the repair and recovery
+        // cards have inputs of their own.
+        const item = root.Window.activeFocusItem
+        if (item)
+            item.focus = false
+        Qt.inputMethod.hide()
+    }
+
+    /// Scroll the focused field clear of the keyboard. Called when focus moves
+    /// and when the keyboard's geometry changes, since the panel appears AFTER
+    /// the field takes focus.
+    function revealFocusedField() {
+        const item = root.Window.activeFocusItem
+        if (!item || !loginFlick.visible)
+            return
+        const p = item.mapToItem(loginFlick.contentItem, 0, 0)
+        if (!p)
+            return
+        const margin = AppTheme.spacingM
+        const maxContentY = Math.max(0, loginFlick.contentHeight
+                                        - loginFlick.height)
+        const bottom = p.y + item.height + margin
+        const top = p.y - margin
+        if (bottom > loginFlick.contentY + loginFlick.height)
+            loginFlick.contentY = Math.min(bottom - loginFlick.height,
+                                           maxContentY)
+        else if (top < loginFlick.contentY)
+            loginFlick.contentY = Math.max(0, Math.min(top, maxContentY))
+    }
+
+    Connections {
+        target: Qt.inputMethod
+        // callLater: the keyboard rectangle and the flickable's geometry settle
+        // in the same frame; reading either mid-change scrolls to a position
+        // that no longer exists a moment later.
+        function onKeyboardRectangleChanged() {
+            Qt.callLater(root.revealFocusedField)
+        }
+        function onVisibleChanged() { Qt.callLater(root.revealFocusedField) }
     }
 
     onVisibleChanged: if (!visible) passField.text = ""
@@ -284,6 +337,12 @@ Item {
         onContentHeightChanged: if (repairCard.visible) Qt.callLater(root.revealRepairCard)
         onHeightChanged: if (repairCard.visible) Qt.callLater(root.revealRepairCard)
         boundsBehavior: Flickable.StopAtBounds
+        // Dragging the form dismisses the keyboard: the phone idiom, and on
+        // Ubuntu Touch, where Maliit offers no close affordance in the app,
+        // one of only two ways out (the other is Enter, field to field).
+        // dragStarted, NOT movementStarted, which also fires for the
+        // programmatic scroll revealFocusedField() performs.
+        onDragStarted: root.dismissKeyboard()
         clip: true
         ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
         SmoothWheelArea {}
@@ -583,6 +642,8 @@ Item {
                             onActiveFocusChanged: {
                                 if (!activeFocus)
                                     root.editingServer = false
+                                else
+                                    Qt.callLater(root.revealFocusedField)
                             }
                             Keys.onEscapePressed: function(event) {
                                 if (!root.editingServer) {
@@ -834,6 +895,12 @@ Item {
                         placeholderText: qsTr("username")
                         Accessible.name: qsTr("Username")
                         onTextEdited: app.auth.clearLastError()
+                        // Enter walks the form: on a phone the keyboard's
+                        // return key is the way forward, and the next field
+                        // may be behind the keyboard until it is focused.
+                        onAccepted: passField.forceActiveFocus()
+                        onActiveFocusChanged: if (activeFocus)
+                            Qt.callLater(root.revealFocusedField)
                     }
 
                     Label {
@@ -858,6 +925,8 @@ Item {
                                       : passReveal.width + AppTheme.spacingXS * 2
                         onAccepted: root.submit()
                         onTextEdited: app.auth.clearLastError()
+                        onActiveFocusChanged: if (activeFocus)
+                            Qt.callLater(root.revealFocusedField)
                         IconButton {
                             id: passReveal
                             objectName: "passwordRevealToggle"

@@ -43,9 +43,40 @@ What the first run actually taught, in the order it bit:
   and the 24.04-2.x framework as unknown) and fails `clickable build` with
   exit 1 EVEN WHEN the click was written. Automation must test for the
   .click file, not the exit code.
-- Still open: manifest.json carries a stale version (0.6.6 vs the tree's
-  0.8.1); Morph-less OAuth, Content Hub file dialogs, notifications and
-  the rest of the "not done" list below are untouched by this spike.
+- **Confinement scopes writes to the PACKAGE's directories, and
+  lomiri-app-launch does NOT scope the XDG variables to match.** Measured
+  on device: `XDG_DATA_HOME=/home/phablet/.local/share`, so Qt resolved
+  AppDataLocation to `~/.local/share/MatrixClient/...`, AppArmor denied
+  it, and the app reported "Rust SDK backend could not be initialised —
+  Lightning could not create its local store". launch.sh now scopes
+  XDG_DATA_HOME/CACHE_HOME/CONFIG_HOME to `$APP_ID`'s package, which
+  fixes every writable path at once because they all resolve through
+  QStandardPaths.
+- The bundled click-review lint is stale in two ways: it rejects Qt 6.10
+  and the 24.04-2.x framework, AND it raises `KeyError: '2404.2'` on the
+  very policy version this framework REQUIRES. Build with
+  `clickable build --skip-review`.
+- Launching over ssh with `lomiri-app-launch` inherits a systemd user
+  environment carrying no display variables (`systemctl --user
+  show-environment` lists no QT_QPA/MIR/WAYLAND), so Qt loads the Mir
+  client plugin and dies with "Failed to connect to server socket". That
+  is an artefact of remote launching, NOT a packaging fault — launching
+  from the app grid works. Worth knowing before chasing it as a bug.
+
+## Verified working on device (2026-08-30)
+
+Signed in to a real Beeper account and syncing, with the store written to
+`~/.local/share/lightning.thomasredstone/MatrixClient/matrix-client/<slug>/matrix-rust-sdk-store`.
+The convergent layout, touch targets and bottom sheets all render; the
+login form needed one runtime fix beyond the inset rule (see
+qml/LoginScreen.qml): the keyboard has no close affordance on this
+platform, so Enter now walks the form field to field and a drag dismisses
+it, and the focused field scrolls clear of the keyboard.
+
+Still open, and none of it avoidable by writing more code here: Morph-less
+OAuth, Content Hub file dialogs, notifications (no push helper or
+gateway), no Secret Service so tokens fall back to plaintext QSettings,
+and calls are not built (no GStreamer in dependencies_target).
 
 ---
 

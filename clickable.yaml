@@ -9,6 +9,11 @@ restrict_arch: arm64
 build_args:
   - -DCMAKE_BUILD_TYPE=Release
   - -DENABLE_RUST_SDK_BACKEND=ON
+  # A phone package needs the APP, not the ~100 test executables that make
+  # up most of this tree's targets — CMakeLists.txt already documents that
+  # every packaging build configures this way. Omitting it built 1200+
+  # targets per click and dominated the cycle time.
+  - -DBUILD_TESTING=OFF
   # Cross-compile the Rust staticlib. Without this cargo builds for the
   # container's own architecture and the link fails.
   - -DLIGHTNING_RUST_TARGET=aarch64-unknown-linux-gnu
@@ -16,7 +21,8 @@ build_args:
   # so the desktop build's `--offline` cannot work here.
   - -DLIGHTNING_CARGO_OFFLINE=OFF
 
-make_jobs: 32
+# The clickable container reports the host's full core count; leave two.
+make_jobs: 126
 
 # The container image's cargo home (/opt/rust/cargo) is root-owned and the
 # build runs as the invoking user, so registry writes die with EACCES. A
