@@ -453,6 +453,26 @@ else()
     message(STATUS "pkg-config not found — cannot probe libsecret; using insecure fallback")
 endif()
 
+# AccountsSSO / signond. On Ubuntu Touch this is the ONLY secure store a
+# confined application can reach: no AppArmor policy group grants the
+# freedesktop Secret Service, while the `accounts` group grants signond's
+# interfaces. Optional everywhere — a desktop without it keeps libsecret.
+set(HAVE_SIGNON OFF)
+if(PkgConfig_FOUND)
+    pkg_check_modules(SIGNON IMPORTED_TARGET libsignon-qt6)
+    # Qt6::DBus is optional in this build, and the probe needs it to ask the
+    # session bus whether signond is there. Without it the backend cannot
+    # decide it is available, so do not compile it in at all.
+    if(SIGNON_FOUND AND TARGET Qt6::DBus)
+        set(HAVE_SIGNON ON)
+        message(STATUS "libsignon-qt6 found (${SIGNON_VERSION}) — enabling signond secure storage")
+    elseif(SIGNON_FOUND)
+        message(STATUS "libsignon-qt6 found but Qt6::DBus is not — signond storage disabled")
+    else()
+        message(STATUS "libsignon-qt6 not found — no signond secure storage (fine off Ubuntu Touch)")
+    endif()
+endif()
+
 # Vendored RNNoise (third_party/rnnoise): option, C library, C++ wrapper.
 include(cmake/ThirdPartyRnnoise.cmake)
 
@@ -909,6 +929,8 @@ set(APP_SOURCES
     src/storage/InsecureFallbackSecretStore.cpp
     src/storage/LibSecretStore.h
     src/storage/LibSecretStore.cpp
+    src/storage/SignonSecretStore.h
+    src/storage/SignonSecretStore.cpp
     src/storage/WinCredStore.h
     src/storage/WinCredStore.cpp
     src/storage/MacKeychainStore.h
@@ -2033,6 +2055,11 @@ function(_lightning_configure_qml_module target _scope)
     if(HAVE_LIBSECRET)
         target_link_libraries(${target} ${_scope} PkgConfig::LIBSECRET)
         target_compile_definitions(${target} ${_scope} HAVE_LIBSECRET=1)
+    endif()
+
+    if(HAVE_SIGNON)
+        target_link_libraries(${target} ${_scope} PkgConfig::SIGNON Qt6::DBus)
+        target_compile_definitions(${target} ${_scope} HAVE_SIGNON=1)
     endif()
 
     if(HAVE_LIGHTNING_WEBRTC)
