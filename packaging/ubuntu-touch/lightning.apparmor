@@ -1,5 +1,5 @@
 {
-    "policy_version": 24.04,
+    "policy_version": 2404.2,
     "policy_groups": [
         "networking",
         "audio",

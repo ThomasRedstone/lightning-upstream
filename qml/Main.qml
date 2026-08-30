@@ -358,11 +358,18 @@ ApplicationWindow {
     // window, where the composer lives. Insetting the content roots, rather
     // than each surface, moves the composer, its pickers and Settings
     // together. Popups on the window overlay are NOT covered and need their
-    // own handling. Qt 6 reports keyboardRectangle in logical pixels; if the
-    // inset is doubled or halved on a device, devicePixelRatio is the suspect.
+    // own handling.
+    //
+    // The inset is the OVERLAP between keyboard and window, not the keyboard
+    // height. On the FP4, Lomiri already resizes the window to end above the
+    // keyboard, so a full-height inset pushed the whole UI off the top. A
+    // compositor that resizes yields keyboardRectangle.y >= height and a zero
+    // inset; one that overlays the keyboard yields the covered band.
     readonly property real keyboardInset:
         Qt.inputMethod.visible
-        ? Math.max(0, Qt.inputMethod.keyboardRectangle.height)
+        ? Math.max(0, Math.min(Qt.inputMethod.keyboardRectangle.height,
+                               window.height
+                               - Qt.inputMethod.keyboardRectangle.y))
         : 0
 
     // The window is the only thing that knows its own size, so it is the

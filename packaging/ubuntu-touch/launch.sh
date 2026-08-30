@@ -7,7 +7,12 @@
 # search visible in `clickable logs`.
 set -e
 
-DIR="$(dirname "$(readlink -f "$0")")"
+# No external commands: the confinement profile denies exec of host
+# coreutils (readlink/dirname died with Permission denied — observed on a
+# real FP4, exit 126). lomiri-app-launch sets APP_DIR to the click root and
+# starts us there, so pure-shell fallback chains cover every launch path.
+DIR="${APP_DIR:-${0%/*}}"
+[ "$DIR" = "$0" ] && DIR="$PWD"
 ARCH_TRIPLET="${ARCH_TRIPLET:-aarch64-linux-gnu}"
 
 export LD_LIBRARY_PATH="$DIR/lib/$ARCH_TRIPLET:$DIR/lib:${LD_LIBRARY_PATH}"

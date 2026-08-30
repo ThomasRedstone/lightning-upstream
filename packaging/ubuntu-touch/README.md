@@ -1,6 +1,57 @@
 # Ubuntu Touch packaging spike
 
-**Status: untested scaffold.** Nothing in this directory has been built or run.
+**Status: RUNS ON A REAL FP4** (Ubuntu Touch 24.04, 2026-08-30). The spike
+below was executed and all three questions are answered. The original
+scaffold text is kept under it because its predictions were largely right
+about *where* things would break, and wrong in instructive ways about *how*.
+
+## Spike results (first device run, 2026-08-30)
+
+1. **Does the Rust staticlib cross-compile to arm64?** YES — matrix-sdk
+   0.18 with rustls and SQLite built for `aarch64-unknown-linux-gnu` inside
+   the clickable container with no patches. The container's `/opt/rust` is
+   root-owned and the build runs as the user, so `CARGO_HOME` must point
+   into the build directory (see clickable.yaml).
+2. **How big is the click with Qt 6 bundled?** **56 MB.** Not 250+. The
+   UBports 24.04 archive ships Qt **6.10.2** — the same version as a
+   current desktop — so `dependencies_target` resolved on the first guess
+   (plus `qt6-base-private-dev`, which the optional GuiPrivate target hard-
+   requires at CMake generate time once it is found at all).
+3. **Does it launch under Lomiri?** YES — window, correct theming, correct
+   layout, Maliit opens on field focus. The login form rendered pixel-right
+   on first launch.
+
+What the first run actually taught, in the order it bit:
+
+- `install_data` values are destination **directories**. A value of
+  `manifest.json` creates a *directory* named manifest.json; everything the
+  manifest's hooks name by path installs to `.`.
+- The apparmor `policy_version` must match the manifest's framework:
+  `ubuntu-touch-24.04-2.x` -> **2404.2** (24.04-1.x -> 2404.1). A mismatch
+  is reported only as "Invalid policy version" at install, and the app then
+  dies at exec with `aa-exec: profile does not exist`.
+- Confinement denies exec of host coreutils: `launch.sh` must be pure
+  shell builtins (`readlink`/`dirname` died with Permission denied, exit
+  126). `lomiri-app-launch` starts the app at the click root with
+  `APP_DIR` set, which is all the path resolution needed.
+- Lomiri RESIZES the window when Maliit opens, so an inset computed from
+  `keyboardRectangle.height` shifts the whole UI off the top of the
+  window. The inset must be the keyboard/window OVERLAP (see Main.qml),
+  which is zero under a resizing compositor and the covered band under an
+  overlaying one.
+- The click-review lint bundled with clickable is stale (rejects Qt 6.10
+  and the 24.04-2.x framework as unknown) and fails `clickable build` with
+  exit 1 EVEN WHEN the click was written. Automation must test for the
+  .click file, not the exit code.
+- Still open: manifest.json carries a stale version (0.6.6 vs the tree's
+  0.8.1); Morph-less OAuth, Content Hub file dialogs, notifications and
+  the rest of the "not done" list below are untouched by this spike.
+
+---
+
+The original scaffold notes follow.
+
+**Original status: untested scaffold.** Nothing in this directory has been built or run.
 It exists to remove the setup work from the first Clickable build so the spike
 starts at "run one command and see what breaks" instead of "work out how click
 packaging fits a Qt 6 CMake project".

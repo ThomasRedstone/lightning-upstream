@@ -1,4 +1,3 @@
-ns: 3
 
 # Ubuntu Touch build config for the packaging spike.
 # See packaging/ubuntu-touch/README.md — this has never been run.
@@ -17,7 +16,14 @@ build_args:
   # so the desktop build's `--offline` cannot work here.
   - -DLIGHTNING_CARGO_OFFLINE=OFF
 
-make_jobs: 4
+make_jobs: 32
+
+# The container image's cargo home (/opt/rust/cargo) is root-owned and the
+# build runs as the invoking user, so registry writes die with EACCES. A
+# cargo home inside the build directory is writable AND persists the crate
+# cache between runs.
+env_vars:
+  CARGO_HOME: ${BUILD_DIR}/cargo-home
 
 # Build-container setup: the Rust cross target and its linker.
 image_setup:
@@ -30,6 +36,10 @@ image_setup:
 # Package names are a first guess against noble — expect to correct these.
 dependencies_target:
   - qt6-base-dev
+  # GuiPrivate: requested optionally for the X11 screen-share fallback, but
+  # once the CMake target exists its private-header path must too, or the
+  # generate step fails on the imported target.
+  - qt6-base-private-dev
   - qt6-declarative-dev
   - qt6-multimedia-dev
   - qt6-svg-dev
@@ -57,12 +67,17 @@ install_lib:
 # Qt plugins and QML modules are not libraries — copy the trees wholesale and
 # point Qt at them from launch.sh. Trimming these is the first size win once
 # the thing actually starts.
+# install_data VALUES ARE DESTINATION DIRECTORIES, not file names — a value
+# of "manifest.json" creates a directory called manifest.json with the file
+# inside it, and click then refuses the package. Everything the manifest's
+# hooks name by path installs to the click root (".").
 install_data:
-  packaging/ubuntu-touch/lightning.apparmor: lightning.apparmor
-  packaging/ubuntu-touch/lightning.desktop: lightning.desktop
-  packaging/ubuntu-touch/launch.sh: launch.sh
-  data/icons/hicolor/256x256/apps/lightning.png: lightning.png
-  /usr/lib/${ARCH_TRIPLET}/qt6/plugins: qt6/plugins
-  /usr/lib/${ARCH_TRIPLET}/qt6/qml: qt6/qml
+  manifest.json: .
+  packaging/ubuntu-touch/lightning.apparmor: .
+  packaging/ubuntu-touch/lightning.desktop: .
+  packaging/ubuntu-touch/launch.sh: .
+  data/icons/hicolor/256x256/apps/lightning.png: .
+  /usr/lib/${ARCH_TRIPLET}/qt6/plugins: qt6
+  /usr/lib/${ARCH_TRIPLET}/qt6/qml: qt6
 
 kill: matrix-client
