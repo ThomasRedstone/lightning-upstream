@@ -3,6 +3,7 @@
 #include "storage/InsecureFallbackSecretStore.h"
 #include "storage/LibSecretStore.h"
 #include "storage/MacKeychainStore.h"
+#include "storage/SignonSecretStore.h"
 #include "storage/PortableMode.h"
 #include "storage/PortableSecretStore.h"
 #include "storage/WinCredStore.h"
@@ -61,12 +62,28 @@ std::unique_ptr<SecretStore> SecretStore::createDefault(QObject *parent)
         << libsecret->lastError()
         << "-- falling back to insecure QSettings store";
 #endif
+#ifdef HAVE_SIGNON
+    // Ubuntu Touch: the ONLY secure store a confined app can reach. No
+    // AppArmor policy group grants the freedesktop Secret Service, so
+    // libsecret above will have reported itself unavailable. Tried after
+    // libsecret so a desktop that has both keeps its keyring.
+    auto signon = std::make_unique<SignonSecretStore>(parent);
+    if (signon->isAvailable()) {
+        qCInfo(lcSecretStore) << "using" << signon->backendName();
+        return signon;
+    }
+    qCWarning(lcSecretStore)
+        << "signond compiled in but unavailable at runtime:"
+        << signon->lastError()
+        << "-- falling back to insecure QSettings store";
+#endif
     // Substituted mode only when a native backend exists and failed: the tokens
-    // may still be in libsecret or Credential Manager, so an empty read must
-    // not read as "no saved sign-in" and arm the local reset (CLAUDE.md §6).
-    // The fallback still reads and writes; it only stops claiming its misses
-    // are authoritative.
-#if defined(HAVE_WINCRED) || defined(HAVE_LIBSECRET) || defined(HAVE_MAC_KEYCHAIN)
+    // may still be in libsecret, Credential Manager or signond, so an empty
+    // read must not read as "no saved sign-in" and arm the local reset
+    // (CLAUDE.md §6). The fallback still reads and writes; it only stops
+    // claiming its misses are authoritative.
+#if defined(HAVE_WINCRED) || defined(HAVE_LIBSECRET) || defined(HAVE_MAC_KEYCHAIN) \
+    || defined(HAVE_SIGNON)
     return std::make_unique<InsecureFallbackSecretStore>(
         parent,true);
 #else

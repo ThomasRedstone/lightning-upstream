@@ -52,6 +52,9 @@ dependencies_target:
   - qt6-wayland-dev
   - libsqlite3-dev
   - libsecret-1-dev
+  # AccountsSSO/signond — the only secure credential store reachable from a
+  # confined click (no policy group grants the freedesktop Secret Service).
+  - libsignon-qt6-dev
 
 # Runtime libraries bundled into the click. First guess; correct with `ldd`
 # on the built binary. This list is the main driver of package size.
@@ -69,6 +72,7 @@ install_lib:
   - /usr/lib/${ARCH_TRIPLET}/libQt6WaylandClient.so.6*
   - /usr/lib/${ARCH_TRIPLET}/libQt6OpenGL.so.6*
   - /usr/lib/${ARCH_TRIPLET}/libsecret-1.so.0*
+  - /usr/lib/${ARCH_TRIPLET}/libsignon-qt6.so.1*
 
 # Qt plugins and QML modules are not libraries — copy the trees wholesale and
 # point Qt at them from launch.sh. Trimming these is the first size win once
