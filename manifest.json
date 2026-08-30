@@ -1,7 +1,7 @@
 {
     "name": "lightning.thomasredstone",
     "title": "Lightning",
-    "version": "0.6.6",
+    "version": "0.10.1",
     "description": "Native Qt Matrix client",
     "framework": "ubuntu-touch-24.04-2.x",
     "maintainer": "Thomas Redstone <redders@gmail.com>",
