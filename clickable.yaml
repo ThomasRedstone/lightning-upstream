@@ -21,7 +21,8 @@ build_args:
   # so the desktop build's `--offline` cannot work here.
   - -DLIGHTNING_CARGO_OFFLINE=OFF
 
-# The clickable container reports the host's full core count; leave two.
+# nproc inside the container reports LOGICAL cpus (this host: 64 cores, 128
+# threads), not cores. Leave two for everything else.
 make_jobs: 126
 
 # The container image's cargo home (/opt/rust/cargo) is root-owned and the
