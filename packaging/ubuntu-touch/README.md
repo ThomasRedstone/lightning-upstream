@@ -1,6 +1,6 @@
 # Ubuntu Touch packaging spike
 
-**Status: RUNS ON A REAL FP4** (Ubuntu Touch 24.04, 2026-08-30). The spike
+**Status: RUNS ON A REAL FP4** (Ubuntu Touch 24.04-2.x, 2026-08-30). The spike
 below was executed and all three questions are answered. The original
 scaffold text is kept under it because its predictions were largely right
 about *where* things would break, and wrong in instructive ways about *how*.
@@ -13,8 +13,10 @@ about *where* things would break, and wrong in instructive ways about *how*.
    root-owned and the build runs as the user, so `CARGO_HOME` must point
    into the build directory (see clickable.yaml).
 2. **How big is the click with Qt 6 bundled?** **56 MB.** Not 250+. The
-   UBports 24.04 archive ships Qt **6.10.2** — the same version as a
-   current desktop — so `dependencies_target` resolved on the first guess
+   **24.04-2.x** framework ships Qt **6.10.2** — the same version as a
+   current desktop. The distinction matters and is the whole reason this
+   is viable: plain 24.04 (the 1.x framework) is a Qt **5** platform, and
+   Qt 6 arrived with 24.04-2.x. Targeting 1.x would not have worked at all — so `dependencies_target` resolved on the first guess
    (plus `qt6-base-private-dev`, which the optional GuiPrivate target hard-
    requires at CMake generate time once it is found at all).
 3. **Does it launch under Lomiri?** YES — window, correct theming, correct
