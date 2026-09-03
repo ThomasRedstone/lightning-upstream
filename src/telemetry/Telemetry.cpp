@@ -1,5 +1,7 @@
 #include "telemetry/Telemetry.h"
 
+#ifdef LIGHTNING_HAVE_TELEMETRY
+
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QJsonArray>
@@ -232,3 +234,5 @@ void shutdown()
 } // namespace telemetry
 
 #include "Telemetry.moc"
+
+#endif // LIGHTNING_HAVE_TELEMETRY
