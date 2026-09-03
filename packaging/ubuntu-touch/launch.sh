@@ -32,6 +32,40 @@ export XDG_DATA_HOME="$HOME/.local/share/$PKG"
 export XDG_CACHE_HOME="$HOME/.cache/$PKG"
 export XDG_CONFIG_HOME="$HOME/.config/$PKG"
 
+# Optional telemetry, switched on PER DEVICE by dropping a file — because
+# an app launched from the grid has no shell to export anything from, and
+# baking the switch into the click would turn "opt in" into "on for
+# everyone who installs this build".
+#
+#   $XDG_CONFIG_HOME/telemetry.env      (i.e. ~/.config/<pkg>/telemetry.env)
+#     LIGHTNING_TELEMETRY=1
+#     LIGHTNING_OTEL_ENDPOINT=http://127.0.0.1:4318
+#
+# No file, no telemetry — which is also true if the file exists and says
+# nothing this parser recognises. The file is inside the app's own confined
+# directory, so nothing else on the device can write it.
+#
+# Parsed, never sourced: `.` on a file would execute whatever it contains,
+# and a switch is not worth an arbitrary-code path. Only these two keys are
+# honoured, the endpoint must look like a URL, and everything else is
+# ignored. `read` is a shell builtin, which matters because the profile
+# denies exec of host coreutils.
+TELEMETRY_ENV="$XDG_CONFIG_HOME/telemetry.env"
+if [ -r "$TELEMETRY_ENV" ]; then
+    while IFS='=' read -r _key _value || [ -n "$_key" ]; do
+        case "$_key" in
+        LIGHTNING_TELEMETRY)
+            [ "$_value" = "1" ] && export LIGHTNING_TELEMETRY=1
+            ;;
+        LIGHTNING_OTEL_ENDPOINT)
+            case "$_value" in
+            http://*|https://*) export LIGHTNING_OTEL_ENDPOINT="$_value" ;;
+            esac
+            ;;
+        esac
+    done < "$TELEMETRY_ENV"
+fi
+
 export LD_LIBRARY_PATH="$DIR/lib/$ARCH_TRIPLET:$DIR/lib:${LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$DIR/qt6/plugins"
 export QT_QPA_PLATFORM_PLUGIN_PATH="$DIR/qt6/plugins/platforms"

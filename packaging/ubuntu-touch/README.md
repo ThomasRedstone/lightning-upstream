@@ -65,6 +65,31 @@ What the first run actually taught, in the order it bit:
   is an artefact of remote launching, NOT a packaging fault — launching
   from the app grid works. Worth knowing before chasing it as a bug.
 
+## Turning on telemetry for a capture
+
+The sender is compiled into device builds (`-DLIGHTNING_ENABLE_TELEMETRY=ON`
+in clickable.yaml) and does nothing until it is switched on AND given an
+endpoint. An app launched from the grid has no shell to export those from,
+so `launch.sh` reads them from a file inside the app's own confined
+config directory:
+
+```sh
+ssh phablet@<device> "mkdir -p ~/.config/lightning.thomasredstone && \
+  printf 'LIGHTNING_TELEMETRY=1\nLIGHTNING_OTEL_ENDPOINT=http://127.0.0.1:4318\n' \
+  > ~/.config/lightning.thomasredstone/telemetry.env"
+```
+
+Restart the app to pick it up; delete the file to stop. No file means no
+telemetry, and so does a file this parser does not understand.
+
+The launcher PARSES that file rather than sourcing it — `.` would execute
+whatever it contains, and a diagnostic switch is not worth an
+arbitrary-code path. Only the two keys above are honoured, the endpoint
+must begin `http://` or `https://`, and everything else is ignored;
+`read` is a builtin, which matters because the profile denies exec of
+host coreutils. Verified against a fixture including a missing trailing
+newline, a `file://` endpoint, and a line attempting to clobber `PATH`.
+
 ## Verified working on device (2026-08-30)
 
 Signed in to a real Beeper account and syncing, with the store written to
