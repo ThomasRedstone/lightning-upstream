@@ -912,6 +912,8 @@ set(APP_SOURCES
     src/storage/InsecureFallbackSecretStore.cpp
     src/storage/LibSecretStore.h
     src/storage/LibSecretStore.cpp
+    src/telemetry/Telemetry.h
+    src/telemetry/Telemetry.cpp
     src/storage/SignonSecretStore.h
     src/storage/SignonSecretStore.cpp
     src/storage/WinCredStore.h

@@ -4,6 +4,7 @@
 #include "storage/LibSecretStore.h"
 #include "storage/MacKeychainStore.h"
 #include "storage/SignonSecretStore.h"
+#include "telemetry/Telemetry.h"
 #include "storage/PortableMode.h"
 #include "storage/PortableSecretStore.h"
 #include "storage/WinCredStore.h"
@@ -55,6 +56,9 @@ std::unique_ptr<SecretStore> SecretStore::createDefault(QObject *parent)
     auto libsecret = std::make_unique<LibSecretStore>(parent);
     if (libsecret->isAvailable()) {
         qCInfo(lcSecretStore) << "using" << libsecret->backendName();
+        telemetry::event(QStringLiteral("secret.backend"),
+                         QStringLiteral("Secret store selected"),
+                         {{QStringLiteral("backend"), QStringLiteral("libsecret")}});
         return libsecret;
     }
     qCWarning(lcSecretStore)
@@ -70,6 +74,9 @@ std::unique_ptr<SecretStore> SecretStore::createDefault(QObject *parent)
     auto signon = std::make_unique<SignonSecretStore>(parent);
     if (signon->isAvailable()) {
         qCInfo(lcSecretStore) << "using" << signon->backendName();
+        telemetry::event(QStringLiteral("secret.backend"),
+                         QStringLiteral("Secret store selected"),
+                         {{QStringLiteral("backend"), QStringLiteral("signond")}});
         return signon;
     }
     qCWarning(lcSecretStore)
@@ -84,6 +91,10 @@ std::unique_ptr<SecretStore> SecretStore::createDefault(QObject *parent)
     // claiming its misses are authoritative.
 #if defined(HAVE_WINCRED) || defined(HAVE_LIBSECRET) || defined(HAVE_MAC_KEYCHAIN) \
     || defined(HAVE_SIGNON)
+    telemetry::event(
+        QStringLiteral("secret.backend"),
+        QStringLiteral("Secret store selected"),
+        {{QStringLiteral("backend"), QStringLiteral("insecure-substituted")}});
     return std::make_unique<InsecureFallbackSecretStore>(
         parent,true);
 #else
