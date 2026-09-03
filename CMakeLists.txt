@@ -453,6 +453,19 @@ else()
     message(STATUS "pkg-config not found — cannot probe libsecret; using insecure fallback")
 endif()
 
+# Optional OTLP telemetry. OFF by default and deliberately so: this is the
+# one feature that can send anything off the device, and a default build
+# should contain no sender at all rather than a disabled one. Enabling it
+# only compiles the sender in — LIGHTNING_TELEMETRY=1 is still required at
+# runtime. See src/telemetry/Telemetry.h.
+option(LIGHTNING_ENABLE_TELEMETRY
+    "Compile the optional OTLP telemetry sender (still opt-in at runtime)" OFF)
+if(LIGHTNING_ENABLE_TELEMETRY)
+    message(STATUS "Telemetry: sender COMPILED IN (needs LIGHTNING_TELEMETRY=1 at runtime)")
+else()
+    message(STATUS "Telemetry: not compiled in")
+endif()
+
 # AccountsSSO / signond. On Ubuntu Touch this is the ONLY secure store a
 # confined application can reach: no AppArmor policy group grants the
 # freedesktop Secret Service, while the `accounts` group grants signond's
@@ -2040,6 +2053,10 @@ function(_lightning_configure_qml_module target _scope)
     if(HAVE_SIGNON)
         target_link_libraries(${target} ${_scope} PkgConfig::SIGNON Qt6::DBus)
         target_compile_definitions(${target} ${_scope} HAVE_SIGNON=1)
+    endif()
+
+    if(LIGHTNING_ENABLE_TELEMETRY)
+        target_compile_definitions(${target} ${_scope} LIGHTNING_HAVE_TELEMETRY=1)
     endif()
 
     if(HAVE_LIGHTNING_WEBRTC)
