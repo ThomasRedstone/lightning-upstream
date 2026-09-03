@@ -57,6 +57,7 @@
 #include "app/ForeignQtEnvironment.h"
 #include "app/QmlGcPolicy.h"
 #include "app/RepeatLogLimiter.h"
+#include "telemetry/Telemetry.h"
 #include "media/VaapiLogGate.h"
 #include "text/SpellChecker.h"
 #include "text/SpellBackend.h"
@@ -2608,6 +2609,10 @@ int main(int argc, char *argv[])
 #endif
         }
     }
+    // Opt-in OTLP telemetry (LIGHTNING_TELEMETRY=1). Off by default, sends
+    // error classes / counts / durations only, and a missing broker is a
+    // silent no-op; see telemetry/Telemetry.h for the rules it obeys.
+    telemetry::initialize(QStringLiteral(APP_VERSION));
     if (zoomEnvSetHere)
         qunsetenv("QT_SCALE_FACTOR");
     {
@@ -3008,6 +3013,9 @@ int main(int argc, char *argv[])
     }
 
     const int status = app.exec();
+    // Bounded flush: a queued event should not be abandoned by a clean exit,
+    // and an unreachable broker must not delay one.
+    telemetry::shutdown();
     CallSoundPlayer::setExitStatus(status);
     return status;
 }

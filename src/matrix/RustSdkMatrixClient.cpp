@@ -1,6 +1,7 @@
 #include "matrix/RustSdkMatrixClient.h"
 
 #include "matrix/RoomActionError.h"
+#include "telemetry/Telemetry.h"
 
 #include "app/GuiStallTracer.h"
 
@@ -9664,11 +9665,24 @@ void RustSdkMatrixClient::handleRustEvent(const QJsonObject &event,
                               << "waited_secs="
                               << event.value(QStringLiteral("waited_secs")).toInt();
         }
+        // Phase and elapsed seconds only: no account, no homeserver, no room.
+        telemetry::event(
+            QStringLiteral("sync.stalled"),
+            QStringLiteral("Sync stalled"),
+            {{QStringLiteral("sync.phase"), phase},
+             {QStringLiteral("waited.secs"),
+              event.value(QStringLiteral("waited_secs")).toInt()}});
         return;
     }
 
     if (type == QLatin1String("sync_error")) {
         setState(Error);
+        // The message can name a homeserver, so it does NOT travel. The
+        // mode does: which sync path was running when it failed is the
+        // thing worth correlating, and it is a two-value set.
+        telemetry::event(QStringLiteral("sync.error"),
+                         QStringLiteral("Sync failed"),
+                         {{QStringLiteral("sync.mode"), m_syncMode}});
         Q_EMIT errorOccurred(event.value(QStringLiteral("message")).toString(
             tr("Rust SDK sync failed.")));
         return;
