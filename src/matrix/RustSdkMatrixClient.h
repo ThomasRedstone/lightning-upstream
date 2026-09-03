@@ -1650,6 +1650,14 @@ private:
     friend class RustRetirementTest;
     friend class BrowserSignInEdgeTest;
     friend class SessionCredentialTest;
+    // Undecryptable-event telemetry, aggregated. Counts by utd_category
+    // only — never an event or room id — and flushed on a coalescing timer
+    // so a room whose keys never arrived costs one event, not thousands.
+    void scheduleUndecryptableReport();
+    void flushUndecryptableReport();
+    QHash<QString, int> m_undecryptableByKind;
+    QTimer m_undecryptableReportTimer;
+
     QHash<QString, RoomInfo> m_rooms;
     QSet<QString> m_ignoredUsers;
     QStringList m_memberListRecency;

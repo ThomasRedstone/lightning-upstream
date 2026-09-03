@@ -1236,7 +1236,16 @@ Item {
 
     // `viaPointer` is true only for a right-click, the one path whose pointer
     // can be over a link; keyboard and action-bar callers get the message menu.
-    function openContextMenuFrom(x, y, alreadyInOverlaySpace, viaPointer) {
+    /// `route` records WHICH input opened the menu: "keyboard", "rightclick",
+    /// "longpress" or "action". On a touch platform "did that tap arrive as
+    /// the button I think it did?" cannot be answered by reading the QML (the
+    /// synthesis happens below us). Sent only as a bounded category, and only
+    /// when telemetry is compiled in, switched on and given an endpoint.
+    function openContextMenuFrom(x, y, alreadyInOverlaySpace, viaPointer, route) {
+        if (TelemetryBridge.isEnabled()) {
+            TelemetryBridge.event("menu.open", "Message context menu opened",
+                                  { "menu.route": route || "unspecified" })
+        }
         var eventId = root.eventIdForActions()
         if (eventId === "" || root.isVirtualRow || root.isStateActivity
             || root.isCallEvent || root.isThreadKeyWait || root.readOnlyView)
@@ -1552,7 +1561,8 @@ Item {
         if (event.key === Qt.Key_Menu
             || (event.key === Qt.Key_F10
                 && (event.modifiers & Qt.ShiftModifier))) {
-            root.openContextMenu(root.width / 2, root.height / 2)
+            root.openContextMenuFrom(root.width / 2, root.height / 2,
+                                     undefined, false, "keyboard")
             event.accepted = true
         }
     }
@@ -2223,7 +2233,7 @@ Item {
                 return
             }
             root.openContextMenuFrom(eventPoint.position.x, eventPoint.position.y,
-                                     false, true)
+                                     false, true, "rightclick")
         }
     }
 
@@ -2429,7 +2439,7 @@ Item {
                     onLongPressed: {
                         var p = bubble.mapToItem(root, point.position.x,
                                                  point.position.y)
-                        root.openContextMenu(p.x, p.y)
+                        root.openContextMenuFrom(p.x, p.y, undefined, false, "longpress")
                     }
                 }
 
@@ -3921,10 +3931,10 @@ Item {
                             var b = messageActionBar.mapToItem(
                                 Overlay.overlay, messageActionBar.width,
                                 messageActionBar.height)
-                            root.openContextMenu(
+                            root.openContextMenuFrom(
                                 Math.max(a.x, b.x) - menu.implicitWidth,
                                 Math.max(a.y, b.y),
-                                true)
+                                true, false, "action")
                         }
                     }
                 }

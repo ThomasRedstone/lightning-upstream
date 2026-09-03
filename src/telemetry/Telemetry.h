@@ -39,7 +39,9 @@
 // assert in an audit than "it defaults to disabled", which is why the
 // screenshot-demo suites are gated the same way.
 //
-// RUN time: LIGHTNING_TELEMETRY=1, checked even in a build that has it.
+// RUN time: LIGHTNING_TELEMETRY=1 AND an explicit LIGHTNING_OTEL_ENDPOINT.
+// There is no default address: a destination nobody typed is a destination
+// nobody chose, so both the switch and the address must be stated.
 //
 // Call sites need no #ifdef: when the feature is out, every call compiles
 // away.
