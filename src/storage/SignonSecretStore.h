@@ -48,6 +48,7 @@ public:
     bool isSecure() const override { return true; }
     bool isAvailable() const override { return m_available; }
     QString backendName() const override;
+    QString lastError() const override { return m_lastError; }
 
     bool storeSecret(const QString &userId,
                      const QString &key,
@@ -58,6 +59,11 @@ public:
     bool clearAccountSecrets(const QString &userId) override;
 
 private:
+    // Mutable so the const read path can report why it failed, matching
+    // LibSecretStore. SecretStore declares no shared error state — each
+    // backend owns its own — so this pair is required, not optional: without
+    // lastError() the class stays abstract and nothing can construct it.
+    void setError(const QString &err) const { m_lastError = err; }
     void probe();
 
     // Identity-id bookkeeping. Values are handles, never secrets.
@@ -67,6 +73,7 @@ private:
     QStringList recordedKeys(const QString &userId) const;
 
     bool m_available = false;
+    mutable QString m_lastError;
 };
 
 #endif // HAVE_SIGNON
