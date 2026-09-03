@@ -141,7 +141,7 @@ cross-compile cycle on.
 
 ```sh
 nix develop -c ctest --test-dir build-rust -R form-factor-qml --output-on-failure
-nix develop -c ./build-rust/matrix-client --backend=rust
+nix develop -c ./build-rust/lightning-matrix --backend=rust
 ```
 
 Then drag the window narrower than 600 px. Expected:

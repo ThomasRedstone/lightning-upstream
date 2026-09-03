@@ -96,4 +96,4 @@ install_data:
   /usr/lib/${ARCH_TRIPLET}/qt6/plugins: qt6
   /usr/lib/${ARCH_TRIPLET}/qt6/qml: qt6
 
-kill: matrix-client
+kill: lightning-matrix
