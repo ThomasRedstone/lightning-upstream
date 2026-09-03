@@ -47,4 +47,4 @@ export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
 # expected for the packaging spike and is not what this script should work
 # around.
 
-exec "$DIR/bin/matrix-client" --backend=rust "$@"
+exec "$DIR/bin/lightning-matrix" --backend=rust "$@"
