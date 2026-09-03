@@ -927,6 +927,8 @@ set(APP_SOURCES
     src/storage/LibSecretStore.cpp
     src/telemetry/Telemetry.h
     src/telemetry/Telemetry.cpp
+    src/telemetry/TelemetryBridge.h
+    src/telemetry/TelemetryBridge.cpp
     src/storage/SignonSecretStore.h
     src/storage/SignonSecretStore.cpp
     src/storage/WinCredStore.h
@@ -1964,7 +1966,7 @@ function(_lightning_configure_qml_module target _scope)
     endif()
     # qmltyperegistrar probes each QML_ELEMENT header as <HeaderName.h>, so
     # every directory holding a registered type must be on the include path.
-    target_include_directories(${target} ${_scope} src/app src/models src/threads src/crypto src/gif src/update src/calls src/theme src/stickers src/privacy src/i18n src/accounts src/presence src/media)
+    target_include_directories(${target} ${_scope} src/app src/models src/threads src/crypto src/gif src/update src/calls src/theme src/stickers src/privacy src/i18n src/accounts src/presence src/media src/telemetry)
     # Build-only GIF key header (may be keyless); include path only, no values.
     target_include_directories(${target} ${_scope} "${LIGHTNING_GENERATED_DIR}")
 

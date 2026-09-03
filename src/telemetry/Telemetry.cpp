@@ -181,8 +181,18 @@ void initialize(const QString &serviceVersion)
     if (qEnvironmentVariable("LIGHTNING_TELEMETRY") != QStringLiteral("1"))
         return;
 
-    c.endpoint = qEnvironmentVariable("LIGHTNING_OTEL_ENDPOINT",
-                                      QStringLiteral("http://127.0.0.1:4318"));
+    // NO DEFAULT ENDPOINT, deliberately. Defaulting to the loopback broker
+    // would be harmless in practice — it reaches only a collector the
+    // device's own owner configured, and nothing at all otherwise — but a
+    // destination nobody typed is still a destination nobody chose. Both
+    // the switch and the address have to be stated.
+    c.endpoint = qEnvironmentVariable("LIGHTNING_OTEL_ENDPOINT");
+    if (c.endpoint.isEmpty()) {
+        qCInfo(lcTelemetry)
+            << "telemetry requested but LIGHTNING_OTEL_ENDPOINT is unset —"
+            << "no destination, so nothing is sent";
+        return;
+    }
     c.version = serviceVersion;
     c.enabled = true;
 

@@ -9448,6 +9448,17 @@ void RustSdkMatrixClient::handleRustEvent(const QJsonObject &event,
         return;
 
     if (type == QLatin1String("error")) {
+        // The message is NOT sent: SDK error strings quote homeserver
+        // names, request URLs and occasionally identifiers. What travels is
+        // the fact that a backend error occurred and, when Rust classified
+        // it, that bounded class.
+        const QString kind =
+            event.value(QStringLiteral("error_kind")).toString();
+        telemetry::event(
+            QStringLiteral("sdk.error"),
+            QStringLiteral("Rust SDK backend error"),
+            {{QStringLiteral("error.kind"),
+              kind.isEmpty() ? QStringLiteral("unclassified") : kind}});
         Q_EMIT errorOccurred(event.value(QStringLiteral("message")).toString(
             tr("Rust SDK backend error.")));
         return;
@@ -9847,6 +9858,19 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
         }
     }
     timelineEvent.senderDisplayName = displayNameFor(roomId, timelineEvent.sender);
+
+    if (timelineEvent.undecryptable) {
+        // COUNTED, not reported. A room whose keys never arrived produces
+        // one of these per event, and the broker's grain is per user action
+        // or per error — a per-event send here would be exactly the
+        // per-frame chatter its contract rules out. utd_category() is
+        // already a small bounded set, so it is safe as a map key and as an
+        // attribute value; the event id and room id are not, and stay here.
+        ++m_undecryptableByKind[timelineEvent.errorKind.isEmpty()
+                                    ? QStringLiteral("unknown")
+                                    : timelineEvent.errorKind];
+        scheduleUndecryptableReport();
+    }
 
     if (timelineEvent.undecryptable && timelineEvent.body.isEmpty()) {
         timelineEvent.body = tr("[unable to decrypt yet]");
@@ -18768,4 +18792,44 @@ quint64 RustSdkMatrixClient::spaceCommunityAction(
     const QString result = takeRustString(mx_rust_space_community(
         m_rustHandle, room.constData(), verb.constData(), data.constData(), opId));
     return result.isEmpty() ? opId : 0;
+}
+
+void RustSdkMatrixClient::scheduleUndecryptableReport()
+{
+    if (!telemetry::isEnabled())
+        return;
+    if (m_undecryptableReportTimer.isActive())
+        return;
+    m_undecryptableReportTimer.setSingleShot(true);
+    // 30s: long enough that a room opening with a wall of undecryptable
+    // history reports once, short enough that a capture taken while the
+    // problem is happening still contains it.
+    m_undecryptableReportTimer.setInterval(30000);
+    QObject::disconnect(&m_undecryptableReportTimer, nullptr, nullptr, nullptr);
+    QObject::connect(&m_undecryptableReportTimer, &QTimer::timeout, this,
+                     &RustSdkMatrixClient::flushUndecryptableReport);
+    m_undecryptableReportTimer.start();
+}
+
+void RustSdkMatrixClient::flushUndecryptableReport()
+{
+    if (m_undecryptableByKind.isEmpty())
+        return;
+    int total = 0;
+    for (auto it = m_undecryptableByKind.constBegin();
+         it != m_undecryptableByKind.constEnd(); ++it) {
+        total += it.value();
+    }
+    // One event per window, carrying the category breakdown as bounded
+    // attribute keys. "How many, of which kind, over what window" is the
+    // whole question; which rooms is not, and is not sent.
+    QVariantMap attrs{{QStringLiteral("undecryptable.total"), total},
+                      {QStringLiteral("window.secs"), 30}};
+    for (auto it = m_undecryptableByKind.constBegin();
+         it != m_undecryptableByKind.constEnd(); ++it) {
+        attrs.insert(QStringLiteral("kind.") + it.key(), it.value());
+    }
+    m_undecryptableByKind.clear();
+    telemetry::event(QStringLiteral("decrypt.failure"),
+                     QStringLiteral("Undecryptable events observed"), attrs);
 }
