@@ -273,6 +273,60 @@ private slots:
                  "the back button must be gated on the compact size class so "
                  "the desktop header is unchanged");
     }
+
+    // Settings is a 260 px section nav beside a content pane. On a phone
+    // that nav is most of the window and, before this gate, never went
+    // away — the first FP4 run could open Settings and reach nothing in it.
+    // Below the compact breakpoint the two columns must be two pages with a
+    // back affordance, the same shape MainScreen.qml gives rooms/timeline.
+    void settingsBecomesTwoPagesWhenCompact()
+    {
+        const QString src = readQml(QStringLiteral("SettingsScreen.qml"));
+        QVERIFY(!src.isEmpty());
+        QVERIFY(src.contains(QStringLiteral(
+            "readonly property bool singleColumn: FormFactor.compact")));
+
+        // Both columns gate on the page, and only when single-column.
+        const int nav = src.indexOf(QStringLiteral("settingsNavColumn"));
+        QVERIFY2(nav >= 0, "the nav column must be identifiable");
+        QVERIFY(src.mid(nav, 160).contains(QStringLiteral(
+            "visible: !root.singleColumn || root.compactPage === \"nav\"")));
+        const int content = src.indexOf(QStringLiteral("settingsContentPane"));
+        QVERIFY2(content >= 0, "the content pane must be identifiable");
+        QVERIFY(src.mid(content, 160).contains(QStringLiteral(
+            "visible: !root.singleColumn || root.compactPage === \"content\"")));
+
+        // Forward navigation keys on the section, so search results and
+        // deep links reach the content page too; a repeat tap on the
+        // current section still navigates.
+        // Anchored on the handler, not a fixed window after it.
+        const int sectionHandler =
+            src.indexOf(QStringLiteral("onSectionChanged: {"));
+        QVERIFY(sectionHandler >= 0);
+        const int sectionHandlerEnd =
+            src.indexOf(QStringLiteral("\n    }"), sectionHandler);
+        QVERIFY(src.mid(sectionHandler, sectionHandlerEnd - sectionHandler)
+                    .contains(QStringLiteral("root.compactPage = \"content\"")));
+
+        // And a way back, gated on the compact size class so the desktop
+        // header is unchanged.
+        const int button = src.indexOf(QStringLiteral("settingsCompactBackButton"));
+        QVERIFY2(button >= 0, "the settings header needs a back affordance in "
+                              "single-column mode");
+        // Anchor on the expressions, not a fixed window after the name — a
+        // comment inside the button is enough to push them past one.
+        const int nextObject =
+            src.indexOf(QStringLiteral("objectName:"), button + 1);
+        const int gate = src.indexOf(QStringLiteral(
+            "visible: root.singleColumn && root.compactPage === \"content\""),
+            button);
+        QVERIFY2(gate > button && gate < nextObject,
+                 "the back button's own visibility must gate on single-column");
+        const int back = src.indexOf(QStringLiteral(
+            "onClicked: root.compactPage = \"nav\""), button);
+        QVERIFY2(back > button && back < nextObject,
+                 "the back button must return to the nav page");
+    }
 };
 
 QTEST_MAIN(FormFactorQmlTest)
