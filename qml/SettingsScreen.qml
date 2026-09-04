@@ -84,6 +84,9 @@ Item {
                 settingsSearchField.text = ""
             if (root.nameColorPickerRef)
                 root.nameColorPickerRef.open = false
+            // A phone reopens Settings on its section list, as the desktop
+            // reopens with both columns; a deep link sets the page after.
+            root.compactPage = "nav"
         } else {
             Qt.callLater(root.ensurePageFocus)
         }
@@ -104,6 +107,9 @@ Item {
         root.forgetTransientBackupState()
         root.outlinePinned = -1
         root.scheduleOutlineRefresh()
+        // Single-column: any section change is forward navigation, whatever
+        // set it (a nav row, a search result, a deep link).
+        root.compactPage = "content"
     }
 
     property bool showRecoveryDiagnostics: false
@@ -1831,6 +1837,9 @@ Item {
                 root.section = navRow.sectionKey
                 root.setOutlineExpanded(navRow.sectionKey, !fold)
             }
+            // Same section tapped again: onSectionChanged does not fire,
+            // and on a phone the row still has to lead somewhere.
+            root.compactPage = "content"
         }
         onClicked: navRow.activate()
         Keys.onPressed: (event) => {
@@ -1973,12 +1982,26 @@ Item {
 
     readonly property bool navNarrow: root.width < 720
     property bool navOpenAtNarrow: false
+    // Single-column (phone) Settings pages the nav instead of collapsing it
+    // to an icon rail: as a full-width page it has room for its labels.
     readonly property bool navCollapsed: navNarrow && !navOpenAtNarrow
+                                         && !singleColumn
     onNavNarrowChanged: if (!navNarrow) navOpenAtNarrow = false
     onNavCollapsedChanged: {
         if (navCollapsed)
             settingsSearchField.text = ""
     }
+
+    // Single-column Settings. The desktop layout is a 260 px section nav
+    // beside the content pane, and on a phone that nav is most of the
+    // window: the first FP4 run opened Settings to a navigation column that
+    // never went away and content that could not be reached. Below
+    // FormFactor.compactMaxWidth the two columns become two PAGES — the nav
+    // first, then the chosen section with a back arrow in the header —
+    // exactly the shape MainScreen.qml uses for rooms/timeline. At every
+    // wider size both columns are visible and this state is inert.
+    readonly property bool singleColumn: FormFactor.compact
+    property string compactPage: "nav"   // "nav" | "content"
 
     function sectionTitle(key) {
         if (key === "account") return qsTr("Account")
@@ -2028,13 +2051,19 @@ Item {
     Component.onCompleted: {
         app.installSettingsNavigation(root)
         var requested = app.takeRequestedSettingsSection()
-        if (requested.length > 0)
+        if (requested.length > 0) {
             section = mapLegacySection(requested)
+            // The assignment may be a no-op when the requested section is
+            // already current, so set the page explicitly.
+            compactPage = "content"
+        }
         root.setOutlineExpanded(root.section, true)
         if (app.takeSettingsSearchFocusRequested())
             root.focusSettingsSearch()
     }
     function focusSettingsSearch() {
+        // The search field lives on the nav page in single-column Settings.
+        compactPage = "nav"
         if (root.navCollapsed)
             root.navOpenAtNarrow = true
         navWheelArea.stopGlide()
@@ -2045,8 +2074,10 @@ Item {
     Connections {
         target: app
         function onSettingsSectionRequested(requested) {
-            if (requested.length > 0)
+            if (requested.length > 0) {
                 section = mapLegacySection(requested)
+                compactPage = "content"
+            }
             app.takeRequestedSettingsSection()
         }
         function onSettingsSearchFocusRequested() {
@@ -2389,7 +2420,18 @@ Item {
                 anchors.leftMargin: AppTheme.spacing24
                 anchors.rightMargin: AppTheme.headerActionGutter
                 spacing: AppTheme.spacing8 + 2
+                // Single-column back navigation, absent at every width
+                // where the nav is visible beside the content.
+                IconButton {
+                    storm: true
+                    objectName: "settingsCompactBackButton"
+                    visible: root.singleColumn && root.compactPage === "content"
+                    iconName: "arrow_back"
+                    Accessible.name: qsTr("Back to settings sections")
+                    onClicked: root.compactPage = "nav"
+                }
                 Icon {
+                    visible: !(root.singleColumn && root.compactPage === "nav")
                     name: root.sectionIcon(root.section)
                     size: 22
                     color: AppTheme.bolt
@@ -2426,7 +2468,10 @@ Item {
 
             Rectangle {
                 objectName: "settingsNavColumn"
+                visible: !root.singleColumn || root.compactPage === "nav"
                 Layout.fillHeight: true
+                // On the nav page the column IS the page.
+                Layout.fillWidth: root.singleColumn
                 Layout.preferredWidth: root.navCollapsed
                     ? 56 : Math.max(200, Math.min(300, root.width * 0.3))
                 Layout.minimumWidth: root.navCollapsed ? 56 : 200
@@ -3040,9 +3085,14 @@ Item {
                 }
                 }
             }
-            Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: AppTheme.settingsDivider }
+            Rectangle {
+                visible: !root.singleColumn
+                Layout.fillHeight: true; implicitWidth: 1; color: AppTheme.settingsDivider
+            }
 
             Item {
+                objectName: "settingsContentPane"
+                visible: !root.singleColumn || root.compactPage === "content"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
             StormBand {
