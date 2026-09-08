@@ -4934,6 +4934,88 @@ true, ringSeconds, acceptOffered,
         }
         Q_EMIT rustDeviceIdChanged();
     }
+    installDevVerificationControl();
+}
+
+// Development-only remote control of the verification card, opt-in by
+// environment: LIGHTNING_DEV_VERIFICATION_CONTROL_DIR=<dir>. Exists so a
+// desktop session can stand in as the "other device" while a phone is being
+// verified from a terminal, without anyone driving this window's GUI.
+//
+//   - an incoming SELF verification request is accepted (the same call the
+//     card's Accept button makes); requests from other users are untouched
+//   - once the SAS emojis are known they are written to <dir>/sas.txt, and
+//     every state change to <dir>/state.txt
+//   - the flow is confirmed ONLY when <dir>/confirm appears, and that file is
+//     consumed — a human still compares the emojis on both screens before
+//     creating it, so no trust is ever granted automatically (§6). The
+//     mismatch path is <dir>/mismatch.
+//
+// Off by default, and loud when on.
+void AppController::installDevVerificationControl()
+{
+    const QString dir =
+        qEnvironmentVariable("LIGHTNING_DEV_VERIFICATION_CONTROL_DIR");
+    if (dir.isEmpty())
+        return;
+    QDir().mkpath(dir);
+    qCWarning(lcApp) << "DEV verification control ENABLED — incoming self "
+                        "verification requests are accepted without a click;"
+                     << "dir=" << dir;
+
+    auto writeFile = [dir](const QString &name, const QString &body) {
+        QSaveFile f(dir + QLatin1Char('/') + name);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Text))
+            return;
+        f.write(body.toUtf8());
+        f.commit();
+    };
+
+    connect(this, &AppController::verificationStateChanged, this,
+            [this, writeFile] {
+        writeFile(QStringLiteral("state.txt"),
+                  m_verificationState + QLatin1Char('\n'));
+        if (m_verificationState == QLatin1String("requested")
+            && m_verificationIsSelf) {
+            qCWarning(lcApp) << "DEV verification control: accepting self "
+                                "verification request from device"
+                             << m_verificationOtherDevice;
+            // Off the signal's stack: the handler that set "requested" may
+            // still be running.
+            QTimer::singleShot(0, this, [this] { acceptVerification(); });
+        } else if (m_verificationState == QLatin1String("sas_ready")) {
+            QString lines;
+            for (const QVariant &v : std::as_const(m_verificationEmojis)) {
+                const QVariantMap m = v.toMap();
+                lines += m.value(QStringLiteral("symbol")).toString()
+                       + QLatin1Char(' ')
+                       + m.value(QStringLiteral("description")).toString()
+                       + QLatin1Char('\n');
+            }
+            writeFile(QStringLiteral("sas.txt"), lines);
+        }
+    });
+
+    auto *poll = new QTimer(this);
+    poll->setInterval(500);
+    connect(poll, &QTimer::timeout, this, [this, dir] {
+        const QString confirm = dir + QStringLiteral("/confirm");
+        const QString mismatch = dir + QStringLiteral("/mismatch");
+        if (QFile::exists(confirm)) {
+            QFile::remove(confirm);
+            if (m_verificationState == QLatin1String("sas_ready")) {
+                qCWarning(lcApp) << "DEV verification control: confirm";
+                confirmVerification();
+            }
+        } else if (QFile::exists(mismatch)) {
+            QFile::remove(mismatch);
+            if (m_verificationState == QLatin1String("sas_ready")) {
+                qCWarning(lcApp) << "DEV verification control: mismatch";
+                mismatchVerification();
+            }
+        }
+    });
+    poll->start();
 }
 
 void AppController::scheduleVoicePrefetchUpdate()

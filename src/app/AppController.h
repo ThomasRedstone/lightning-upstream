@@ -2119,6 +2119,9 @@ private:
     bool m_verificationQrScanned = false;
     bool m_verificationQrConfirming = false;
     void clearVerificationQr();
+    // Development-only remote control of the verification card
+    // (LIGHTNING_DEV_VERIFICATION_CONTROL_DIR). See the .cpp.
+    void installDevVerificationControl();
 
     QString m_verificationFlowId;
     QString m_verificationOtherUser;
