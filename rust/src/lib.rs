@@ -19076,22 +19076,12 @@ async fn run_classic_sync_with_timelines(
                     notify.catchup.running_edge(answered_ms);
                 }
                 {
+                    // The sliding lane's filter: only somebody saying something
+                    // moves a room. A profile change is an m.room.member event
+                    // in every room the person shares with us, and counting it
+                    // put all of them at the top together.
                     let mut stamps = stamps.lock().await;
-                    for (room_id, update) in &response.rooms.joined {
-                        let mut newest = 0u64;
-                        for event in &update.timeline.events {
-                            if let Ok(Some(ts)) = event
-                                .raw()
-                                .get_field::<UInt>("origin_server_ts")
-                            {
-                                newest = newest.max(u64::from(ts));
-                            }
-                        }
-                        if newest > 0 {
-                            let entry = stamps.entry(room_id.clone()).or_default();
-                            *entry = (*entry).max(newest);
-                        }
-                    }
+                    harvest_room_activity(&response.rooms, &mut stamps);
                 }
                 let latest_events = client.latest_events().await.expect("event cache");
                 {
@@ -33124,6 +33114,219 @@ mod classic_sync_wedge_tests {
         assert!(seen.iter().any(|v| v["type"] == "room_list_sync_state"
                                     && v["state"] == "offline"), "{seen:?}");
         assert!(reported_wedge(&events), "no sync_error for a wedged loop: {seen:?}");
+    }
+}
+
+/// The classic lane's room ordering, driven through the real loop against a
+/// loopback homeserver: only somebody saying something moves a room. Someone
+/// changing their avatar posts an m.room.member event into every room they
+/// share with us, and before the classic lane used the sliding lane's filter
+/// that put every one of those rooms at the top together.
+#[cfg(test)]
+mod classic_sync_recency_tests {
+    use super::{run_classic_sync_with, ClassicSilenceBudget};
+    use std::collections::VecDeque;
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::{mpsc, Arc, Mutex};
+    use std::thread;
+    use std::time::Duration;
+
+    use matrix_sdk::{
+        authentication::matrix::MatrixSession,
+        ruma::{OwnedDeviceId, OwnedUserId},
+        store::RoomLoadSettings,
+        SessionMeta, SessionTokens,
+    };
+
+    const ROOM: &str = "!shared:example.org";
+    const SAID_AT: u64 = 1_700_000_000_000;
+    const AVATAR_AT: u64 = 1_700_000_100_000;
+    const REACTED_AT: u64 = 1_700_000_200_000;
+
+    fn read_path(stream: &mut TcpStream) -> String {
+        let mut buf = Vec::new();
+        let mut chunk = [0u8; 4096];
+        let head_end = loop {
+            let n = stream.read(&mut chunk).unwrap_or(0);
+            if n == 0 {
+                return String::new();
+            }
+            buf.extend_from_slice(&chunk[..n]);
+            if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                break pos + 4;
+            }
+        };
+        let head = String::from_utf8_lossy(&buf[..head_end]).to_string();
+        let length = head
+            .lines()
+            .find_map(|line| {
+                line.to_ascii_lowercase()
+                    .strip_prefix("content-length:")
+                    .map(|v| v.trim().parse::<usize>().unwrap_or(0))
+            })
+            .unwrap_or(0);
+        while buf.len() < head_end + length {
+            let n = stream.read(&mut chunk).unwrap_or(0);
+            if n == 0 {
+                break;
+            }
+            buf.extend_from_slice(&chunk[..n]);
+        }
+        head.lines().next().unwrap_or("").split_whitespace().nth(1).unwrap_or("").to_owned()
+    }
+
+    fn respond(stream: &mut TcpStream, payload: &str) {
+        let response = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
+             Connection: close\r\nContent-Length: {}\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let _ = stream.write_all(response.as_bytes());
+        let _ = stream.flush();
+    }
+
+    /// The first /sync carries one joined room whose timeline is a message,
+    /// then the other member's avatar change, then a reaction. Later polls
+    /// are empty.
+    fn first_sync() -> String {
+        serde_json::json!({
+            "next_batch": "s1",
+            "rooms": { "join": { ROOM: {
+                "timeline": { "limited": false, "events": [
+                    { "type": "m.room.message", "event_id": "$said",
+                      "sender": "@friend:example.org",
+                      "origin_server_ts": SAID_AT,
+                      "content": { "msgtype": "m.text", "body": "hello" } },
+                    { "type": "m.room.member", "event_id": "$avatar",
+                      "sender": "@friend:example.org",
+                      "state_key": "@friend:example.org",
+                      "origin_server_ts": AVATAR_AT,
+                      "content": { "membership": "join",
+                                   "displayname": "Friend",
+                                   "avatar_url": "mxc://example.org/new" } },
+                    { "type": "m.reaction", "event_id": "$reacted",
+                      "sender": "@friend:example.org",
+                      "origin_server_ts": REACTED_AT,
+                      "content": { "m.relates_to": {
+                          "rel_type": "m.annotation",
+                          "event_id": "$said", "key": "👍" } } }
+                ] },
+                "state": { "events": [] }
+            } } }
+        })
+        .to_string()
+    }
+
+    fn serve() -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+        let addr = listener.local_addr().expect("addr");
+        let (ready_tx, ready_rx) = mpsc::channel();
+        thread::spawn(move || {
+            let _ = ready_tx.send(());
+            let mut synced = false;
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { break };
+                let path = read_path(&mut stream);
+                let body = if path.starts_with("/_matrix/client/versions") {
+                    r#"{"versions":["v1.1","v1.11"],"unstable_features":{}}"#.to_owned()
+                } else if path.contains("/sync") {
+                    if synced {
+                        // Nothing new; slow enough not to spin the loop.
+                        thread::sleep(Duration::from_millis(200));
+                        r#"{"next_batch":"s2"}"#.to_owned()
+                    } else {
+                        synced = true;
+                        first_sync()
+                    }
+                } else if path.contains("/keys/upload") {
+                    r#"{"one_time_key_counts":{}}"#.to_owned()
+                } else if path.contains("/keys/query") {
+                    r#"{"device_keys":{}}"#.to_owned()
+                } else {
+                    "{}".to_owned()
+                };
+                respond(&mut stream, &body);
+            }
+        });
+        ready_rx.recv().expect("listener thread started");
+        format!("{}:{}", addr.ip(), addr.port())
+    }
+
+    fn room_activity(events: &Arc<Mutex<VecDeque<String>>>) -> Option<u64> {
+        events
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|e| serde_json::from_str::<serde_json::Value>(e).ok())
+            .filter(|v| v["type"] == "room_snapshot")
+            .flat_map(|v| v["rooms"].as_array().cloned().unwrap_or_default())
+            .filter(|room| room["id"] == ROOM)
+            .filter_map(|room| room["last_activity_ms"].as_u64())
+            .last()
+    }
+
+    #[test]
+    fn an_avatar_change_or_a_reaction_does_not_move_a_room() {
+        let addr = serve();
+        let events: Arc<Mutex<VecDeque<String>>> = Arc::new(Mutex::new(VecDeque::new()));
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        runtime.block_on(async {
+            let client = matrix_sdk::Client::builder()
+                .homeserver_url(format!("http://{addr}"))
+                .build()
+                .await
+                .expect("client");
+            let session = MatrixSession {
+                meta: SessionMeta {
+                    user_id: OwnedUserId::try_from("@me:example.org").expect("user id"),
+                    device_id: OwnedDeviceId::from("TESTDEVICE"),
+                },
+                tokens: SessionTokens {
+                    access_token: "test-token".to_owned(),
+                    refresh_token: None,
+                },
+            };
+            client
+                .matrix_auth()
+                .restore_session(session, RoomLoadSettings::default())
+                .await
+                .expect("restore");
+
+            let (cancel_tx, cancel_rx) = tokio::sync::oneshot::channel();
+            let watched = Arc::clone(&events);
+            let watcher = async move {
+                let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+                while tokio::time::Instant::now() < deadline
+                    && room_activity(&watched).is_none()
+                {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
+                let _ = cancel_tx.send(());
+            };
+            let silence = ClassicSilenceBudget {
+                report_after: Duration::from_secs(60),
+                restart_after: Duration::from_secs(120),
+                resume_gap: Duration::from_secs(3600),
+            };
+            tokio::join!(
+                run_classic_sync_with(
+                    client, Arc::clone(&events), Arc::new(|| false), Default::default(),
+                    cancel_rx, silence),
+                watcher
+            );
+        });
+
+        let activity = room_activity(&events);
+        // The room did reach the list, so this compares something.
+        assert!(activity.is_some(), "the room never reached a room_snapshot");
+        assert_eq!(activity, Some(SAID_AT),
+                   "the room's activity must be its message ({SAID_AT}), not the \
+                    avatar change ({AVATAR_AT}) or the reaction ({REACTED_AT})");
     }
 }
 
