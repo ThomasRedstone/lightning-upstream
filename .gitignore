@@ -54,3 +54,6 @@ tokens.json
 .claude/scheduled_tasks.lock
 .claude/worktrees/
 build-remote/
+
+# Clickable container/build cache, not publication source.
+.clickable/

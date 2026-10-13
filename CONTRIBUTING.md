@@ -150,3 +150,7 @@ no CLA and no copyright assignment.
 
 Releases, tags and packaging are maintainer-side — please do not include version
 bumps or release notes in a contribution.
+
+## Ubuntu Touch port proposals
+
+The current UT build, external platform boundaries and hardware acceptance matrix are in [packaging/ubuntu-touch/README.md](packaging/ubuntu-touch/README.md). Run `python3 tests/test-ubuntu-touch-launcher.py` for launcher-only changes; it does not replace the applicable Qt/Rust or device checks. Keep port/build, credential-backend and platform integration proposals focused, report PASS/FAIL/NOT TESTED separately and disclose AI assistance with personal review. Fork artifacts must identify their exact source and unofficial support status. Canonical upstream release and mirror rules above remain unchanged.

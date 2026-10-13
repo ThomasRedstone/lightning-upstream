@@ -1,6 +1,6 @@
 
-# Ubuntu Touch build config for the packaging spike.
-# See packaging/ubuntu-touch/README.md — this has never been run.
+# Ubuntu Touch research target; see packaging/ubuntu-touch/README.md for
+# current build/acceptance boundaries and HISTORICAL-SPIKE.md for first-run evidence.
 
 builder: cmake
 framework: ubuntu-touch-24.04-2.x
@@ -33,9 +33,8 @@ build_args:
   # so the desktop build's `--offline` cannot work here.
   - -DLIGHTNING_CARGO_OFFLINE=OFF
 
-# nproc inside the container reports LOGICAL cpus (this host: 64 cores, 128
-# threads), not cores. Leave two for everything else.
-make_jobs: 126
+# Current upstream cap applies to packaging; lower this on smaller hosts.
+make_jobs: 18
 
 # The container image's cargo home (/opt/rust/cargo) is root-owned and the
 # build runs as the invoking user, so registry writes die with EACCES. A
@@ -47,12 +46,12 @@ env_vars:
 # Build-container setup: the Rust cross target and its linker.
 image_setup:
   run:
-    - rustup target add aarch64-unknown-linux-gnu || true
+    - rustup target add aarch64-unknown-linux-gnu
   env:
     CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
 
 # Qt 6 and friends, installed into the target sysroot for linking.
-# Package names are a first guess against noble — expect to correct these.
+# Verify these packages against the target framework/image at each release.
 dependencies_target:
   - qt6-base-dev
   # GuiPrivate: requested optionally for the X11 screen-share fallback, but
@@ -100,6 +99,7 @@ install_data:
   packaging/ubuntu-touch/lightning.desktop: .
   packaging/ubuntu-touch/launch.sh: .
   data/icons/hicolor/256x256/apps/lightning.png: .
+  LICENSE: .
   /usr/lib/${ARCH_TRIPLET}/qt6/plugins: qt6
   /usr/lib/${ARCH_TRIPLET}/qt6/qml: qt6
 

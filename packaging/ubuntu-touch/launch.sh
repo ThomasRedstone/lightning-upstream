@@ -2,9 +2,8 @@
 # Ubuntu Touch launcher. Points a bundled Qt 6 at itself, since the click's
 # copy of Qt is not where Qt expects to find its own plugins and QML modules.
 #
-# UNTESTED — the paths below are the first thing to correct if the app fails
-# to start. `QT_DEBUG_PLUGINS=1` in the environment makes the platform-plugin
-# search visible in `clickable logs`.
+# First FP4 startup was observed 2026-08-30; each new artifact still needs
+# confined launch acceptance. QT_DEBUG_PLUGINS=1 enables plugin diagnostics.
 set -e
 
 # No external commands: the confinement profile denies exec of host
@@ -76,9 +75,10 @@ export QML_IMPORT_PATH="$DIR/qt6/qml"
 # next thing to try is QT_QPA_PLATFORM=wayland-egl.
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
 
-# The shell's minimum useful width is ~628px (68px rail + 240px room list +
-# 320px timeline). On a phone the desktop layout will be clipped; that is
-# expected for the packaging spike and is not what this script should work
-# around.
+# Narrow/touch layout is owned by QML FormFactor, not launcher overrides.
 
+[ -x "$DIR/bin/lightning-matrix" ] || {
+    printf '%s\n' "Lightning UT: packaged executable missing; reinstall a complete compatible click" >&2
+    exit 1
+}
 exec "$DIR/bin/lightning-matrix" --backend=rust "$@"
