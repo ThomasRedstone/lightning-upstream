@@ -203,3 +203,7 @@ Copyright © 2026 Rokas Smetonis. Lightning is free software licensed under the 
 General Public License v3.0 **or later** — see [LICENSE](LICENSE).
 
 **Maintainer:** Rokas Smetonis — [contact@lightning-matrix.org](mailto:contact@lightning-matrix.org)
+
+## Ubuntu Touch research port
+
+The port branch has a separate [UT build and acceptance guide](packaging/ubuntu-touch/README.md). Desktop feature/release claims above do not establish UT support; install only after reviewing its framework, credential and platform limitations.
