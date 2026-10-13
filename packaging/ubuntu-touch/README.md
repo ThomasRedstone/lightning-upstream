@@ -75,10 +75,7 @@ qml/LoginScreen.qml): the keyboard has no close affordance on this
 platform, so Enter now walks the form field to field and a drag dismisses
 it, and the focused field scrolls clear of the keyboard.
 
-Still open, and none of it avoidable by writing more code here: Morph-less
-OAuth, Content Hub file dialogs, notifications (no push helper or
-gateway), no Secret Service so tokens fall back to plaintext QSettings,
-and calls are not built (no GStreamer in dependencies_target).
+What is still open is listed under "State of the port" below.
 
 ---
 
@@ -140,37 +137,46 @@ while dragging, QML is not capturing the dependency through the
 
 ## State of the port
 
-Done, all of it unbuilt and unrun:
+Rebased onto upstream 0.10.1 (2026-10-13). Everything below was last seen
+working on the Fairphone 4 BEFORE that rebase; the rebased tree has been
+built, not yet run on the device.
 
-- packaging scaffold (this directory) and Rust cross-compile plumbing
-- `FormFactor` size classes; single-column shell with back navigation
-- touch: long-press context menu, 44px targets, bottom sheets
-- on-screen-keyboard inset on both content roots
-- right-hand panels as pages on a narrow pane
-- bridge-network labelling in the room list (`bridge-network-test` covers
-  the logic properly — it is pure strings)
+Working on a real device (FP4, Ubuntu Touch 24.04-2.x):
 
-Not done, and why — none of these are avoidable by writing more code here:
+- the click builds (Rust staticlib cross-compiled, Qt 6 from the framework)
+  and launches from the app grid under Lomiri
+- sign-in and sync against a live account (commits "Lightning signs in to
+  Matrix on a Fairphone 4", 65676172, and the spike before it, 4ff62e97)
+- secrets in signond (AccountsSSO), the one secure store a confined click
+  can reach (e465cd7a); the libsecret probe fix that made the fallback
+  visible is upstream
+- the convergent shell: `FormFactor` size classes, single-column rooms /
+  timeline with back navigation, two-page Settings, touch targets, long-press
+  context menu, bottom sheets, keyboard overlap inset
+- opt-in telemetry, switched on per device by a file, not a rebuild
+  (83c6dbc1; see "Turning on telemetry" above)
 
-- **Content Hub.** Seven files use `QtQuick.Dialogs.FileDialog`; a confined
-  click app cannot browse the filesystem and must import/export through
-  Content Hub peers instead. Whether a **Qt 6** Content Hub QML plugin
-  exists on 24.04-2.x is unknown, and guessing at the API would produce
-  something that compiles nowhere. Establish that first, on device.
-- **Secret storage.** No Secret Service on Ubuntu Touch, so `SecretStore`
-  falls back to plaintext QSettings. Per-app AppArmor isolation plus
-  24.04-2.0 user-data encryption may make that acceptable, but it is a
-  decision to take deliberately and document, not to inherit by fallback.
-- **Notifications.** Requires either a push helper plus a Matrix push
-  gateway, or an unconfined device-side daemon holding a sync. Which one
-  depends on infrastructure that is not in this repository.
+Not done:
+
+- **Content Hub.** A confined click cannot browse the filesystem; import and
+  export must go through Content Hub peers. Upstream has since routed every
+  chooser through one seam: 19 `NativeFileDialog` instances in 10 QML files,
+  all backed by the C++ `FileChooser` (`app.files`). That is the one place a
+  Content Hub backend would plug in, so the call sites need not change.
+  Whether a **Qt 6** Content Hub binding exists on 24.04-2.x is still
+  unknown; establish that on the device before writing it.
+- **Notifications.** Needs either a push helper plus a Matrix push gateway,
+  or an unconfined device-side daemon holding a sync. Depends on
+  infrastructure that is not in this repository.
 - **SMS.** No AppArmor policy group grants a click app telephony or ofono
   access, and `history` is vetted-only. Anything here runs outside the click
   system.
-- **Flick scrolling.** Turned out to need nothing: the timeline's
-  `WheelHandler` sets `acceptedDevices` to mouse and touchpad only, so
-  `ListView`'s built-in touch flicking was never suppressed. Recorded here
-  because it looks like an obvious gap and is not one.
+- **OAuth sign-in** without a browser the confined app can hand off to, and
+  **calls** (no GStreamer in `dependencies_target`; the build takes the
+  honest no-media refusal).
+- **Flick scrolling** turned out to need nothing: the timeline's
+  `WheelHandler` accepts only mouse and touchpad, so touch flicking was never
+  suppressed. Recorded because it looks like a gap and is not one.
 
 ## Running it
 
