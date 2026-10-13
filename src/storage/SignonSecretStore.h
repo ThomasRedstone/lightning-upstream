@@ -49,6 +49,9 @@ public:
     bool isAvailable() const override { return m_available; }
     QString backendName() const override;
     QString lastError() const override { return m_lastError; }
+    // True when the last read could not be answered (daemon error, timeout,
+    // an identity that would not open), as opposed to a key never stored.
+    bool lastReadFailed() const override { return m_lastReadFailed; }
 
     bool storeSecret(const QString &userId,
                      const QString &key,
@@ -74,6 +77,7 @@ private:
 
     bool m_available = false;
     mutable QString m_lastError;
+    mutable bool m_lastReadFailed = false;
 };
 
 #endif // HAVE_SIGNON

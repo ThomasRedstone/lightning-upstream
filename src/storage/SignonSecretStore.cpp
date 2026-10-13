@@ -183,40 +183,59 @@ bool SignonSecretStore::storeSecret(const QString &userId,
 QString SignonSecretStore::readSecret(const QString &userId,
                                       const QString &key) const
 {
-    if (!m_available)
+    // Every path that cannot ANSWER is a failed read, not a miss: an empty
+    // string from a recorded identity would otherwise read as "no saved
+    // sign-in" and arm the destructive local reset (CLAUDE.md §6). Only a
+    // key that was never recorded is a genuine miss.
+    m_lastReadFailed = true;
+    if (!m_available) {
+        setError(QStringLiteral("signond unavailable"));
         return {};
+    }
     const quint32 id = recordedIdentity(userId, key);
-    if (id == 0)
+    if (id == 0) {
+        m_lastReadFailed = false;
         return {};  // Never stored. Not an error, and not "no account".
+    }
 
     SignOn::Identity *identity = SignOn::Identity::existingIdentity(id);
-    if (!identity)
+    if (!identity) {
+        setError(QStringLiteral("could not open the recorded signond identity"));
         return {};
+    }
 
     // The secret comes back through an auth session, not through queryInfo:
     // signond deliberately withholds stored secrets from identity metadata.
     SignOn::AuthSession *session =
         identity->createSession(QLatin1String(kMethod));
     if (!session) {
+        setError(QStringLiteral("could not create a signond auth session"));
         identity->deleteLater();
         return {};
     }
 
     QEventLoop loop;
     QString secret;
+    bool answered = false;
     QObject::connect(session, &SignOn::AuthSession::response, &loop,
                      [&](const SignOn::SessionData &data) {
                          secret = data.getProperty(QStringLiteral("Secret"))
                                       .toString();
+                         answered = true;
                          loop.quit();
                      });
     QObject::connect(
         session, qOverload<const SignOn::Error &>(&SignOn::AuthSession::error),
         &loop, [&](const SignOn::Error &e) {
+            setError(e.message());
             qCWarning(lcSignon) << "readSecret failed:" << e.message();
             loop.quit();
         });
-    QTimer::singleShot(kCallTimeoutMs, &loop, [&] { loop.quit(); });
+    QTimer::singleShot(kCallTimeoutMs, &loop, [&] {
+        if (!answered)
+            setError(QStringLiteral("timed out"));
+        loop.quit();
+    });
 
     SignOn::SessionData data;
     session->process(data, QLatin1String(kMechanism));
@@ -224,6 +243,7 @@ QString SignonSecretStore::readSecret(const QString &userId,
 
     identity->destroySession(session);
     identity->deleteLater();
+    m_lastReadFailed = !answered;
     return secret;
 }
 
