@@ -65,8 +65,17 @@ QString readText(const QString &path)
     return QString::fromUtf8(file.readAll());
 }
 
+// The source contract also runs from build trees outside the repository.
+// Prefer the configured source path, retaining ancestor discovery for older
+// standalone build setups. Missing sources remain a failure, never a skip.
 QString repositoryRoot()
 {
+#ifdef LIGHTNING_SOURCE_DIR
+    const QString configured = QString::fromUtf8(LIGHTNING_SOURCE_DIR);
+    if (QFileInfo::exists(configured + QStringLiteral("/src/matrix/RustSdkMatrixClient.h"))
+        && QFileInfo::exists(configured + QStringLiteral("/rust/src/presence.rs")))
+        return configured;
+#endif
     for (const QString &start :
          { QCoreApplication::applicationDirPath(), QDir::currentPath() }) {
         QDir dir(start);

@@ -9033,6 +9033,8 @@ if(BUILD_TESTING)
         src/storage/PortableMode.cpp
     )
     target_include_directories(presence-manager-test PRIVATE src)
+    target_compile_definitions(presence-manager-test PRIVATE
+        LIGHTNING_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(presence-manager-test PRIVATE
         Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test)
     add_test(NAME presence-manager COMMAND presence-manager-test)

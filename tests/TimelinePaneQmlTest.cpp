@@ -12971,6 +12971,13 @@ false);
                            "        - (it.y + it.height); })('")
                 + targetId + QStringLiteral("')"));
         double offset = 1e9;
+        // A debug/raster host can spend more than five seconds polishing
+        // the 900 newly exposed delegates in a single Qt turn. Measured:
+        // the old deadline saw ticks=1 and laidOut=361 of 900; the next turn
+        // completed layout and landed exactly once. Wait for the geometry
+        // contract with a bounded host allowance, rather than fail before
+        // its queued landing timer can run. All positioning assertions below
+        // still apply, including exactly one write and no unresolved target.
         const bool landed = QTest::qWaitFor([&] {
             const QVariant v = onScreen.evaluate();
             if (onScreen.hasError())
@@ -12978,7 +12985,7 @@ false);
             offset = v.toDouble();
             return offset >= 0.0
                    && offset <= timeline->property("height").toReal();
-        }, 5000);
+        }, 15000);
         const double height = timeline->property("height").toReal();
         QVERIFY2(landed, qPrintable(QStringLiteral(
                      "reply target never reached the viewport "
