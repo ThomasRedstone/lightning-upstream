@@ -3,7 +3,7 @@
     "title": "Lightning",
     "version": "0.10.1",
     "description": "Native Qt Matrix client",
-    "framework": "ubuntu-touch-24.04-2.x",
+    "framework": "@CLICK_FRAMEWORK@",
     "maintainer": "Thomas Redstone <redders@gmail.com>",
     "architecture": "@CLICK_ARCH@",
     "hooks": {
