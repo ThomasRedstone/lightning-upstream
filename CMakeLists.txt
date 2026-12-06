@@ -2263,8 +2263,12 @@ else()
 endif()
 
 # Document helper: built with the Rust backend, installed beside the app.
+# A cross build puts cargo's output under <target>/<profile>.
+if(NOT DEFINED _rust_profile_dir)
+    set(_rust_profile_dir "${_cargo_profile}")
+endif()
 lightning_document_worker_configure(
-    "${ENABLE_RUST_SDK_BACKEND}" "${CMAKE_BINARY_DIR}/rust" "${_cargo_profile}")
+    "${ENABLE_RUST_SDK_BACKEND}" "${CMAKE_BINARY_DIR}/rust" "${_rust_profile_dir}")
 
 # The shipped executable's sources. LIGHTNING_RUST_ONLY drops the HTTP and mock
 # backends (both .h and .cpp, so AUTOMOC skips them too); the shared lists keep
