@@ -61,6 +61,15 @@ if [ -r "$TELEMETRY_ENV" ]; then
             http://*|https://*) export LIGHTNING_OTEL_ENDPOINT="$_value" ;;
             esac
             ;;
+        # The Rust SDK's own sanitized tracing (crate=level filters), read
+        # by the same env-filter a desktop run uses. Restricted to filter
+        # syntax: letters, digits and the separators tracing uses.
+        RUST_LOG)
+            case "$_value" in
+            *[!A-Za-z0-9_:=,\[\]]*) ;;
+            *) export RUST_LOG="$_value" ;;
+            esac
+            ;;
         esac
     done < "$TELEMETRY_ENV"
 fi
