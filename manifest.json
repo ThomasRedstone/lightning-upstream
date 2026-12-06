@@ -1,7 +1,7 @@
 {
     "name": "lightning.thomasredstone",
     "title": "Lightning",
-    "version": "0.10.1",
+    "version": "0.10.7",
     "description": "Native Qt Matrix client",
     "framework": "@CLICK_FRAMEWORK@",
     "maintainer": "Thomas Redstone <redders@gmail.com>",
