@@ -188,7 +188,9 @@ Rectangle {
                     model: root.segments
                     delegate: Item {
                         required property string text
-                        required property bool final
+                        // "final" is a keyword to Qt 6.10's QML parser, so read the role by name.
+                        required property var model
+                        readonly property bool isFinal: model["final"] === true
                         required property int index
                         objectName: "callCaptionSegmentRow"
                         width: rowColumn.width
@@ -201,10 +203,10 @@ Rectangle {
                             width: parent.width
                             text: parent.text
                             textFormat: root.plainTextFormat
-                            color: parent.final ? AppTheme.stormText
+                            color: parent.isFinal ? AppTheme.stormText
                                                 : AppTheme.stormTextMuted
                             font.pixelSize: AppTheme.scaled(13)
-                            font.italic: !parent.final
+                            font.italic: !parent.isFinal
                             wrapMode: Text.WordWrap
                             horizontalAlignment: Text.AlignLeft
                             LayoutMirroring.enabled: root.textIsRtl(parent.text)
