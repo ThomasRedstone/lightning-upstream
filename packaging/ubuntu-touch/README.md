@@ -9,10 +9,10 @@ From the exact port source revision, install Clickable >=8.9.0 and Docker on Lin
 ```sh
 python3 -m pip install --user 'clickable-ut==8.9.0'
 python3 tests/test-ubuntu-touch-launcher.py
-clickable build --arch arm64 --skip-review
+clickable build --arch arm64
 ```
 
-Public Qt/Ubuntu package archives, the Rust target and locked public crates are required; no personal fleet or private package credential is configured. `--skip-review` only works around the historically stale reviewer that did not recognize framework 24.04-2.x/policy2404.2; it is not review clearance. Preserve the command exit code, inspect the generated click's manifest, ELF architecture/library closure, Qt plugins/QML, all bundled notices/source obligations and policy compatibility before installation. A present click alone is not a successful build. The target requires `ubuntu-touch-24.04-2.x` (Qt6), not the Qt5 1.x framework. Container/image and apt inputs are not fully snapshot/hash pinned, so this is an executable public path rather than a claimed byte-reproducible release.
+Public Qt/Ubuntu package archives, the Rust target and locked public crates are required; no personal fleet or private package credential is configured. Do not pass `--skip-review` or `--accept-review-errors` for a store click: current click-reviewers-tools (upstream master since October 2026) knows framework `ubuntu-touch-24.04-2.x` and policy 2404.2, so a reviewer that rejects the framework is stale and should be updated rather than skipped. Preserve the command exit code, inspect the generated click's manifest, ELF architecture/library closure, Qt plugins/QML, all bundled notices/source obligations and policy compatibility before installation. A present click alone is not a successful build. The target requires `ubuntu-touch-24.04-2.x` (Qt6), not the Qt5 1.x framework. Container/image and apt inputs are not fully snapshot/hash pinned, so this is an executable public path rather than a claimed byte-reproducible release.
 
 Testing is proportional to scope under [CLAUDE.md](../../CLAUDE.md). A packaging release requires full applicable Rust and Rust/non-Rust CTest builds plus the device matrix below. Pure launcher tests use a fake executable and temporary HOME; they prove neither AppArmor nor real GUI/backend startup. Do not alter dependency locks incidentally. Build parallelism is capped at 18 jobs per current upstream guidance; lower it on smaller hosts.
 
@@ -23,6 +23,10 @@ Current `CMakeLists.txt` probes `libsignon-qt6` plus Qt6DBus. `SecretStore::crea
 `SignonSecretStore::probe` currently checks a registered/activatable D-Bus service; this alone does not prove that the actual confined caller can store/read/delete credentials. Before real-account recommendation, use a synthetic account to verify storage, restart/read, migration from legacy settings, logout deletion, daemon unavailable/denied/timeout behavior and no destructive reset on failed reads. Inspect Settings → secret backend plus errors. If fallback is active, access tokens are plaintext in app settings; do not infer encryption from confinement or filesystem encryption. The current generic Settings remediation mentioning gnome-keyring/KWallet is desktop advice: UT needs signond and matching confinement/backend support, not a blind keyring installation. No core authentication behavior was changed as part of this packaging cleanup.
 
 Per-app data/config/cache roots are set by `launch.sh` beneath `$HOME/.local/share/<package>`, `$HOME/.config/<package>` and `$HOME/.cache/<package>`; Matrix crypto/store data is separate from the system credential backend. Changing manifest package identity changes these paths and can orphan data. Preserve account/crypto state during upgrade; do not delete it to resolve a backend outage.
+
+## Notifications
+
+A confined click cannot call the freedesktop notification daemon, and Lomiri stops background apps, so the store build (`-DLIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH=ON`) uses push. After the first sync the app asks `com.lomiri.PushNotifications` for a device token and registers a Matrix HTTP pusher with the UBports gateway (`https://push.ubports.com:5003/_matrix/push/v1/notify`) in `event_id_only` format, so the homeserver sends the gateway only room and event ids and unread counts, never message text or sender names. The click's `push` hook runs `bin/lightning-push-helper`, which turns each push into one card per room ("New message") plus the launcher badge; a push with no event (the room was read elsewhere) clears that room's card and updates the badge. Synapse deletes a device's pushers when its session is signed out.
 
 ## Installation and removal
 

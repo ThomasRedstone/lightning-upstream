@@ -1,0 +1,4 @@
+{
+    "exec": "bin/lightning-push-helper",
+    "app_id": "lightning.thomasredstone_lightning"
+}

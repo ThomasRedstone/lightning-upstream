@@ -1180,6 +1180,24 @@ char *mx_rust_set_presence(void *client,
                            unsigned int state,
                            const char *status_msg);
 /*
+ * HTTP pusher (Ubuntu Touch push). Async; emits {"type":"pusher_set"} or
+ * {"type":"pusher_set_failed","category"}. `url` must be https and end in the
+ * push gateway path. event_id_only != 0 asks the homeserver to send ids and
+ * counts only, so no room or sender names reach the gateway.
+ */
+char *mx_rust_set_http_pusher(void *client,
+                              const char *app_id,
+                              const char *pushkey,
+                              const char *url,
+                              const char *app_display_name,
+                              const char *device_display_name,
+                              const char *lang,
+                              int event_id_only);
+/* Async; emits {"type":"pusher_removed"} or {"type":"pusher_remove_failed"}. */
+char *mx_rust_remove_pusher(void *client,
+                            const char *app_id,
+                            const char *pushkey);
+/*
  * Profile banners (MSC4427 over MSC4133 extended profile fields).
  *
  * READ prefers the stable "m.banner_url" and falls back to

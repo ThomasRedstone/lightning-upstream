@@ -10,6 +10,10 @@
         "lightning": {
             "apparmor": "lightning.apparmor",
             "desktop": "lightning.desktop"
+        },
+        "push": {
+            "apparmor": "push-apparmor.json",
+            "push-helper": "push-helper.json"
         }
     }
 }
