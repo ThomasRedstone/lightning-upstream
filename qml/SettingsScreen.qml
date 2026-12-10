@@ -698,6 +698,11 @@ Item {
           section: "notifications",
           breadcrumb: qsTr("Notifications"),
           anchor: "notificationPreviewEncryptedCombo" },
+        { title: qsTr("What the push service sees"),
+          keywords: QT_TR_NOOP("push gateway ubports ubuntu touch phone privacy sender room name message"),
+          section: "notifications",
+          breadcrumb: qsTr("Notifications"),
+          anchor: "pushGatewayContentCombo", requiresUbuntuTouchPush: true },
         { title: qsTr("Notification sound"),
           keywords: QT_TR_NOOP("notification sound mute"), section: "notifications",
           breadcrumb: qsTr("Notifications"),
@@ -1080,6 +1085,8 @@ Item {
             if (e.platform !== undefined && e.platform !== Qt.platform.os)
                 return false
             if (e.requiresTray === true && !app.trayAvailable)
+                return false
+            if (e.requiresUbuntuTouchPush === true && !app.ubuntuTouchPush)
                 return false
             // The keywords are marked, not translated, in the index: the
             // haystack carries the translation AND the English source, so an
@@ -8487,6 +8494,45 @@ Item {
                                         app.settings.notificationPreviewEncrypted
                                     onActivated: (index) =>
                                         app.settings.notificationPreviewEncrypted = index
+                                }
+                                Label {
+                                    visible: app.ubuntuTouchPush === true
+                                    text: qsTr("What the push service sees")
+                                    color: AppTheme.stormTextSecondary
+                                    font.pixelSize: AppTheme.settingsOptionSize
+                                    font.weight: AppTheme.weightStrong
+                                }
+                                AppComboBox {
+                                    storm: true
+                                    visible: app.ubuntuTouchPush === true
+                                    objectName: "pushGatewayContentCombo"
+                                    Layout.fillWidth: true
+                                    model: [
+                                        qsTr("Only that something arrived"),
+                                        qsTr("Sender, room name and message")
+                                    ]
+                                    currentIndex: app.settings.pushGatewayContent
+                                    onActivated: (index) =>
+                                        app.settings.pushGatewayContent = index
+                                }
+                                Label {
+                                    visible: app.ubuntuTouchPush === true
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("On this phone, notifications come through "
+                                               + "the UBports push service. By default your "
+                                               + "server only tells it that something "
+                                               + "arrived, and room names come from this "
+                                               + "phone. Sending the sender, room name and "
+                                               + "message lets notifications show who wrote "
+                                               + "and, outside encrypted rooms, what they "
+                                               + "wrote, but the push service sees it too. "
+                                               + "The preview settings above still decide "
+                                               + "what the phone shows.")
                                 }
                                 Label {
                                     text: qsTr("Notification sound")

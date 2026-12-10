@@ -1,11 +1,12 @@
 // lomiri-push-service helper: `lightning-push-helper <in> <out>`.
 // Reads the UBports Matrix gateway payload and writes the notification card.
-// The pusher is event_id_only, so no message text or sender ever reaches the
-// gateway; the card says only that something arrived.
+// What the card shows follows the app's notification preview setting, read
+// from the hints file the app keeps; with no hints it shows nothing personal.
 
 #include "PushPayload.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -48,7 +49,14 @@ int main(int argc, char **argv)
     const QJsonObject input = QJsonDocument::fromJson(in.readAll()).object();
     in.close();
 
-    const utpush::Card card = utpush::cardFor(input, QString::fromLatin1(kAppId));
+    QJsonObject hints;
+    QFile hintsFile(utpush::hintsPath(
+        QDir::homePath(), QString::fromLatin1(kAppId).section(QLatin1Char('_'), 0, 0)));
+    if (hintsFile.open(QIODevice::ReadOnly))
+        hints = QJsonDocument::fromJson(hintsFile.read(4 * 1024 * 1024)).object();
+
+    const utpush::Card card =
+        utpush::cardFor(input, QString::fromLatin1(kAppId), hints);
     if (!card.tag.isEmpty())
         clearRoomCards(card.tag);
 

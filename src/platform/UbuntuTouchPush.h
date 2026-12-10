@@ -3,8 +3,10 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QTimer>
 
 class MatrixClient;
+class SettingsManager;
 
 // Ubuntu Touch push: a confined click cannot reach the freedesktop
 // notification daemon and is SIGSTOPped in the background, so messages reach
@@ -15,14 +17,11 @@ class UbuntuTouchPush : public QObject
 {
     Q_OBJECT
 public:
-    explicit UbuntuTouchPush(MatrixClient *client, QObject *parent = nullptr);
+    UbuntuTouchPush(MatrixClient *client, SettingsManager *settings,
+                    QObject *parent = nullptr);
 
-    // "pkg_app" from the launcher's APP_ID ("pkg_app_version"), or empty when
-    // not running as a click.
-    static QString clickAppId(const QByteArray &appIdEnv);
-    // lomiri-push-service object-path quoting: every byte outside [A-Za-z0-9]
-    // becomes _xx (lowercase hex).
-    static QString quotePathElement(const QString &element);
+    // True when built with push and running as the click.
+    bool active() const;
 
     static constexpr const char *kGatewayUrl =
         "https://push.ubports.com:5003/_matrix/push/v1/notify";
@@ -33,6 +32,12 @@ public Q_SLOTS:
     void registerForSession();
 
 private:
+    void applyPusher();
+    void writeHints();
+
     QPointer<MatrixClient> m_client;
+    QPointer<SettingsManager> m_settings;
     QString m_appId;
+    QString m_token;
+    QTimer m_hintsTimer;
 };

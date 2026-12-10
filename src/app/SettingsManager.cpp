@@ -2777,6 +2777,22 @@ void SettingsManager::setNotificationPreviewEncrypted(int mode)
     Q_EMIT notificationPreviewEncryptedChanged();
 }
 
+int SettingsManager::pushGatewayContent() const
+{
+    const int v = m_store->value(
+        QStringLiteral("notifications/pushGatewayContent"), 0).toInt();
+    return v == 1 ? 1 : 0;
+}
+
+void SettingsManager::setPushGatewayContent(int v)
+{
+    v = v == 1 ? 1 : 0;
+    if (pushGatewayContent() == v)
+        return;
+    m_store->setValue(QStringLiteral("notifications/pushGatewayContent"), v);
+    Q_EMIT pushGatewayContentChanged();
+}
+
 int SettingsManager::effectiveNotificationPreview(bool encrypted,
                                                  bool encryptionKnown) const
 {

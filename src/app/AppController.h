@@ -214,6 +214,8 @@ class AppController : public QObject
     Q_PROPERTY(bool screenshotDemoActive READ screenshotDemoActive CONSTANT)
     Q_PROPERTY(QObject* demo READ demoController CONSTANT)
     Q_PROPERTY(QString backendName READ backendName CONSTANT)
+    // True in the Ubuntu Touch click, where notifications arrive by push.
+    Q_PROPERTY(bool ubuntuTouchPush READ ubuntuTouchPush CONSTANT)
     Q_PROPERTY(bool serverRoomNotificationModes READ serverRoomNotificationModes
                CONSTANT)
     Q_PROPERTY(QString connectionStatus READ connectionStatus NOTIFY connectionStatusChanged)
@@ -640,6 +642,7 @@ public:
                                const QVariantList &emojis);
 #endif
     QString backendName() const;
+    bool ubuntuTouchPush() const;
     bool serverRoomNotificationModes() const;
     QString connectionStatus() const { return m_connectionStatus; }
     QString syncModeLabel() const;

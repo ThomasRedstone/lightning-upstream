@@ -1,5 +1,5 @@
 #include "PushPayload.h"
-#include "platform/UbuntuTouchPush.h"
+#include "platform/UtPushSupport.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -14,21 +14,25 @@ private Q_SLOTS:
     void aGatewayMessageBecomesARoomCard();
     void aBareMatrixNotificationIsAcceptedToo();
     void aPushWithoutAnEventOnlyUpdatesTheBadge();
+    void hintsCarryNamesOnlyWhereThePreviewAllowsIt();
+    void hintsNameAnIdsOnlyPush();
+    void fullContentFollowsThePreviewLevel();
+    void encryptedRoomsUseTheirOwnLevel();
 };
 
 void UtPushTest::clickAppIdDropsTheVersion()
 {
-    QCOMPARE(UbuntuTouchPush::clickAppId("lightning.thomasredstone_lightning_0.10.7"),
+    QCOMPARE(utpush::clickAppId("lightning.thomasredstone_lightning_0.10.7"),
              QStringLiteral("lightning.thomasredstone_lightning"));
-    QCOMPARE(UbuntuTouchPush::clickAppId(""), QString());
-    QCOMPARE(UbuntuTouchPush::clickAppId("lightning-matrix"), QString());
+    QCOMPARE(utpush::clickAppId(""), QString());
+    QCOMPARE(utpush::clickAppId("lightning-matrix"), QString());
 }
 
 void UtPushTest::pathQuotingMatchesThePushService()
 {
-    QCOMPARE(UbuntuTouchPush::quotePathElement(QStringLiteral("lightning.thomasredstone")),
+    QCOMPARE(utpush::quotePathElement(QStringLiteral("lightning.thomasredstone")),
              QStringLiteral("lightning_2ethomasredstone"));
-    QCOMPARE(UbuntuTouchPush::quotePathElement(QStringLiteral("a-b_c")),
+    QCOMPARE(utpush::quotePathElement(QStringLiteral("a-b_c")),
              QStringLiteral("a_2db_5fc"));
 }
 
@@ -60,7 +64,7 @@ void UtPushTest::aBareMatrixNotificationIsAcceptedToo()
 {
     const auto card = utpush::cardFor(parse(R"({"notification":{
         "event_id":"$e","room_id":"!r:x","room_name":"Ops","counts":{"unread":1}}})"),
-        QStringLiteral("p_a"));
+        QStringLiteral("p_a"), QJsonObject{{QStringLiteral("preview"), 1}});
     const QJsonObject c = card.output.value(QStringLiteral("notification")).toObject()
         .value(QStringLiteral("card")).toObject();
     QCOMPARE(c.value(QStringLiteral("summary")).toString(), QStringLiteral("Ops"));
@@ -75,6 +79,79 @@ void UtPushTest::aPushWithoutAnEventOnlyUpdatesTheBadge()
     QVERIFY(!n.contains(QStringLiteral("card")));
     QVERIFY(!n.value(QStringLiteral("emblem-counter")).toObject()
                  .value(QStringLiteral("visible")).toBool());
+}
+
+static RoomInfo room(const char *id, const char *name, bool encrypted)
+{
+    RoomInfo r;
+    r.id = QString::fromLatin1(id);
+    r.name = QString::fromLatin1(name);
+    r.encrypted = encrypted;
+    return r;
+}
+
+static QJsonObject cardOf(const QJsonObject &input, const QJsonObject &hints)
+{
+    return utpush::cardFor(input, QStringLiteral("p_a"), hints).output
+        .value(QStringLiteral("notification")).toObject()
+        .value(QStringLiteral("card")).toObject();
+}
+
+void UtPushTest::hintsCarryNamesOnlyWhereThePreviewAllowsIt()
+{
+    const QList<RoomInfo> rooms{room("!a:x", "Plain", false), room("!b:x", "Secret", true)};
+    // Private everywhere: no room list at all.
+    QVERIFY(!utpush::hintsFor(rooms, 2, 3).contains(QStringLiteral("rooms")));
+    // Sender only, encrypted rooms Private: only the plain room is named.
+    const QJsonObject mixed = utpush::hintsFor(rooms, 1, 2)
+        .value(QStringLiteral("rooms")).toObject();
+    QCOMPARE(mixed.value(QStringLiteral("!a:x")).toObject()
+                 .value(QStringLiteral("name")).toString(), QStringLiteral("Plain"));
+    QVERIFY(!mixed.value(QStringLiteral("!b:x")).toObject().contains(QStringLiteral("name")));
+    QVERIFY(mixed.value(QStringLiteral("!b:x")).toObject()
+                .value(QStringLiteral("encrypted")).toBool());
+}
+
+void UtPushTest::hintsNameAnIdsOnlyPush()
+{
+    const QJsonObject hints = utpush::hintsFor({room("!a:x", "Plain", false)}, 1, 3);
+    const QJsonObject c = cardOf(parse(R"({"message":{"event_id":"$e","room_id":"!a:x"}})"), hints);
+    QCOMPARE(c.value(QStringLiteral("summary")).toString(), QStringLiteral("Plain"));
+    QCOMPARE(c.value(QStringLiteral("body")).toString(), QStringLiteral("New message"));
+    // No hints file: nothing personal, even if the payload carries names.
+    const QJsonObject bare = cardOf(parse(R"({"message":{"event_id":"$e","room_id":"!a:x",
+        "room_name":"Plain","sender_display_name":"Ann","type":"m.room.message",
+        "content":{"body":"hi"}}})"), {});
+    QCOMPARE(bare.value(QStringLiteral("summary")).toString(), QStringLiteral("Lightning"));
+    QCOMPARE(bare.value(QStringLiteral("body")).toString(), QStringLiteral("New message"));
+}
+
+void UtPushTest::fullContentFollowsThePreviewLevel()
+{
+    const QJsonObject push = parse(R"({"message":{"event_id":"$e","room_id":"!a:x",
+        "room_name":"Plain","sender_display_name":"Ann","type":"m.room.message",
+        "content":{"body":"hi"}}})");
+    const QList<RoomInfo> rooms{room("!a:x", "Plain", false)};
+    QCOMPARE(cardOf(push, utpush::hintsFor(rooms, 0, 3)).value(QStringLiteral("body")).toString(),
+             QStringLiteral("Ann: hi"));
+    QCOMPARE(cardOf(push, utpush::hintsFor(rooms, 1, 3)).value(QStringLiteral("body")).toString(),
+             QStringLiteral("New message from Ann"));
+    const QJsonObject priv = cardOf(push, utpush::hintsFor(rooms, 2, 3));
+    QCOMPARE(priv.value(QStringLiteral("summary")).toString(), QStringLiteral("Lightning"));
+    QCOMPARE(priv.value(QStringLiteral("body")).toString(), QStringLiteral("New message"));
+}
+
+void UtPushTest::encryptedRoomsUseTheirOwnLevel()
+{
+    const QJsonObject push = parse(R"({"message":{"event_id":"$e","room_id":"!b:x",
+        "room_name":"Secret","sender_display_name":"Ann","type":"m.room.encrypted"}})");
+    const QList<RoomInfo> rooms{room("!b:x", "Secret", true)};
+    const QJsonObject priv = cardOf(push, utpush::hintsFor(rooms, 0, 2));
+    QCOMPARE(priv.value(QStringLiteral("summary")).toString(), QStringLiteral("Lightning"));
+    QCOMPARE(priv.value(QStringLiteral("body")).toString(), QStringLiteral("New message"));
+    const QJsonObject named = cardOf(push, utpush::hintsFor(rooms, 0, 3));
+    QCOMPARE(named.value(QStringLiteral("summary")).toString(), QStringLiteral("Secret"));
+    QCOMPARE(named.value(QStringLiteral("body")).toString(), QStringLiteral("New message from Ann"));
 }
 
 QTEST_GUILESS_MAIN(UtPushTest)

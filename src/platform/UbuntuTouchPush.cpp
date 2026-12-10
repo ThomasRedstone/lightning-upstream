@@ -1,9 +1,15 @@
 #include "UbuntuTouchPush.h"
 
+#include "app/SettingsManager.h"
 #include "matrix/MatrixClient.h"
+#include "platform/UtPushSupport.h"
+#include "ut-push-helper/PushPayload.h"
 
+#include <QDir>
+#include <QJsonDocument>
 #include <QLocale>
 #include <QLoggingCategory>
+#include <QSaveFile>
 
 #if defined(LIGHTNING_HAVE_UT_PUSH) && defined(HAVE_QT_DBUS)
 #include <QDBusConnection>
@@ -14,44 +20,80 @@
 
 Q_LOGGING_CATEGORY(lcUtPush, "lightning.utpush")
 
-UbuntuTouchPush::UbuntuTouchPush(MatrixClient *client, QObject *parent)
+UbuntuTouchPush::UbuntuTouchPush(MatrixClient *client, SettingsManager *settings,
+                                 QObject *parent)
     : QObject(parent)
     , m_client(client)
-    , m_appId(clickAppId(qgetenv("APP_ID")))
+    , m_settings(settings)
+    , m_appId(utpush::clickAppId(qgetenv("APP_ID")))
 {
-}
-
-QString UbuntuTouchPush::clickAppId(const QByteArray &appIdEnv)
-{
-    const QList<QByteArray> parts = appIdEnv.split('_');
-    if (parts.size() < 2 || parts.at(0).isEmpty() || parts.at(1).isEmpty())
-        return {};
-    return QString::fromUtf8(parts.at(0) + '_' + parts.at(1));
-}
-
-QString UbuntuTouchPush::quotePathElement(const QString &element)
-{
-    QString out;
-    const QByteArray bytes = element.toUtf8();
-    for (const char c : bytes) {
-        const auto u = static_cast<unsigned char>(c);
-        if ((u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9'))
-            out += QLatin1Char(c);
-        else
-            out += QStringLiteral("_%1").arg(u, 2, 16, QLatin1Char('0'));
+    if (!active())
+        return;
+    m_hintsTimer.setSingleShot(true);
+    m_hintsTimer.setInterval(2000);
+    connect(&m_hintsTimer, &QTimer::timeout, this, &UbuntuTouchPush::writeHints);
+    const auto scheduleHints = [this] { m_hintsTimer.start(); };
+    if (m_client) {
+        connect(m_client, &MatrixClient::roomsChanged, this, scheduleHints);
+        connect(m_client, &MatrixClient::roomUpdated, this, scheduleHints);
     }
-    return out;
+    if (m_settings) {
+        connect(m_settings, &SettingsManager::notificationPreviewChanged, this, scheduleHints);
+        connect(m_settings, &SettingsManager::notificationPreviewEncryptedChanged,
+                this, scheduleHints);
+        connect(m_settings, &SettingsManager::pushGatewayContentChanged,
+                this, &UbuntuTouchPush::applyPusher);
+    }
+}
+
+bool UbuntuTouchPush::active() const
+{
+#if defined(LIGHTNING_HAVE_UT_PUSH) && defined(HAVE_QT_DBUS)
+    return !m_appId.isEmpty();
+#else
+    return false;
+#endif
+}
+
+void UbuntuTouchPush::writeHints()
+{
+    if (!active() || !m_client || !m_settings)
+        return;
+    const QString pkg = m_appId.section(QLatin1Char('_'), 0, 0);
+    const QString path = utpush::hintsPath(QDir::homePath(), pkg);
+    const QJsonObject hints = utpush::hintsFor(m_client->rooms(), m_settings->notificationPreview(),
+                                       m_settings->notificationPreviewEncrypted());
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) {
+        qCWarning(lcUtPush) << "cannot write push hints";
+        return;
+    }
+    file.write(QJsonDocument(hints).toJson(QJsonDocument::Compact));
+    if (!file.commit())
+        qCWarning(lcUtPush) << "cannot write push hints";
+}
+
+void UbuntuTouchPush::applyPusher()
+{
+    if (!active() || m_token.isEmpty() || !m_client)
+        return;
+    const bool idsOnly = !m_settings || m_settings->pushGatewayContent() == 0;
+    m_client->setHttpPusher(m_appId, m_token, QString::fromLatin1(kGatewayUrl),
+                            QStringLiteral("Lightning"),
+                            QStringLiteral("Ubuntu Touch"),
+                            QLocale().bcp47Name(), idsOnly);
 }
 
 void UbuntuTouchPush::registerForSession()
 {
 #if defined(LIGHTNING_HAVE_UT_PUSH) && defined(HAVE_QT_DBUS)
-    if (m_appId.isEmpty() || !m_client)
+    if (!active() || !m_client)
         return;
+    writeHints();
     const QString pkg = m_appId.section(QLatin1Char('_'), 0, 0);
     QDBusMessage call = QDBusMessage::createMethodCall(
         QStringLiteral("com.lomiri.PushNotifications"),
-        QStringLiteral("/com/lomiri/PushNotifications/") + quotePathElement(pkg),
+        QStringLiteral("/com/lomiri/PushNotifications/") + utpush::quotePathElement(pkg),
         QStringLiteral("com.lomiri.PushNotifications"),
         QStringLiteral("Register"));
     call << m_appId;
@@ -66,14 +108,8 @@ void UbuntuTouchPush::registerForSession()
                                 << reply.error().name();
             return;
         }
-        const QString token = reply.value();
-        if (token.isEmpty() || !m_client)
-            return;
-        m_client->setHttpPusher(m_appId, token, QString::fromLatin1(kGatewayUrl),
-                                QStringLiteral("Lightning"),
-                                QStringLiteral("Ubuntu Touch"),
-                                QLocale().bcp47Name(),
-                                /*eventIdOnly=*/true);
+        m_token = reply.value();
+        applyPusher();
     });
 #endif
 }
