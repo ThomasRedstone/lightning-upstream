@@ -18,6 +18,8 @@ private Q_SLOTS:
     void hintsNameAnIdsOnlyPush();
     void fullContentFollowsThePreviewLevel();
     void encryptedRoomsUseTheirOwnLevel();
+    void decryptionIsAskedForOnlyWhenTheTextMayShow();
+    void aDecryptedPushShowsTheTextUnderTheEncryptedLevel();
 };
 
 void UtPushTest::clickAppIdDropsTheVersion()
@@ -152,6 +154,54 @@ void UtPushTest::encryptedRoomsUseTheirOwnLevel()
     const QJsonObject named = cardOf(push, utpush::hintsFor(rooms, 0, 3));
     QCOMPARE(named.value(QStringLiteral("summary")).toString(), QStringLiteral("Secret"));
     QCOMPARE(named.value(QStringLiteral("body")).toString(), QStringLiteral("New message from Ann"));
+}
+
+static QJsonObject encryptedPush()
+{
+    return parse(R"({"message":{"event_id":"$e","room_id":"!b:x","room_name":"Secret",
+        "sender_display_name":"Ann","type":"m.room.encrypted",
+        "content":{"algorithm":"m.megolm.v1.aes-sha2","ciphertext":"x"}}})");
+}
+
+void UtPushTest::decryptionIsAskedForOnlyWhenTheTextMayShow()
+{
+    const QList<RoomInfo> rooms{room("!b:x", "Secret", true)};
+    QJsonObject hints = utpush::hintsFor(rooms, 0, 3);
+    QVERIFY(!utpush::wantsDecryption(encryptedPush(), hints));   // no store named
+    hints.insert(QStringLiteral("cryptoStores"), QJsonArray{QStringLiteral("/s")});
+    QVERIFY(utpush::wantsDecryption(encryptedPush(), hints));
+    QCOMPARE(utpush::cryptoStore(hints), QStringLiteral("/s"));
+    QJsonObject senderOnly = utpush::hintsFor(rooms, 0, 1);
+    senderOnly.insert(QStringLiteral("cryptoStores"), QJsonArray{QStringLiteral("/s")});
+    QVERIFY(!utpush::wantsDecryption(encryptedPush(), senderOnly));
+    QVERIFY(!utpush::wantsDecryption(
+        parse(R"({"message":{"event_id":"$e","room_id":"!b:x"}})"), hints));
+    QCOMPARE(utpush::cryptoStore({}), QString());
+}
+
+void UtPushTest::aDecryptedPushShowsTheTextUnderTheEncryptedLevel()
+{
+    const QList<RoomInfo> rooms{room("!b:x", "Secret", true)};
+    const QJsonObject decrypted{{QStringLiteral("ok"), true},
+                                {QStringLiteral("type"), QStringLiteral("m.room.message")},
+                                {QStringLiteral("msgtype"), QStringLiteral("m.text")},
+                                {QStringLiteral("body"), QStringLiteral("hi")}};
+    const QJsonObject push = utpush::withDecrypted(encryptedPush(), decrypted);
+    QCOMPARE(cardOf(push, utpush::hintsFor(rooms, 0, 3)).value(QStringLiteral("body")).toString(),
+             QStringLiteral("Ann: hi"));
+    // The general level allows text, the encrypted one does not.
+    QCOMPARE(cardOf(push, utpush::hintsFor(rooms, 0, 1)).value(QStringLiteral("body")).toString(),
+             QStringLiteral("New message from Ann"));
+    // A failed decryption leaves the push as it was.
+    const QJsonObject failed{{QStringLiteral("ok"), false}};
+    QCOMPARE(utpush::withDecrypted(encryptedPush(), failed), encryptedPush());
+    const QJsonObject image{{QStringLiteral("ok"), true},
+                            {QStringLiteral("type"), QStringLiteral("m.room.message")},
+                            {QStringLiteral("msgtype"), QStringLiteral("m.image")},
+                            {QStringLiteral("body"), QStringLiteral("IMG_1.jpg")}};
+    QCOMPARE(cardOf(utpush::withDecrypted(encryptedPush(), image), utpush::hintsFor(rooms, 0, 3))
+                 .value(QStringLiteral("body")).toString(),
+             QStringLiteral("Ann sent an image"));
 }
 
 QTEST_GUILESS_MAIN(UtPushTest)

@@ -172,6 +172,8 @@ mod accountmgmt;
 mod policy;
 mod presence;
 mod pusher;
+#[cfg(test)]
+mod pushdecrypt;
 mod qrlogin;
 mod profile;
 mod playback;
