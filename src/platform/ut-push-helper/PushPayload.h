@@ -23,4 +23,15 @@ QString hintsPath(const QString &home, const QString &pkg);
 Card cardFor(const QJsonObject &input, const QString &appId,
              const QJsonObject &hints = {});
 
+// True when the push is an encrypted event with content and the preview
+// level for its room would show the message text, i.e. worth decrypting.
+bool wantsDecryption(const QJsonObject &input, const QJsonObject &hints);
+
+// The app's crypto store directory from the hints, or empty.
+QString cryptoStore(const QJsonObject &hints);
+
+// The push with the decryptor's answer ({"ok":true,"type","msgtype","body"})
+// in place of the ciphertext; unchanged when the answer is not ok.
+QJsonObject withDecrypted(const QJsonObject &input, const QJsonObject &decrypted);
+
 } // namespace utpush

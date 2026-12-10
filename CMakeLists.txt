@@ -2235,6 +2235,7 @@ if(ENABLE_RUST_SDK_BACKEND)
     set(_rust_staticlib "${_rust_out_dir}/${_rust_profile_dir}/libmatrix_client_rust.a")
     lightning_document_worker_artifact_name(_document_worker_name)
     set(_rust_document_worker "${_rust_out_dir}/${_rust_profile_dir}/${_document_worker_name}")
+    set(_rust_push_decrypt "${_rust_out_dir}/${_rust_profile_dir}/lightning-push-decrypt")
 
     # Glob the crate's sources so editing any of them re-runs cargo;
     # CONFIGURE_DEPENDS picks up added or removed files.
@@ -2253,7 +2254,7 @@ if(ENABLE_RUST_SDK_BACKEND)
     endif()
 
     add_custom_command(
-        OUTPUT ${_rust_staticlib} "${_rust_document_worker}"
+        OUTPUT ${_rust_staticlib} "${_rust_document_worker}" "${_rust_push_decrypt}"
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${_rust_out_dir}
             ${CARGO_EXECUTABLE} build ${_cargo_profile_flag} ${_cargo_target_flag}
@@ -2273,7 +2274,7 @@ if(ENABLE_RUST_SDK_BACKEND)
     )
 
     add_custom_target(matrix-client-rust-build
-        DEPENDS ${_rust_staticlib} "${_rust_document_worker}")
+        DEPENDS ${_rust_staticlib} "${_rust_document_worker}" "${_rust_push_decrypt}")
 
     add_library(matrix-client-rust STATIC IMPORTED GLOBAL)
     set_target_properties(matrix-client-rust PROPERTIES
@@ -11160,6 +11161,12 @@ if(LIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH)
     set_target_properties(lightning-push-helper PROPERTIES
         INSTALL_RPATH "$ORIGIN/../lib/${_ut_push_triplet}:$ORIGIN/../lib")
     install(TARGETS lightning-push-helper RUNTIME DESTINATION bin)
+    # Offline decryptor the helper runs for encrypted pushes (no network,
+    # reads the app's crypto store).
+    if(ENABLE_RUST_SDK_BACKEND)
+        add_dependencies(lightning-push-helper matrix-client-rust-build)
+        install(PROGRAMS "${_rust_push_decrypt}" DESTINATION bin)
+    endif()
 endif()
 
 if(LIGHTNING_ENABLE_UPDATER)

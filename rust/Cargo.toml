@@ -19,6 +19,13 @@ name = "lightning-doc-worker"
 path = "src/bin/lightning-doc-worker.rs"
 test = false
 
+# Ubuntu Touch push helper's offline decryptor: reads the app's crypto store,
+# no network, no credentials.
+[[bin]]
+name = "lightning-push-decrypt"
+path = "src/bin/lightning-push-decrypt.rs"
+test = false
+
 [dependencies]
 # testing: matrix-sdk gates the only public OlmMachine accessor
 #   (`Client::olm_machine_for_testing`) behind it, and the E2EE recovery

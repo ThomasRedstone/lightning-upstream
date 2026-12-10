@@ -2,10 +2,14 @@
 
 #include "app/SettingsManager.h"
 #include "matrix/MatrixClient.h"
+#ifdef ENABLE_RUST_SDK_BACKEND
+#include "matrix/RustSdkMatrixClient.h"
+#endif
 #include "platform/UtPushSupport.h"
 #include "ut-push-helper/PushPayload.h"
 
 #include <QDir>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QLoggingCategory>
@@ -43,6 +47,7 @@ UbuntuTouchPush::UbuntuTouchPush(MatrixClient *client, SettingsManager *settings
                 this, scheduleHints);
         connect(m_settings, &SettingsManager::pushGatewayContentChanged,
                 this, &UbuntuTouchPush::applyPusher);
+        connect(m_settings, &SettingsManager::pushGatewayContentChanged, this, scheduleHints);
     }
 }
 
@@ -61,8 +66,24 @@ void UbuntuTouchPush::writeHints()
         return;
     const QString pkg = m_appId.section(QLatin1Char('_'), 0, 0);
     const QString path = utpush::hintsPath(QDir::homePath(), pkg);
-    const QJsonObject hints = utpush::hintsFor(m_client->rooms(), m_settings->notificationPreview(),
-                                       m_settings->notificationPreviewEncrypted());
+    QJsonObject hints = utpush::hintsFor(m_client->rooms(), m_settings->notificationPreview(),
+                                         m_settings->notificationPreviewEncrypted());
+    // The helper decrypts only when the push carries ciphertext (full format)
+    // and encrypted rooms may show message text.
+    const int encryptedLevel = m_settings->notificationPreviewEncrypted() == 3
+        ? m_settings->notificationPreview()
+        : m_settings->notificationPreviewEncrypted();
+#ifdef ENABLE_RUST_SDK_BACKEND
+    if (m_settings->pushGatewayContent() == 1 && encryptedLevel == 0) {
+        if (auto *rust = qobject_cast<RustSdkMatrixClient *>(m_client.data());
+            rust && !rust->rustStorePath().isEmpty()) {
+            hints.insert(QStringLiteral("cryptoStores"),
+                         QJsonArray{rust->rustStorePath()});
+        }
+    }
+#else
+    Q_UNUSED(encryptedLevel);
+#endif
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {
         qCWarning(lcUtPush) << "cannot write push hints";
