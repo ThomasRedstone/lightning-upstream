@@ -4954,6 +4954,9 @@ true, ringSeconds, acceptOffered,
 // Off by default, and loud when on.
 void AppController::installDevVerificationControl()
 {
+#ifndef LIGHTNING_HAVE_DEV_VERIFICATION_CONTROL
+    return;
+#else
     const QString dir =
         qEnvironmentVariable("LIGHTNING_DEV_VERIFICATION_CONTROL_DIR");
     if (dir.isEmpty())
@@ -5016,6 +5019,7 @@ void AppController::installDevVerificationControl()
         }
     });
     poll->start();
+#endif
 }
 
 void AppController::scheduleVoicePrefetchUpdate()

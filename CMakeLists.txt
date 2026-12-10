@@ -466,6 +466,12 @@ else()
     message(STATUS "Telemetry: not compiled in")
 endif()
 
+# Development-only remote control of the self-verification card
+# (LIGHTNING_DEV_VERIFICATION_CONTROL_DIR). OFF by default so a store build
+# carries no code path that can accept a verification request without a tap.
+option(LIGHTNING_ENABLE_DEV_VERIFICATION_CONTROL
+    "Compile the env-driven verification control used for phone bring-up" OFF)
+
 # AccountsSSO / signond. On Ubuntu Touch this is the ONLY secure store a
 # confined application can reach: no AppArmor policy group grants the
 # freedesktop Secret Service, while the `accounts` group grants signond's
@@ -2059,6 +2065,10 @@ function(_lightning_configure_qml_module target _scope)
 
     if(LIGHTNING_ENABLE_TELEMETRY)
         target_compile_definitions(${target} ${_scope} LIGHTNING_HAVE_TELEMETRY=1)
+    endif()
+
+    if(LIGHTNING_ENABLE_DEV_VERIFICATION_CONTROL)
+        target_compile_definitions(${target} ${_scope} LIGHTNING_HAVE_DEV_VERIFICATION_CONTROL=1)
     endif()
 
     if(HAVE_LIGHTNING_WEBRTC)
