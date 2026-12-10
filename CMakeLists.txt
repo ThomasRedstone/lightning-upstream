@@ -1069,6 +1069,10 @@ set(APP_SOURCES
     src/notifications/NotificationManager.cpp
     src/platform/UbuntuTouchPush.h
     src/platform/UbuntuTouchPush.cpp
+    src/platform/UtPushSupport.h
+    src/platform/UtPushSupport.cpp
+    src/platform/ut-push-helper/PushPayload.h
+    src/platform/ut-push-helper/PushPayload.cpp
     src/notifications/InviteNoticeTracker.h
     src/notifications/InviteNoticeTracker.cpp
     src/notifications/FallbackAvatar.h
@@ -11631,12 +11635,12 @@ if(BUILD_TESTING)
     # Pure Qt Core: runs on every tree, push option or not.
     qt_add_executable(ut-push-test
         tests/UtPushTest.cpp
-        src/platform/UbuntuTouchPush.h
-        src/platform/UbuntuTouchPush.cpp
+        src/platform/UtPushSupport.h
+        src/platform/UtPushSupport.cpp
         src/platform/ut-push-helper/PushPayload.h
         src/platform/ut-push-helper/PushPayload.cpp
     )
     target_include_directories(ut-push-test PRIVATE src src/platform/ut-push-helper)
-    target_link_libraries(ut-push-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_link_libraries(ut-push-test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME ut-push COMMAND ut-push-test)
 endif()

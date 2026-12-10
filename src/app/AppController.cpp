@@ -4453,7 +4453,7 @@ true, ringSeconds, acceptOffered,
         // prompts for verification.
         // Ubuntu Touch push: inert off a click. After the first sync, not at
         // login, so an offline restore does not burn the registration.
-        m_utPush = new UbuntuTouchPush(rust, this);
+        m_utPush = new UbuntuTouchPush(rust, m_settings.get(), this);
         connect(rust, &MatrixClient::initialSyncDoneChanged, m_utPush, [this, rust] {
             if (rust->initialSyncDone())
                 m_utPush->registerForSession();
@@ -6232,6 +6232,11 @@ QString AppController::takeExternalMatrixLink()
         return link;
     routeMatrixLink(link, true);
     return {};
+}
+
+bool AppController::ubuntuTouchPush() const
+{
+    return m_utPush && m_utPush->active();
 }
 
 QString AppController::backendName() const

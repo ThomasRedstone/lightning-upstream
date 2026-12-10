@@ -10,10 +10,17 @@ struct Card {
     QJsonObject output;   // what lomiri-push-service reads back
 };
 
+// Where the app leaves hints for the helper: the notification preview level
+// and, unless that level is Private, room display names. Lets an ids-only
+// push show a room name without the gateway ever seeing it.
+QString hintsPath(const QString &home, const QString &pkg);
+
 // Maps a gateway payload to the helper's output. Accepts the UBports shape
 // ({"message": <matrix notification>}) and the bare Matrix one
 // ({"notification": {...}}). A push with no event_id is a badge update (the
 // room was read elsewhere): it carries only the counter, no card.
-Card cardFor(const QJsonObject &input, const QString &appId);
+// `hints` is the parsed hints file, or empty.
+Card cardFor(const QJsonObject &input, const QString &appId,
+             const QJsonObject &hints = {});
 
 } // namespace utpush

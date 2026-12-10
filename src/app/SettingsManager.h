@@ -69,6 +69,10 @@ class SettingsManager : public QObject
     Q_PROPERTY(int notificationPreviewEncrypted READ notificationPreviewEncrypted
                    WRITE setNotificationPreviewEncrypted
                    NOTIFY notificationPreviewEncryptedChanged)
+    // Ubuntu Touch push: what the homeserver hands the push gateway.
+    // 0 = room and event ids only (default), 1 = sender, room name and text.
+    Q_PROPERTY(int pushGatewayContent READ pushGatewayContent
+                   WRITE setPushGatewayContent NOTIFY pushGatewayContentChanged)
     Q_PROPERTY(bool strictDeviceTrust READ strictDeviceTrust
                    WRITE setStrictDeviceTrust NOTIFY strictDeviceTrustChanged)
     Q_PROPERTY(int activityReadHorizonDays READ activityReadHorizonDays
@@ -544,6 +548,8 @@ public:
     int notificationPreview() const;
     int notificationPreviewEncrypted() const;
     void setNotificationPreviewEncrypted(int v);
+    int pushGatewayContent() const;
+    void setPushGatewayContent(int v);
     /// The preview level to apply. When encryption is unknown the stricter of
     /// the two levels wins.
     Q_INVOKABLE int effectiveNotificationPreview(bool encrypted,
@@ -1315,6 +1321,7 @@ Q_SIGNALS:
     void notificationsEnabledChanged();
     void notificationPreviewChanged();
     void notificationPreviewEncryptedChanged();
+    void pushGatewayContentChanged();
     void callPictureInPictureChanged();
     void microphoneTestPlaybackChanged();
     void noiseSuppressionModeChanged();
