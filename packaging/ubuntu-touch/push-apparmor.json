@@ -1,0 +1,7 @@
+{
+    "template": "ubuntu-push-helper",
+    "policy_version": "@APPARMOR_POLICY@",
+    "policy_groups": [
+        "push-notification-client"
+    ]
+}

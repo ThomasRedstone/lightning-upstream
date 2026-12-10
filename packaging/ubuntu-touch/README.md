@@ -24,6 +24,10 @@ Current `CMakeLists.txt` probes `libsignon-qt6` plus Qt6DBus. `SecretStore::crea
 
 Per-app data/config/cache roots are set by `launch.sh` beneath `$HOME/.local/share/<package>`, `$HOME/.config/<package>` and `$HOME/.cache/<package>`; Matrix crypto/store data is separate from the system credential backend. Changing manifest package identity changes these paths and can orphan data. Preserve account/crypto state during upgrade; do not delete it to resolve a backend outage.
 
+## Notifications
+
+A confined click cannot call the freedesktop notification daemon, and Lomiri stops background apps, so the store build (`-DLIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH=ON`) uses push. After the first sync the app asks `com.lomiri.PushNotifications` for a device token and registers a Matrix HTTP pusher with the UBports gateway (`https://push.ubports.com:5003/_matrix/push/v1/notify`) in `event_id_only` format, so the homeserver sends the gateway only room and event ids and unread counts, never message text or sender names. The click's `push` hook runs `bin/lightning-push-helper`, which turns each push into one card per room ("New message") plus the launcher badge; a push with no event (the room was read elsewhere) clears that room's card and updates the badge. Synapse deletes a device's pushers when its session is signed out.
+
 ## Installation, removal and telemetry
 
 On a disposable compatible phone, inspect the artifact first, then `clickable install --arch arm64`. Start from the app grid. SSH launch may lack Wayland session variables and is not equivalent. Roll back using a preserved prior compatible click and account-data backup; confirm store schema compatibility before downgrade. Uninstall the click through the normal device package UI, preserve data unless explicitly requested, and remove any separately configured telemetry collector/opt-in file. This port does not install a root daemon or automatic OTA restore rule.

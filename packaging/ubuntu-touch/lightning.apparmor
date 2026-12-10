@@ -5,6 +5,7 @@
         "accounts",
         "audio",
         "content_exchange",
-        "content_exchange_source"
+        "content_exchange_source",
+        "push-notification-client"
     ]
 }

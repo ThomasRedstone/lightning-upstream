@@ -446,6 +446,11 @@ public:
                                      quint64 opId) override;
     void publishPresence(int state) override;
     void publishPresence(int state, const QString &statusMsg) override;
+    void setHttpPusher(const QString &appId, const QString &pushkey,
+                       const QString &gatewayUrl, const QString &appDisplayName,
+                       const QString &deviceDisplayName, const QString &lang,
+                       bool eventIdOnly) override;
+    void removePusher(const QString &appId, const QString &pushkey) override;
     void requestRoomNotificationMode(const QString &roomId) override;
     void requestAllRoomNotificationModes() override;
     void acceptInvite(const QString &roomId) override;

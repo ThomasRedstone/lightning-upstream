@@ -170,6 +170,7 @@ mod password;
 mod accountmgmt;
 mod policy;
 mod presence;
+mod pusher;
 mod qrlogin;
 mod profile;
 mod playback;
@@ -10435,6 +10436,49 @@ pub unsafe extern "C" fn mx_rust_set_presence(
         let status = unsafe { cstr_opt_arg(status_msg) }?;
         let status = if status.trim().is_empty() { None } else { Some(status) };
         presence::publish_presence(bridge, state, status).map(|_| String::new())
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mx_rust_set_http_pusher(
+    ptr: *mut c_void,
+    app_id: *const c_char,
+    pushkey: *const c_char,
+    url: *const c_char,
+    app_display_name: *const c_char,
+    device_display_name: *const c_char,
+    lang: *const c_char,
+    event_id_only: c_int,
+) -> *mut c_char {
+    ffi_string(|| {
+        let bridge = unsafe { bridge(ptr)? };
+        if bridge.is_background() {
+            return Ok("error: background handle registers no pusher".to_owned());
+        }
+        let req = pusher::HttpPusherRequest {
+            app_id: unsafe { cstr_arg(app_id) }?,
+            pushkey: unsafe { cstr_arg(pushkey) }?,
+            url: unsafe { cstr_arg(url) }?,
+            app_display_name: unsafe { cstr_arg(app_display_name) }?,
+            device_display_name: unsafe { cstr_arg(device_display_name) }?,
+            lang: unsafe { cstr_arg(lang) }?,
+            event_id_only: event_id_only != 0,
+        };
+        pusher::set_http_pusher(bridge, req).map(|_| String::new())
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mx_rust_remove_pusher(
+    ptr: *mut c_void,
+    app_id: *const c_char,
+    pushkey: *const c_char,
+) -> *mut c_char {
+    ffi_string(|| {
+        let bridge = unsafe { bridge(ptr)? };
+        let app_id = unsafe { cstr_arg(app_id) }?;
+        let pushkey = unsafe { cstr_arg(pushkey) }?;
+        pusher::remove_pusher(bridge, app_id, pushkey).map(|_| String::new())
     })
 }
 

@@ -611,6 +611,21 @@ public:
     virtual void publishPresence(int state) { Q_UNUSED(state); }
     virtual void publishPresence(int state, const QString &statusMsg)
     { Q_UNUSED(statusMsg); publishPresence(state); }
+    // Registers a Matrix HTTP pusher for this session (Ubuntu Touch push).
+    virtual void setHttpPusher(const QString &appId, const QString &pushkey,
+                               const QString &gatewayUrl,
+                               const QString &appDisplayName,
+                               const QString &deviceDisplayName,
+                               const QString &lang, bool eventIdOnly)
+    {
+        Q_UNUSED(appId); Q_UNUSED(pushkey); Q_UNUSED(gatewayUrl);
+        Q_UNUSED(appDisplayName); Q_UNUSED(deviceDisplayName); Q_UNUSED(lang);
+        Q_UNUSED(eventIdOnly);
+    }
+    virtual void removePusher(const QString &appId, const QString &pushkey)
+    {
+        Q_UNUSED(appId); Q_UNUSED(pushkey);
+    }
     virtual bool supportsProfileBanners() const { return false; }
     virtual void fetchProfileBanner(const QString &userId, quint64 opId)
     {

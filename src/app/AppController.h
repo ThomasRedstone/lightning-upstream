@@ -186,6 +186,7 @@ namespace lightning::ai {
 class AiController;
 struct SourceScope;
 }
+class UbuntuTouchPush;
 class MprisServer;
 class NotificationManager;
 namespace lightning::accounts {
@@ -1878,6 +1879,7 @@ private:
     std::unique_ptr<RecoveryCenterModel> m_recoveryCenter;
     std::unique_ptr<ArchiveOpenController> m_archiveOpen;
     std::unique_ptr<ArchiveModel> m_archiveModel;
+    UbuntuTouchPush *m_utPush = nullptr;
     std::unique_ptr<class AccountPrefsController> m_accountPrefs;
     std::unique_ptr<class ScheduledSendController> m_scheduledSends;
     std::unique_ptr<class ActivityModel> m_activity;

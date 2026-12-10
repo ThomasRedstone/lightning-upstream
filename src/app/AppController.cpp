@@ -1,6 +1,7 @@
 #include "app/AppController.h"
 
 #include "matrix/BridgeNetwork.h"
+#include "platform/UbuntuTouchPush.h"
 
 #include "app/FontManager.h"
 #include "app/LogExport.h"
@@ -4297,6 +4298,13 @@ true, ringSeconds, acceptOffered,
         // /keys/query, so on a first sign-in the own identity is not known
         // yet and would latch as "Cross-signing unavailable", which never
         // prompts for verification.
+        // Ubuntu Touch push: inert off a click. After the first sync, not at
+        // login, so an offline restore does not burn the registration.
+        m_utPush = new UbuntuTouchPush(rust, this);
+        connect(rust, &MatrixClient::initialSyncDoneChanged, m_utPush, [this, rust] {
+            if (rust->initialSyncDone())
+                m_utPush->registerForSession();
+        });
         connect(rust, &MatrixClient::initialSyncDoneChanged, this, [this, rust] {
             if (!rust->initialSyncDone())
                 return;

@@ -56,9 +56,9 @@ case (`ffi-wrapper-contract`) unless a runtime suite already owns the row (`oper
 
 ## Totals
 
-- Exported declarations: **415** (370 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
-- Kinds: accepted 177, send 68, auth 35, sub 36, sync 58, control 27, job 14.
-- Asynchronous rows without a usable correlation key: **131** (recorded per row in the residual block below).
+- Exported declarations: **417** (372 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
+- Kinds: accepted 179, send 68, auth 35, sub 36, sync 58, control 27, job 14.
+- Asynchronous rows without a usable correlation key: **133** (recorded per row in the residual block below).
 - Ignored-return call sites in `src/matrix/RustSdkMatrixClient.cpp`: **56**
   (32 legacy-contract, 24 fire-and-forget).
 - Every row names `ffi-wrapper-contract` as its structural test. Runtime evidence per family is
@@ -304,6 +304,8 @@ mx_rust_set_room_member_display_name	accepted	setRoomDisplayName	op_id	checked (
 mx_rust_set_room_member_avatar	accepted	setRoomMemberAvatar	op_id	checked (error string)	room_profile_result	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	One-shot accepted operation answered by its named poll event.
 mx_rust_get_presence	accepted	requestPresence	op_id	checked (error string)	presence_batch	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	One-shot accepted operation answered by its named poll event.
 mx_rust_set_presence	sub	publishPresence	none	checked (error string)	presence_publish_failed (success emits nothing)	lifecycle+room	handleRoomCommandEvent	ffi-wrapper-contract	Continuous subscription; consumers reject stale generations after close/switch.
+mx_rust_set_http_pusher	accepted	setHttpPusher	none (one pusher per handle; additive entry point required)	checked (error string)	pusher_set / pusher_set_failed	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	Ubuntu Touch push registration; append=true so accounts sharing the device pushkey coexist.
+mx_rust_remove_pusher	accepted	removePusher	none (one pusher per handle; additive entry point required)	checked (error string)	pusher_removed / pusher_remove_failed	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	Removes this device's pusher before sign-out.
 mx_rust_fetch_profile_banner	accepted	fetchProfileBanner	op_id	checked (error string)	profile_banner	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	One-shot accepted operation answered by its named poll event.
 mx_rust_fetch_name_color	accepted	fetchNameColor	op_id	checked (error string)	name_color	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	One-shot accepted operation answered by its named poll event.
 mx_rust_set_name_color	accepted	setNameColor	op_id	checked (error string)	name_color_set	lifecycle	handleRoomCommandEvent	ffi-wrapper-contract	One-shot accepted operation answered by its named poll event.
@@ -708,6 +710,8 @@ mx_rust_thread_participants	accepted	room_id only (no op id; additive entry poin
 mx_rust_remove_message_edits	accepted	room_id only (no op id; additive entry point required)	blocking-follow-up
 mx_rust_get_room_notification_mode	accepted	room_id only (no op id; additive entry point required)	blocking-follow-up
 mx_rust_refresh_room_notification_modes	accepted	none (bridge-global; additive entry point required)	blocking-follow-up
+mx_rust_set_http_pusher	accepted	none (one pusher per handle; additive entry point required)	blocking-follow-up
+mx_rust_remove_pusher	accepted	none (one pusher per handle; additive entry point required)	blocking-follow-up
 mx_rust_accept_invite	accepted	room_id only (no op id; additive entry point required)	blocking-follow-up
 mx_rust_reject_invite	accepted	room_id only (no op id; additive entry point required)	blocking-follow-up
 mx_rust_resync_rooms	accepted	none (bridge-global; additive entry point required)	blocking-follow-up

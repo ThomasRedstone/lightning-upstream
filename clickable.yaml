@@ -19,6 +19,9 @@ build_args:
   # at runtime via telemetry.env; see packaging/ubuntu-touch/README.md).
   - -DLIGHTNING_ENABLE_TELEMETRY=OFF
   - -DLIGHTNING_ENABLE_DEV_VERIFICATION_CONTROL=OFF
+  # Notifications on the phone come through lomiri-push-service; this adds
+  # the registration and the bin/lightning-push-helper the push hook runs.
+  - -DLIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH=ON
   # Cross-compile the Rust staticlib. Without this cargo builds for the
   # container's own architecture and the link fails.
   - -DLIGHTNING_RUST_TARGET=aarch64-unknown-linux-gnu
@@ -96,6 +99,8 @@ install_lib:
 install_data:
   manifest.json: .
   packaging/ubuntu-touch/lightning.apparmor: .
+  packaging/ubuntu-touch/push-apparmor.json: .
+  packaging/ubuntu-touch/push-helper.json: .
   packaging/ubuntu-touch/lightning.desktop: .
   packaging/ubuntu-touch/launch.sh: .
   data/icons/hicolor/256x256/apps/lightning.png: .

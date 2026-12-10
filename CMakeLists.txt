@@ -471,6 +471,10 @@ endif()
 # carries no code path that can accept a verification request without a tap.
 option(LIGHTNING_ENABLE_DEV_VERIFICATION_CONTROL
     "Compile the env-driven verification control used for phone bring-up" OFF)
+# Ubuntu Touch click builds: register with lomiri-push-service and build the
+# push helper the click's push hook runs. Needs Qt6::DBus.
+option(LIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH
+    "Ubuntu Touch push notifications (click packaging only)" OFF)
 
 # AccountsSSO / signond. On Ubuntu Touch this is the ONLY secure store a
 # confined application can reach: no AppArmor policy group grants the
@@ -1068,6 +1072,8 @@ set(APP_SOURCES
 
     src/notifications/NotificationManager.h
     src/notifications/NotificationManager.cpp
+    src/platform/UbuntuTouchPush.h
+    src/platform/UbuntuTouchPush.cpp
     src/notifications/InviteNoticeTracker.h
     src/notifications/InviteNoticeTracker.cpp
     src/notifications/FallbackAvatar.h
@@ -2069,6 +2075,10 @@ function(_lightning_configure_qml_module target _scope)
 
     if(LIGHTNING_ENABLE_DEV_VERIFICATION_CONTROL)
         target_compile_definitions(${target} ${_scope} LIGHTNING_HAVE_DEV_VERIFICATION_CONTROL=1)
+    endif()
+
+    if(LIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH)
+        target_compile_definitions(${target} ${_scope} LIGHTNING_HAVE_UT_PUSH=1)
     endif()
 
     if(HAVE_LIGHTNING_WEBRTC)
@@ -11126,6 +11136,28 @@ endif()
 
 endif()
 
+# Ubuntu Touch push helper: run by lomiri-push-service under its own
+# confinement, outside launch.sh, so it finds the click's bundled Qt by RPATH.
+if(LIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH)
+    if(NOT TARGET Qt6::DBus)
+        message(FATAL_ERROR "LIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH needs Qt6::DBus")
+    endif()
+    qt_add_executable(lightning-push-helper
+        src/platform/ut-push-helper/main.cpp
+        src/platform/ut-push-helper/PushPayload.h
+        src/platform/ut-push-helper/PushPayload.cpp
+    )
+    target_link_libraries(lightning-push-helper PRIVATE Qt6::Core Qt6::DBus)
+    target_compile_definitions(lightning-push-helper PRIVATE HAVE_QT_DBUS=1)
+    set(_ut_push_triplet "${CMAKE_LIBRARY_ARCHITECTURE}")
+    if(NOT _ut_push_triplet)
+        set(_ut_push_triplet "${CMAKE_SYSTEM_PROCESSOR}-linux-gnu")
+    endif()
+    set_target_properties(lightning-push-helper PROPERTIES
+        INSTALL_RPATH "$ORIGIN/../lib/${_ut_push_triplet}:$ORIGIN/../lib")
+    install(TARGETS lightning-push-helper RUNTIME DESTINATION bin)
+endif()
+
 if(LIGHTNING_ENABLE_UPDATER)
 install(TARGETS lightning-matrix lightning-updater
     BUNDLE  DESTINATION .
@@ -11537,4 +11569,18 @@ if(BUILD_TESTING AND LIGHTNING_ENABLE_LOCAL_AI)
         COMMAND "${CMAKE_COMMAND}"
             "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/AiNixPackageTest.cmake")
+endif()
+
+if(BUILD_TESTING)
+    # Pure Qt Core: runs on every tree, push option or not.
+    qt_add_executable(ut-push-test
+        tests/UtPushTest.cpp
+        src/platform/UbuntuTouchPush.h
+        src/platform/UbuntuTouchPush.cpp
+        src/platform/ut-push-helper/PushPayload.h
+        src/platform/ut-push-helper/PushPayload.cpp
+    )
+    target_include_directories(ut-push-test PRIVATE src src/platform/ut-push-helper)
+    target_link_libraries(ut-push-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    add_test(NAME ut-push COMMAND ut-push-test)
 endif()

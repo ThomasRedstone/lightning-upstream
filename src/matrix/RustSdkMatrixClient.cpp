@@ -5127,6 +5127,42 @@ void RustSdkMatrixClient::publishPresence(int state, const QString &statusMsg)
         qCWarning(lcRust) << "presence publish rejected";
 }
 
+void RustSdkMatrixClient::setHttpPusher(const QString &appId,
+                                        const QString &pushkey,
+                                        const QString &gatewayUrl,
+                                        const QString &appDisplayName,
+                                        const QString &deviceDisplayName,
+                                        const QString &lang, bool eventIdOnly)
+{
+    if (!m_loggedIn || !m_rustHandle || appId.isEmpty() || pushkey.isEmpty())
+        return;
+    const QByteArray app = appId.toUtf8();
+    const QByteArray key = pushkey.toUtf8();
+    const QByteArray url = gatewayUrl.toUtf8();
+    const QByteArray appName = appDisplayName.toUtf8();
+    const QByteArray deviceName = deviceDisplayName.toUtf8();
+    const QByteArray language = lang.toUtf8();
+    const QString result = takeRustString(mx_rust_set_http_pusher(
+        m_rustHandle, app.constData(), key.constData(), url.constData(),
+        appName.constData(), deviceName.constData(), language.constData(),
+        eventIdOnly ? 1 : 0));
+    if (!result.isEmpty())
+        qCWarning(lcRust) << "pusher registration rejected";
+}
+
+void RustSdkMatrixClient::removePusher(const QString &appId,
+                                       const QString &pushkey)
+{
+    if (!m_loggedIn || !m_rustHandle || appId.isEmpty() || pushkey.isEmpty())
+        return;
+    const QByteArray app = appId.toUtf8();
+    const QByteArray key = pushkey.toUtf8();
+    const QString result = takeRustString(
+        mx_rust_remove_pusher(m_rustHandle, app.constData(), key.constData()));
+    if (!result.isEmpty())
+        qCWarning(lcRust) << "pusher removal rejected";
+}
+
 void RustSdkMatrixClient::clearRoomNotificationMode(const QString &roomId)
 {
     if (!m_rustHandle || roomId.isEmpty()) return;
@@ -16896,6 +16932,21 @@ bool RustSdkMatrixClient::handleRoomCommandEvent(const QString &type,
 
     if (type == QLatin1String("rust_trace")) {
         qInfo("%s", qPrintable(event.value(QStringLiteral("line")).toString()));
+        return true;
+    }
+
+    if (type == QLatin1String("pusher_set")) {
+        qCInfo(lcRust) << "push gateway registered";
+        return true;
+    }
+    if (type == QLatin1String("pusher_set_failed")
+        || type == QLatin1String("pusher_remove_failed")) {
+        qCWarning(lcRust) << type << "category="
+                          << event.value(QStringLiteral("category")).toString();
+        return true;
+    }
+    if (type == QLatin1String("pusher_removed")) {
+        qCInfo(lcRust) << "push gateway unregistered";
         return true;
     }
 
