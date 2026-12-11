@@ -1620,6 +1620,7 @@ set(APP_QML_FILES
     qml/DownloadNotices.qml
     qml/NativeFileDialog.qml
     qml/FileChooserDialog.qml
+    qml/ContentHubPicker.qml
     qml/MediaVolumeControl.qml
     qml/VideoControlBar.qml
     qml/VideoViewerOverlay.qml

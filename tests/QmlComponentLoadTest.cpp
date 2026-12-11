@@ -177,6 +177,7 @@ constexpr const char *kComponents[] = {
     "PaneDownloadsCard",
     "NativeFileDialog",
     "FileChooserDialog",
+    "ContentHubPicker",
     "RoomListSortMenu",
     "RecoveryKeyEntry",
     "RecoveryCenterSection",

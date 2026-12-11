@@ -186,6 +186,10 @@ private Q_SLOTS:
     void withNoInAppHostTheRequestIsCancelledNotHung();
     void theBaseNameIsWhatIsPreselected();
     void withoutAPortalTheInAppChooserIsUsed();
+    void aConfinedClickOpensThroughContentHub();
+    void theContentHubTypeFollowsTheFilters();
+    void contentHubFilesAreKeptOutOfTheTransientStore();
+    void withoutContentHubTheInAppChooserTakesOver();
 
 private:
     QProcess m_daemon;
@@ -769,6 +773,131 @@ void FileChooserTest::withoutAPortalTheInAppChooserIsUsed()
     QCOMPARE(m_fake->calls, portalCallsBefore);
     QCOMPARE(chooser.route(), FileChooser::Route::InApp);
     QCOMPARE(routeChanged.count(), 1);
+}
+
+void FileChooserTest::aConfinedClickOpensThroughContentHub()
+{
+    using R = FileChooser::Route;
+    QVERIFY(FileChooser::clickConfinedAppId("lightning.thomasredstone_lightning_0.10.7"));
+    QVERIFY(!FileChooser::clickConfinedAppId(""));
+    QVERIFY(!FileChooser::clickConfinedAppId("org.lightning_matrix.Lightning"));
+
+    FileChooser::Environment env = linuxWithBus();
+    env.clickConfined = true;
+    QCOMPARE(FileChooser::initialRoute(env), R::ContentHub);
+    QCOMPARE(FileChooser::fallbackRoute(env), R::InApp);
+    env.override = QStringLiteral("app");
+    QCOMPARE(FileChooser::initialRoute(env), R::InApp);
+    env = linuxWithBus();
+    env.override = QStringLiteral("contenthub");
+    QCOMPARE(FileChooser::initialRoute(env), R::ContentHub);
+
+    env = linuxWithBus();
+    env.clickConfined = true;
+    FileChooser chooser(env);
+    QCOMPARE(chooser.routeName(), QStringLiteral("contenthub"));
+    QList<QVariantMap> hub;
+    QList<QVariantMap> inApp;
+    connect(&chooser, &FileChooser::contentHubRequested, &chooser,
+            [&](int, const QVariantMap &r) { hub.append(r); });
+    connect(&chooser, &FileChooser::inAppRequested, &chooser,
+            [&](int, const QVariantMap &r) { inApp.append(r); });
+    chooser.open(QVariantMap{{QStringLiteral("mode"), QStringLiteral("openMany")}});
+    QTRY_COMPARE(hub.size(), 1);
+    QCOMPARE(hub.at(0).value(QStringLiteral("mode")).toString(),
+             QStringLiteral("openMany"));
+    QCOMPARE(hub.at(0).value(QStringLiteral("contentType")).toString(),
+             QStringLiteral("all"));
+    // Saving and folders cannot go through an import.
+    chooser.open(QVariantMap{{QStringLiteral("mode"), QStringLiteral("save")}});
+    chooser.open(QVariantMap{{QStringLiteral("mode"), QStringLiteral("folder")}});
+    QTRY_COMPARE(inApp.size(), 2);
+    QCOMPARE(hub.size(), 1);
+}
+
+void FileChooserTest::theContentHubTypeFollowsTheFilters()
+{
+    FileChooser::Request r;
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("all"));
+    r.nameFilters = {QStringLiteral("Images (*.png *.jpg *.JPEG *.webp)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("pictures"));
+    r.nameFilters = {QStringLiteral("Video (*.mp4 *.webm)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("videos"));
+    r.nameFilters = {QStringLiteral("Audio (*.ogg *.mp3)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("music"));
+    r.nameFilters = {QStringLiteral("Images (*.png)"), QStringLiteral("All files (*)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("all"));
+    r.nameFilters = {QStringLiteral("Images (*.png)"), QStringLiteral("Video (*.mp4)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("all"));
+    r.nameFilters = {QStringLiteral("Settings (*.json)")};
+    QCOMPARE(FileChooser::contentHubType(r), QStringLiteral("all"));
+}
+
+void FileChooserTest::contentHubFilesAreKeptOutOfTheTransientStore()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString incoming = root.filePath(QStringLiteral("HubIncoming/3"));
+    QVERIFY(QDir().mkpath(incoming));
+    const QString picked = incoming + QStringLiteral("/photo.jpg");
+    {
+        QFile f(picked);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("jpeg");
+    }
+    FileChooser::Environment env;
+    env.linuxDesktop = true;
+    env.clickConfined = true;
+    FileChooser chooser(env);
+    chooser.setContentHubStore(root.filePath(QStringLiteral("kept")));
+    QList<int> asked;
+    connect(&chooser, &FileChooser::contentHubRequested, &chooser,
+            [&](int id, const QVariantMap &) { asked.append(id); });
+    QSignalSpy finished(&chooser, &FileChooser::finished);
+    const int id = chooser.open(QVariantMap{});
+    QTRY_COMPARE(asked.size(), 1);
+    chooser.answerContentHub(id + 1, true, {QUrl::fromLocalFile(picked)});
+    QCOMPARE(finished.count(), 0);
+    chooser.answerContentHub(id, true,
+                             {QUrl::fromLocalFile(picked),
+                              QStringLiteral("https://example.org/x")});
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(finished.at(0).at(1).toBool());
+    const auto urls = finished.at(0).at(2).value<QList<QUrl>>();
+    QCOMPARE(urls.size(), 1);
+    const QString kept = urls.at(0).toLocalFile();
+    QVERIFY2(kept.startsWith(root.filePath(QStringLiteral("kept/"))), qPrintable(kept));
+    QVERIFY(QFileInfo(kept).isFile());
+    QVERIFY(!QFileInfo::exists(picked));
+
+    // A cancelled import is a rejection.
+    const int second = chooser.open(QVariantMap{});
+    QTRY_COMPARE(asked.size(), 2);
+    chooser.answerContentHub(second, false, {});
+    QCOMPARE(finished.count(), 2);
+    QVERIFY(!finished.at(1).at(1).toBool());
+}
+
+void FileChooserTest::withoutContentHubTheInAppChooserTakesOver()
+{
+    FileChooser::Environment env;
+    env.linuxDesktop = true;
+    env.clickConfined = true;
+    FileChooser chooser(env);
+    QList<int> hub;
+    QList<int> inApp;
+    connect(&chooser, &FileChooser::contentHubRequested, &chooser,
+            [&](int id, const QVariantMap &) { hub.append(id); });
+    connect(&chooser, &FileChooser::inAppRequested, &chooser,
+            [&](int id, const QVariantMap &) { inApp.append(id); });
+    const int id = chooser.open(QVariantMap{});
+    QTRY_COMPARE(hub.size(), 1);
+    chooser.contentHubUnavailable(id);
+    QCOMPARE(inApp, QList<int>{id});
+    QCOMPARE(chooser.routeName(), QStringLiteral("app"));
+    chooser.open(QVariantMap{});
+    QTRY_COMPARE(inApp.size(), 2);
+    QCOMPARE(hub.size(), 1);
 }
 
 QTEST_GUILESS_MAIN(FileChooserTest)
