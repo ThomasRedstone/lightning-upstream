@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 import MatrixClient
+import "KeyboardInset.js" as KeyboardInset
 
 ApplicationWindow {
     id: window
@@ -172,7 +173,7 @@ ApplicationWindow {
     onXChanged: noteGeometryChanged()
     onYChanged: noteGeometryChanged()
     onWidthChanged: noteGeometryChanged()
-    onHeightChanged: noteGeometryChanged()
+    onHeightChanged: { noteGeometryChanged(); noteRestingHeight() }
     property int lastOnScreenVisibility: Window.Windowed
 
     onVisibilityChanged: {
@@ -358,19 +359,34 @@ ApplicationWindow {
     // window, where the composer lives. Insetting the content roots, rather
     // than each surface, moves the composer, its pickers and Settings
     // together. Popups on the window overlay are NOT covered and need their
-    // own handling.
-    //
-    // The inset is the OVERLAP between keyboard and window, not the keyboard
-    // height. On the FP4, Lomiri already resizes the window to end above the
-    // keyboard, so a full-height inset pushed the whole UI off the top. A
-    // compositor that resizes yields keyboardRectangle.y >= height and a zero
-    // inset; one that overlays the keyboard yields the covered band.
+    // own handling. KeyboardInset.js reads the rectangle in whichever unit
+    // the platform used and skips a window the compositor already shrank.
+    property real restingHeight: 0
     readonly property real keyboardInset:
-        Qt.inputMethod.visible
-        ? Math.max(0, Math.min(Qt.inputMethod.keyboardRectangle.height,
-                               window.height
-                               - Qt.inputMethod.keyboardRectangle.y))
-        : 0
+        KeyboardInset.overlap(Qt.inputMethod.visible,
+                              Qt.inputMethod.keyboardRectangle,
+                              window.height, window.restingHeight,
+                              window.screen ? window.screen.height : 0,
+                              window.screen ? window.screen.devicePixelRatio : 1)
+    function noteRestingHeight() {
+        if (!Qt.inputMethod.visible)
+            window.restingHeight = window.height
+    }
+    onKeyboardInsetChanged: console.info("keyboard inset", Math.round(keyboardInset),
+                                         "visible", Qt.inputMethod.visible,
+                                         "rect", Qt.inputMethod.keyboardRectangle,
+                                         "window", window.height,
+                                         "resting", window.restingHeight,
+                                         "dpr", window.screen ? window.screen.devicePixelRatio : 0)
+    Connections {
+        target: Qt.inputMethod
+        function onVisibleChanged() {
+            window.noteRestingHeight()
+            if (Qt.inputMethod.visible)
+                console.info("keyboard shown rect", Qt.inputMethod.keyboardRectangle,
+                             "window", window.height, "resting", window.restingHeight)
+        }
+    }
 
     // The window is the only thing that knows its own size, so it is the
     // only writer of FormFactor; everything else reads.
@@ -1206,6 +1222,10 @@ ApplicationWindow {
 
     FileChooserDialog {
         id: fileChooserDialog
+    }
+
+    ContentHubPicker {
+        id: contentHubPicker
     }
 
     property var composerProbe: null
