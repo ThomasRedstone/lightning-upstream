@@ -1578,6 +1578,7 @@ set(APP_QML_FILES
     qml/ComposerBehavior.js
     qml/DialogEditorKeys.js
     qml/DialogListKeys.js
+    qml/KeyboardInset.js
     qml/VimEditing.js
     qml/LeaveAdminCheck.js
     qml/SpellAutocorrect.qml

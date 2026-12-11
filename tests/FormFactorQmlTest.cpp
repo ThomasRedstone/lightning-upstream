@@ -14,6 +14,7 @@
 #include <QtTest/QtTest>
 
 #include <QFile>
+#include <QJSEngine>
 #include <QQmlApplicationEngine>
 #include <QQmlEngine>
 #include <QString>
@@ -153,6 +154,45 @@ private slots:
         QVERIFY2(src.count(QStringLiteral("anchors.bottomMargin: window.keyboardInset")) >= 2,
                  "both content roots (chat shell and Settings) must inset for "
                  "the keyboard, or one of them types underneath it");
+    }
+
+    // The keyboard rectangle arrives in logical pixels on one platform and
+    // device pixels on another (Lomiri's Maliit under a scaled Qt 6), and
+    // some compositors shrink the window instead. One window, 400x800
+    // logical at dpr 3, keyboard covering its bottom 300.
+    void theKeyboardInsetReadsEitherUnit()
+    {
+        QString src = readQml(QStringLiteral("KeyboardInset.js"));
+        QVERIFY(!src.isEmpty());
+        src.remove(QStringLiteral(".pragma library"));
+        QJSEngine js;
+        QVERIFY(!js.evaluate(src).isError());
+        const auto overlap = [&js](bool visible, double y, double h,
+                                   double window, double resting,
+                                   double screen, double dpr) {
+            QJSValue rect = js.newObject();
+            rect.setProperty(QStringLiteral("x"), 0);
+            rect.setProperty(QStringLiteral("y"), y);
+            rect.setProperty(QStringLiteral("width"), 400);
+            rect.setProperty(QStringLiteral("height"), h);
+            const QJSValue r = js.globalObject().property(QStringLiteral("overlap"))
+                .call({visible, rect, window, resting, screen, dpr});
+            return r.toNumber();
+        };
+        // Logical window coordinates.
+        QCOMPARE(overlap(true, 500, 300, 800, 800, 800, 3), 300.0);
+        // Device pixels: the regression, which used to give 0.
+        QCOMPARE(overlap(true, 1500, 900, 800, 800, 800, 3), 300.0);
+        // Screen coordinates under a 40px panel: the window is 760 tall.
+        QCOMPARE(overlap(true, 500, 300, 760, 760, 800, 1), 300.0);
+        QCOMPARE(overlap(true, 1500, 900, 760, 760, 800, 3), 300.0);
+        // The compositor shrank the window: nothing is covered.
+        QCOMPARE(overlap(true, 500, 300, 500, 800, 800, 3), 0.0);
+        // Hidden, or no geometry.
+        QCOMPARE(overlap(false, 500, 300, 800, 800, 800, 3), 0.0);
+        QCOMPARE(overlap(true, 0, 0, 800, 800, 800, 3), 0.0);
+        // A unit nothing explains cannot push the UI off the top.
+        QVERIFY(overlap(true, 0, 790, 800, 800, 800, 1) <= 600.0);
     }
 
     void shellPanesAreSizeClassAware()

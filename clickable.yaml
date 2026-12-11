@@ -70,6 +70,11 @@ dependencies_target:
   # AccountsSSO/signond — the only secure credential store reachable from a
   # confined click (no policy group grants the freedesktop Secret Service).
   - libsignon-qt6-dev
+  # Lomiri's on-screen keyboard. Without this input context the bundled Qt
+  # falls back to Wayland text-input, which reports no keyboard rectangle,
+  # so the view cannot move up out of the keyboard's way. The plugins tree
+  # below is copied wholesale, so installing it here is what ships it.
+  - maliit-inputcontext-qt6
 
 # Runtime libraries bundled into the click. First guess; correct with `ldd`
 # on the built binary. This list is the main driver of package size.
