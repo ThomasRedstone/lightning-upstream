@@ -2,7 +2,9 @@
 
 #include "app/SaveNaming.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -12,6 +14,7 @@
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QWindow>
 
@@ -43,6 +46,7 @@ constexpr auto kRequest = "org.freedesktop.portal.Request";
 constexpr int kProbeTimeoutMs = 4000;
 constexpr int kCallTimeoutMs = 10000;
 #endif
+constexpr int kHubStoreKeepDays = 7;
 
 QString modeName(FileChooser::Mode mode)
 {
@@ -146,6 +150,12 @@ FileChooser::FileChooser(const Environment &env, QObject *parent)
     : QObject(parent), m_route(initialRoute(env)), m_fallback(fallbackRoute(env))
 {
     initialise();
+    if (m_route == Route::ContentHub) {
+        m_hubStore = QStandardPaths::writableLocation(
+                         QStandardPaths::CacheLocation)
+            + QStringLiteral("/content-hub");
+        pruneContentHubStore();
+    }
 }
 
 FileChooser::~FileChooser() = default;
@@ -234,6 +244,12 @@ FileChooser::Route FileChooser::initialRoute(const Environment &env)
         return Route::InApp;
     if (forced == QLatin1String("portal"))
         return env.sessionBus ? Route::Portal : fallbackRoute(env);
+    if (forced == QLatin1String("contenthub"))
+        return Route::ContentHub;
+    // A confined click may not ask the portal (AppArmor denies the bus call)
+    // nor list the user's folders, so the in-app chooser shows nothing.
+    if (env.linuxDesktop && env.clickConfined)
+        return Route::ContentHub;
     if (env.linuxDesktop && env.sessionBus)
         return Route::Portal;
     return fallbackRoute(env);
@@ -256,8 +272,16 @@ FileChooser::Environment FileChooser::hostEnvironment()
 #ifdef HAVE_QT_DBUS
     env.sessionBus = QDBusConnection::sessionBus().isConnected();
 #endif
+    env.clickConfined = clickConfinedAppId(qgetenv("APP_ID"));
     env.override = qEnvironmentVariable("LIGHTNING_FILE_DIALOG");
     return env;
+}
+
+bool FileChooser::clickConfinedAppId(const QByteArray &appIdEnv)
+{
+    // lomiri-app-launch sets APP_ID=pkg_app_version for a click; a deb or
+    // desktop launch has none, or a bare desktop-file id without '_'.
+    return appIdEnv.count('_') >= 2 && !appIdEnv.startsWith('_');
 }
 
 void FileChooser::setFolderMemory(
@@ -280,6 +304,7 @@ QString FileChooser::routeName() const
     case Route::QtDialog: return QStringLiteral("qt");
     case Route::QtWidgetDialog: return QStringLiteral("widget");
     case Route::InApp: return QStringLiteral("app");
+    case Route::ContentHub: return QStringLiteral("contenthub");
     }
     return {};
 }
@@ -411,6 +436,13 @@ int FileChooser::open(const Request &in, Completion done)
 
 void FileChooser::dispatch(const Request &request)
 {
+    if (m_route == Route::ContentHub) {
+        if (request.mode == Mode::OpenFile || request.mode == Mode::OpenFiles)
+            runContentHub(request);
+        else
+            runInApp(request);
+        return;
+    }
     if (m_route == Route::InApp) {
         runInApp(request);
         return;
@@ -539,6 +571,123 @@ void FileChooser::answerInApp(int requestId, bool accepted,
     }
     complete(requestId, Route::InApp, accepted && !list.isEmpty(), list,
              accepted ? selectedNameFilter : QString());
+}
+
+QString FileChooser::contentHubType(const Request &request)
+{
+    static const QStringList pictures = {
+        QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"),
+        QStringLiteral("gif"), QStringLiteral("webp"), QStringLiteral("bmp"),
+        QStringLiteral("svg"), QStringLiteral("avif"), QStringLiteral("heic"),
+        QStringLiteral("heif"), QStringLiteral("tif"), QStringLiteral("tiff")};
+    static const QStringList videos = {
+        QStringLiteral("mp4"), QStringLiteral("webm"), QStringLiteral("mkv"),
+        QStringLiteral("mov"), QStringLiteral("avi"), QStringLiteral("m4v"),
+        QStringLiteral("ogv")};
+    static const QStringList music = {
+        QStringLiteral("mp3"), QStringLiteral("ogg"), QStringLiteral("oga"),
+        QStringLiteral("opus"), QStringLiteral("flac"), QStringLiteral("wav"),
+        QStringLiteral("m4a"), QStringLiteral("aac")};
+    QSet<QString> kinds;
+    for (const QString &raw : request.nameFilters) {
+        for (const QString &glob : parseNameFilter(raw).second) {
+            const QString g = glob.trimmed().toLower();
+            if (!g.startsWith(QLatin1String("*.")) || g.size() < 3
+                || g.indexOf(QLatin1Char('*'), 1) >= 0)
+                return QStringLiteral("all");
+            const QString ext = g.mid(2);
+            if (pictures.contains(ext))
+                kinds.insert(QStringLiteral("pictures"));
+            else if (videos.contains(ext))
+                kinds.insert(QStringLiteral("videos"));
+            else if (music.contains(ext))
+                kinds.insert(QStringLiteral("music"));
+            else
+                return QStringLiteral("all");
+        }
+    }
+    return kinds.size() == 1 ? *kinds.constBegin() : QStringLiteral("all");
+}
+
+void FileChooser::runContentHub(const Request &request)
+{
+    const int id = request.id;
+    if (!isSignalConnected(
+            QMetaMethod::fromSignal(&FileChooser::contentHubRequested))) {
+        qCWarning(lcChooser) << "no Content Hub picker host; request id=" << id
+                             << "uses the in-app chooser";
+        runInApp(request);
+        return;
+    }
+    m_hubInFlight.insert(id);
+    QVariantMap description = describeRequest(request);
+    description.insert(QStringLiteral("contentType"), contentHubType(request));
+    Q_EMIT contentHubRequested(id, description);
+}
+
+void FileChooser::contentHubUnavailable(int requestId)
+{
+    if (!m_hubInFlight.remove(requestId))
+        return;
+    qCWarning(lcChooser) << "Content Hub unavailable; using the in-app chooser";
+    if (m_route == Route::ContentHub) {
+        m_route = Route::InApp;
+        Q_EMIT routeChanged();
+    }
+    const auto it = m_requests.constFind(requestId);
+    if (it != m_requests.constEnd())
+        runInApp(it.value());
+}
+
+void FileChooser::answerContentHub(int requestId, bool accepted,
+                                   const QVariantList &urls)
+{
+    if (!m_hubInFlight.remove(requestId))
+        return;
+    QList<QUrl> list;
+    if (accepted) {
+        const QString dir = m_hubStore.isEmpty()
+            ? QString()
+            : m_hubStore + QLatin1Char('/') + QString::number(requestId) + QLatin1Char('-')
+                + QString::number(QDateTime::currentMSecsSinceEpoch());
+        for (const QVariant &v : urls) {
+            const QUrl url = v.typeId() == QMetaType::QUrl ? v.toUrl()
+                                                           : QUrl(v.toString());
+            if (!url.isValid() || !url.isLocalFile())
+                continue;
+            const QString source = url.toLocalFile();
+            if (!QFileInfo(source).isFile())
+                continue;
+            // The hub's finalize() purges a transient store, which is where
+            // these files are; the caller reads them later, asynchronously.
+            QString kept = source;
+            if (!dir.isEmpty() && QDir().mkpath(dir)) {
+                const QString target = dir + QLatin1Char('/')
+                    + QFileInfo(source).fileName();
+                if (QFile::rename(source, target) || QFile::copy(source, target))
+                    kept = target;
+            }
+            list.append(QUrl::fromLocalFile(kept));
+        }
+    }
+    qCInfo(lcChooser) << "Content Hub answered id=" << requestId
+                      << "accepted=" << accepted << "files=" << list.size();
+    complete(requestId, Route::ContentHub, accepted && !list.isEmpty(), list,
+             QString());
+}
+
+void FileChooser::pruneContentHubStore()
+{
+    if (m_hubStore.isEmpty())
+        return;
+    const QDateTime cutoff =
+        QDateTime::currentDateTimeUtc().addDays(-kHubStoreKeepDays);
+    QDirIterator it(m_hubStore, QDir::Dirs | QDir::NoDotAndDotDot);
+    while (it.hasNext()) {
+        const QFileInfo info(it.next());
+        if (info.lastModified().toUTC() < cutoff)
+            QDir(info.absoluteFilePath()).removeRecursively();
+    }
 }
 
 void FileChooser::runQt(const Request &request)
@@ -705,7 +854,10 @@ void FileChooser::complete(int id, Route used, bool accepted,
     const Request request = it.value();
     m_requests.erase(it);
     m_lastUsedRoute = used;
-    if (accepted && !request.purpose.isEmpty() && m_remember && !urls.isEmpty()
+    // Content Hub files sit in the app's own cache, not where the user keeps
+    // them, so there is no folder worth remembering.
+    if (accepted && used != Route::ContentHub && !request.purpose.isEmpty()
+        && m_remember && !urls.isEmpty()
         && urls.constFirst().isLocalFile()) {
         const QString local = urls.constFirst().toLocalFile();
         const QString folder = request.mode == Mode::Folder

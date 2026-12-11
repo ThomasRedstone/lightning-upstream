@@ -17,6 +17,10 @@
 //            access to a file. Asynchronous by construction.
 //   Linux, no portal (or it fails): Lightning's themed FileChooserDialog.qml.
 //   Windows and macOS: QFileDialog, using the native system dialog.
+//   Ubuntu Touch click: opening goes through Content Hub (the confined app
+//            cannot list the user's folders, and the portal is denied);
+//            ContentHubPicker.qml shows the source apps. Saving and folders
+//            still use the in-app chooser.
 //
 // Never QtQuick.Dialogs: its non-native FileDialog fills the name field only
 // from a file that ALREADY EXISTS (QQuickFileDialogImplPrivate::
@@ -24,7 +28,7 @@
 // with an empty name. Every route is non-blocking: open() returns a request
 // id at once and the answer arrives on finished().
 //
-// LIGHTNING_FILE_DIALOG=portal|app|qt|widget forces a route (diagnostics,
+// LIGHTNING_FILE_DIALOG=portal|app|qt|widget|contenthub forces a route (diagnostics,
 // and the way to compare them on one machine).
 
 #include <QHash>
@@ -48,7 +52,7 @@ class FileChooser : public QObject
 
 public:
     enum class Mode { OpenFile, OpenFiles, SaveFile, Folder };
-    enum class Route { Portal, QtDialog, QtWidgetDialog, InApp };
+    enum class Route { Portal, QtDialog, QtWidgetDialog, InApp, ContentHub };
 
     struct Request
     {
@@ -68,6 +72,8 @@ public:
         bool linuxDesktop = false;
         bool windows = false;
         bool sessionBus = false;
+        // Running as a confined Ubuntu Touch click (APP_ID is pkg_app_ver).
+        bool clickConfined = false;
         QString override;
     };
     static Route initialRoute(const Environment &env);
@@ -106,22 +112,37 @@ public:
         return baseNameLength(leaf);
     }
     static QVariantMap describeRequest(const Request &request);
+    // Content Hub type for an open request: "pictures", "videos", "music"
+    // or "all", from the extensions its filters accept.
+    static QString contentHubType(const Request &request);
+    static bool clickConfinedAppId(const QByteArray &appIdEnv);
 
     Q_INVOKABLE void answerInApp(int requestId, bool accepted,
                                  const QVariantList &urls,
                                  const QString &selectedNameFilter);
+    // Files Content Hub delivered (into the app's HubIncoming cache). They
+    // are moved into a folder the hub's finalize() does not purge.
+    Q_INVOKABLE void answerContentHub(int requestId, bool accepted,
+                                      const QVariantList &urls);
+    // The Lomiri.Content module could not be loaded: this request and every
+    // later one use the in-app chooser.
+    Q_INVOKABLE void contentHubUnavailable(int requestId);
+    void setContentHubStore(const QString &dir) { m_hubStore = dir; }
 
 Q_SIGNALS:
     void finished(int requestId, bool accepted, const QList<QUrl> &urls,
                   const QString &selectedNameFilter);
     void routeChanged();
     void inAppRequested(int requestId, const QVariantMap &request);
+    void contentHubRequested(int requestId, const QVariantMap &request);
 
 private:
     void dispatch(const Request &request);
     void runPortal(const Request &request);
     void runQt(const Request &request);
     void runInApp(const Request &request);
+    void runContentHub(const Request &request);
+    void pruneContentHubStore();
     void runFallback(const Request &request);
     void fallBack();
     void complete(int id, Route used, bool accepted, const QList<QUrl> &urls,
@@ -142,6 +163,8 @@ private:
     QHash<int, Request> m_requests;
     QSet<int> m_portalInFlight;
     QSet<int> m_inAppInFlight;
+    QSet<int> m_hubInFlight;
+    QString m_hubStore;
     QHash<int, Completion> m_completions;
     QtRunner m_qtRunner;
     std::function<QUrl(const QString &)> m_recall;
