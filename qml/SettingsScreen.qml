@@ -1998,7 +1998,7 @@ Item {
         }
     }
 
-    property string section: "appearance"
+    property string section: "account"
     property var keptSections: []
     function sectionLive(key) {
         return root.section === key || root.keptSections.indexOf(key) >= 0
@@ -2067,7 +2067,6 @@ Item {
         var requested = app.takeRequestedSettingsSection()
         if (requested.length > 0)
             section = mapLegacySection(requested)
-        root.setOutlineExpanded(root.section, true)
         if (app.takeSettingsSearchFocusRequested())
             root.focusSettingsSearch()
     }
