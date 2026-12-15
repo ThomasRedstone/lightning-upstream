@@ -8232,7 +8232,7 @@ Item {
                 event.accepted = true
             }
             readonly property string coverName:
-                model.mediaFilename || model.body || qsTr("video")
+                model.mediaFilename || qsTr("video")
             activeFocusOnTab: !videoBox.playerActive && root.rowActionsEnabled
             Keys.onPressed: (event) => {
                 if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier
@@ -8280,7 +8280,7 @@ Item {
                     anchors.bottomMargin: 30
                     width: Math.min(implicitWidth, videoBox.dispW - 48)
                     horizontalAlignment: Text.AlignHCenter
-                    text: model.mediaFilename || model.body || qsTr("Video")
+                    text: model.mediaFilename || qsTr("Video")
                     textFormat: Text.PlainText
                     color: AppTheme.textMuted
                     font.pixelSize: AppTheme.textMeta
@@ -8495,7 +8495,7 @@ Item {
             senderId: model.sender || ""
             senderAvatarMxc: model.senderAvatarMxc || ""
             threadRootId: model.threadRootId || ""
-            filename: model.mediaFilename || model.body || ""
+            filename: model.mediaFilename || ""
             mimetype: model.mediaMimetype || ""
             fileSize: model.mediaSize || 0
             durationMs: model.mediaDurationMs || 0
@@ -8620,7 +8620,8 @@ Item {
                     Layout.fillWidth: true
                     spacing: 1
                     Label {
-                        text: model.mediaFilename || model.body || qsTr("File")
+                        objectName: "fileCardTitle"
+                        text: model.mediaFilename || qsTr("File")
                         textFormat: Text.PlainText
                         color: AppTheme.text
                         font.pixelSize: AppTheme.textMeta
