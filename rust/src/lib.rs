@@ -6035,6 +6035,13 @@ enum VerificationClaim {
     Occupied,
 }
 
+enum IncomingAdmission<R> {
+    Claimed,
+    AlreadyClaimed,
+    Superseded(R),
+    Busy,
+}
+
 impl VerificationStartGate {
     fn begin(
         &self,
@@ -6075,14 +6082,37 @@ impl VerificationStartGate {
         self.attempt.fetch_add(1, Ordering::SeqCst);
     }
 
-    fn claim_incoming<T>(&self, slot: &Mutex<Option<T>>, value: T) -> bool {
-        let _guard = self.gate.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        let Ok(mut guard) = slot.lock() else { return false };
-        if guard.is_some() {
-            return false;
+    fn admit_incoming<R>(
+        &self,
+        slot: &Mutex<Option<R>>,
+        value: R,
+        method_live: bool,
+    ) -> IncomingAdmission<R>
+    where
+        R: PendingRequestView + FlowLiveness,
+    {
+        if method_live {
+            return IncomingAdmission::Busy;
         }
-        *guard = Some(value);
-        true
+        let _guard = self.gate.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let Ok(mut guard) = slot.lock() else {
+            return IncomingAdmission::Busy;
+        };
+        match guard.as_ref() {
+            Some(old) if !old.is_finished() && old.flow_key() == value.flow_key() => {
+                IncomingAdmission::AlreadyClaimed
+            }
+            Some(old) if !old.is_finished() && !old.we_started() => {
+                let old = guard.take().expect("occupant checked");
+                *guard = Some(value);
+                IncomingAdmission::Superseded(old)
+            }
+            Some(old) if !old.is_finished() => IncomingAdmission::Busy,
+            _ => {
+                *guard = Some(value);
+                IncomingAdmission::Claimed
+            }
+        }
     }
 
     fn publish(
@@ -6167,6 +6197,27 @@ fn verification_cancelled_event(
         "attempt": owner_attempt,
         "we_started": we_started,
     })
+}
+
+// A gate-current local cancel came from the SDK, not the user: the cancel FFI invalidates the gate and emits its own terminal.
+fn peer_wait_terminal_event(
+    flow_id: &str,
+    lifecycle: u64,
+    category: VerificationFailureCategory,
+    owner_attempt: u64,
+    we_started: bool,
+) -> serde_json::Value {
+    if category == VerificationFailureCategory::CancelledLocal {
+        verification_failure_event(
+            flow_id,
+            lifecycle,
+            VerificationFailureCategory::Unknown,
+            owner_attempt,
+            we_started,
+        )
+    } else {
+        verification_cancelled_event(flow_id, lifecycle, category, owner_attempt, we_started)
+    }
 }
 
 #[no_mangle]
@@ -7300,7 +7351,7 @@ fn start_own_verification_inner(
             if !timelines.lifecycle_current(lifecycle) {
                 return;
             }
-            let request = match identity
+            let mut request = match identity
                 .request_verification_with_methods(advertised_verification_methods())
                 .await
             {
@@ -7310,6 +7361,19 @@ fn start_own_verification_inner(
                     return;
                 }
             };
+            // The SDK cancels a fresh request at creation when a stale same-user request is cached; the retry inserts cleanly because that first insert cancelled the stale one.
+            if request.is_cancelled() {
+                request = match identity
+                    .request_verification_with_methods(advertised_verification_methods())
+                    .await
+                {
+                    Ok(r) => r,
+                    Err(err) => {
+                        fail(classify_verification_request_error(&err));
+                        return;
+                    }
+                };
+            }
             if !timelines.lifecycle_current(lifecycle) {
                 let _ = request.cancel().await;
                 return;
@@ -7402,14 +7466,12 @@ fn start_own_verification_inner(
                 } else {
                     VerificationFailureCategory::Timeout
                 };
-                if category != VerificationFailureCategory::CancelledLocal {
-                    starts.publish(
-                        attempt, &timelines, lifecycle, &events,
-                        verification_cancelled_event(
-                            &flow_id, lifecycle, category, owner_attempt, true,
-                        ),
-                    );
-                }
+                starts.publish(
+                    attempt, &timelines, lifecycle, &events,
+                    peer_wait_terminal_event(
+                        &flow_id, lifecycle, category, owner_attempt, true,
+                    ),
+                );
                 return;
             }
 
@@ -17331,11 +17393,18 @@ fn install_event_handlers(
                     return;
                 }
 
-                if flow_slots_are_live(&slot, &sas_slot, &qr_slot)
-                    || !starts.claim_incoming(&slot, request.clone())
-                {
-                    let _ = request.cancel().await;
-                    return;
+                let method_live =
+                    keyed_slot_is_live(&sas_slot) || keyed_slot_is_live(&qr_slot);
+                match starts.admit_incoming(&slot, request.clone(), method_live) {
+                    IncomingAdmission::AlreadyClaimed => return,
+                    IncomingAdmission::Busy => {
+                        let _ = request.cancel().await;
+                        return;
+                    }
+                    IncomingAdmission::Superseded(old) => {
+                        let _ = old.cancel().await;
+                    }
+                    IncomingAdmission::Claimed => {}
                 }
 
                 enqueue(
@@ -24267,20 +24336,27 @@ mod tests {
     mod flow_slots {
         use std::sync::{Arc, Mutex};
 
-        use crate::{FlowIdentity, FlowLiveness, FlowSlotGuard};
+        use crate::{
+            FlowIdentity, FlowLiveness, FlowSlotGuard, IncomingAdmission, PendingRequest,
+            PendingRequestView,
+        };
 
         #[derive(Debug)]
         struct FakeFlow {
             flow_id: String,
             finished: bool,
+            started: bool,
         }
 
         impl FakeFlow {
             fn live(flow_id: &str) -> Self {
-                Self { flow_id: flow_id.to_owned(), finished: false }
+                Self { flow_id: flow_id.to_owned(), finished: false, started: false }
+            }
+            fn live_outgoing(flow_id: &str) -> Self {
+                Self { flow_id: flow_id.to_owned(), finished: false, started: true }
             }
             fn finished(flow_id: &str) -> Self {
-                Self { flow_id: flow_id.to_owned(), finished: true }
+                Self { flow_id: flow_id.to_owned(), finished: true, started: false }
             }
         }
 
@@ -24293,6 +24369,24 @@ mod tests {
         impl FlowIdentity for FakeFlow {
             fn flow_key(&self) -> &str {
                 &self.flow_id
+            }
+        }
+
+        impl PendingRequestView for FakeFlow {
+            fn peer_key(&self) -> &str {
+                ""
+            }
+
+            fn pending(&self) -> PendingRequest {
+                if self.finished {
+                    PendingRequest::Cancelled(crate::VerificationFailureCategory::Unknown)
+                } else {
+                    PendingRequest::Waiting
+                }
+            }
+
+            fn we_started(&self) -> bool {
+                self.started
             }
         }
 
@@ -24355,12 +24449,15 @@ mod tests {
             assert_eq!(
                 gate.claim(
                     attempt, &request, |slot| slot.is_none(),
-                    FakeFlow::live("outgoing"),
+                    FakeFlow::live_outgoing("outgoing"),
                 ),
                 crate::VerificationClaim::Claimed,
             );
             assert!(crate::flow_slots_are_live(&request, &sas, &qr));
-            assert!(!gate.claim_incoming(&request, FakeFlow::live("incoming")));
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::live("incoming"), false),
+                IncomingAdmission::Busy
+            ));
             assert_eq!(request_flow(&request).as_deref(), Some("outgoing"));
         }
 
@@ -24371,12 +24468,53 @@ mod tests {
             let events: crate::EventQueueRef = Arc::new(Mutex::new(Default::default()));
             *request.lock().unwrap() = Some(FakeFlow::finished("old"));
             assert!(!crate::flow_slots_are_live(&request, &sas, &qr));
-            assert!(gate.claim_incoming(&request, FakeFlow::live("incoming")));
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::live("incoming"), false),
+                IncomingAdmission::Claimed
+            ));
             assert!(gate
                 .begin(&events, || crate::flow_slots_are_live(&request, &sas, &qr))
                 .is_none());
-            assert!(!gate.claim_incoming(&request, FakeFlow::live("second-incoming")));
             assert_eq!(request_flow(&request).as_deref(), Some("incoming"));
+        }
+
+        #[test]
+        fn a_newer_incoming_request_supersedes_an_unanswered_one() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            *request.lock().unwrap() = Some(FakeFlow::live("first-incoming"));
+            let superseded =
+                gate.admit_incoming(&request, FakeFlow::live("second-incoming"), false);
+            match superseded {
+                IncomingAdmission::Superseded(old) => {
+                    assert_eq!(old.flow_id, "first-incoming");
+                }
+                _ => panic!("expected superseded"),
+            }
+            assert_eq!(request_flow(&request).as_deref(), Some("second-incoming"));
+        }
+
+        #[test]
+        fn a_redelivered_incoming_request_is_already_claimed() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            *request.lock().unwrap() = Some(FakeFlow::live("incoming"));
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::live("incoming"), false),
+                IncomingAdmission::AlreadyClaimed
+            ));
+            assert_eq!(request_flow(&request).as_deref(), Some("incoming"));
+        }
+
+        #[test]
+        fn a_live_method_flow_blocks_incoming_admission() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::live("incoming"), true),
+                IncomingAdmission::Busy
+            ));
+            assert_eq!(request_flow(&request), None);
         }
 
         #[test]
@@ -39569,9 +39707,9 @@ mod verification_failure_categories {
     use serde_json::{json, Value};
 
     use super::{
-        classify_verification_cancel, classify_verification_error, verification_cancelled_event,
-        verification_failure_event, VerificationClaim, VerificationFailureCategory,
-        VerificationStartGate,
+        classify_verification_cancel, classify_verification_error, peer_wait_terminal_event,
+        verification_cancelled_event, verification_failure_event, VerificationClaim,
+        VerificationFailureCategory, VerificationStartGate,
     };
     use matrix_sdk::ruma::api::error::ErrorKind;
     use matrix_sdk::ruma::events::key::verification::cancel::CancelCode;
@@ -39665,6 +39803,42 @@ mod verification_failure_categories {
                 "code={code:?} by_us={by_us}"
             );
         }
+    }
+
+    #[test]
+    fn a_peer_wait_local_cancel_is_a_failed_terminal_not_a_user_cancel() {
+        let local = peer_wait_terminal_event(
+            "flow-a",
+            3,
+            VerificationFailureCategory::CancelledLocal,
+            9,
+            true,
+        );
+        assert_eq!(local["type"], "verification_failed");
+        assert_eq!(local["category"], "unknown");
+        assert_eq!(local["flow_id"], "flow-a");
+        assert_eq!(local["attempt"], 9);
+        assert_eq!(local["we_started"], true);
+
+        let remote = peer_wait_terminal_event(
+            "flow-a",
+            3,
+            VerificationFailureCategory::CancelledRemote,
+            9,
+            true,
+        );
+        assert_eq!(remote["type"], "verification_cancelled");
+        assert_eq!(remote["category"], "cancelled_remote");
+
+        let timeout = peer_wait_terminal_event(
+            "flow-a",
+            3,
+            VerificationFailureCategory::Timeout,
+            0,
+            false,
+        );
+        assert_eq!(timeout["type"], "verification_cancelled");
+        assert_eq!(timeout["category"], "timeout");
     }
 
     #[test]
@@ -39951,6 +40125,94 @@ mod verification_failure_categories {
             .filter(|event| event["type"] == "verification_cancelled")
             .count();
         assert_eq!(cancellations, 0, "cancel reported two terminal results");
+    }
+
+    #[test]
+    fn a_start_survives_a_stale_sdk_verification_request() {
+        use matrix_sdk::ruma::{device_id, user_id};
+        use matrix_sdk::test_utils::mocks::MatrixMockServer;
+
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let (server, client) = runtime.block_on(async {
+            let server = MatrixMockServer::new().await;
+            server.mock_crypto_endpoints_preset().await;
+            server.mock_versions().ok().mount().await;
+            server
+                .mock_send_to_device()
+                .expect_any_access_token()
+                .ok()
+                .mount()
+                .await;
+            let client = server
+                .client_builder_for_crypto_end_to_end(
+                    user_id!("@alice:example.org"),
+                    device_id!("OWNER"),
+                )
+                .build()
+                .await;
+            client
+                .encryption()
+                .bootstrap_cross_signing(None)
+                .await
+                .expect("own identity");
+            (server, client)
+        });
+        let _server = server;
+
+        let seed_flow = runtime.block_on(async {
+            let own = client.user_id().expect("user").to_owned();
+            let identity = client
+                .encryption()
+                .get_user_identity(&own)
+                .await
+                .expect("own identity lookup")
+                .expect("own identity present");
+            let seeded = identity
+                .request_verification_with_methods(super::advertised_verification_methods())
+                .await
+                .expect("seeded request");
+            assert!(!seeded.is_cancelled(), "seeded request started cancelled");
+            seeded.flow_id().to_owned()
+        });
+
+        let bridge = super::RustClient::new(std::path::PathBuf::new()).expect("bridge");
+        *bridge.client.lock().expect("client slot") = Some(client);
+        let ptr = ptr_of(&bridge);
+        let reply = unsafe { take(super::mx_rust_start_own_verification(ptr)) };
+        assert!(reply.is_empty(), "start dispatch: {reply}");
+
+        let started = wait_for_event(
+            &bridge,
+            |event| event["type"] == "verification_request_started",
+            Duration::from_secs(20),
+        );
+        let flow_id = started["flow_id"].as_str().expect("flow id").to_owned();
+        assert_ne!(flow_id, seed_flow, "the stale seed flow was reused");
+        {
+            let slot = bridge.active_request.lock().expect("request slot");
+            let request = slot.as_ref().expect("claimed request");
+            assert_eq!(request.flow_id(), flow_id.as_str());
+            assert!(
+                !request.is_cancelled(),
+                "the claimed request was cancelled by the SDK at creation"
+            );
+        }
+
+        let reply = unsafe {
+            let id = std::ffi::CString::new(flow_id.as_str()).unwrap();
+            take(super::mx_rust_cancel_verification(ptr, id.as_ptr()))
+        };
+        assert!(reply.is_empty(), "cancel dispatch: {reply}");
+        let cancelled = wait_for_event(
+            &bridge,
+            |event| event["type"] == "verification_cancelled",
+            Duration::from_secs(10),
+        );
+        assert_eq!(cancelled["flow_id"], flow_id.as_str());
+        assert_eq!(cancelled["category"], "cancelled_local");
     }
 }
 
