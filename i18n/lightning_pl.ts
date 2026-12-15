@@ -4008,7 +4008,7 @@ Orientacja EXIF: %4</translation>
 <context>
     <name>AuthManager</name>
     <message>
-        <location filename="../src/auth/AuthManager.cpp" line="+441"/>
+        <location filename="../src/auth/AuthManager.cpp" line="+459"/>
         <source>This build cannot perform browser sign-in.</source>
         <translation>Ta kompilacja nie obsługuje logowania przez przeglądarkę.</translation>
     </message>
@@ -4023,7 +4023,7 @@ Orientacja EXIF: %4</translation>
         <translation>Serwer jeszcze nie odpowiedział na anulowane logowanie. Spróbuj ponownie za chwilę.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
         <translation>Przestano czekać na serwer. Jeśli mimo to dokończy logowanie, konto może otworzyć się samo.</translation>
     </message>
@@ -16192,12 +16192,12 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+1212"/>
+        <location line="+1239"/>
         <source>Open %1</source>
         <translation>Otwórz %1</translation>
     </message>
     <message>
-        <location line="-1180"/>
+        <location line="-1207"/>
         <source>Lightning found data on this computer for an account it doesn&apos;t list, for example from a sign-in that didn&apos;t finish. Sign in to that account to use it again. Nothing has been deleted.</source>
         <translation>Lightning znalazł na tym komputerze dane konta, którego nie ma na liście, np. po nieukończonym logowaniu. Zaloguj się do tego konta, aby znów z niego korzystać. Niczego nie usunięto.</translation>
     </message>
@@ -16209,13 +16209,13 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     <message>
         <location line="+48"/>
         <location line="+288"/>
-        <location line="+820"/>
+        <location line="+847"/>
         <location line="+9"/>
         <source>Try again</source>
         <translation>Spróbuj ponownie</translation>
     </message>
     <message>
-        <location line="-1087"/>
+        <location line="-1114"/>
         <source>Fix this account</source>
         <translation>Napraw to konto</translation>
     </message>
@@ -16226,12 +16226,12 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+430"/>
+        <location line="+444"/>
         <source>Sign in</source>
         <translation>Zaloguj się</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-432"/>
         <source>Mock backend — any credentials work</source>
         <translation>Backend testowy — dowolne dane logowania działają</translation>
     </message>
@@ -16336,24 +16336,24 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+23"/>
-        <location line="+259"/>
+        <location line="+273"/>
         <location line="+8"/>
         <source>Continue with %1</source>
         <translation>Kontynuuj przez %1</translation>
     </message>
     <message>
-        <location line="-266"/>
+        <location line="-280"/>
         <source>Continue</source>
         <translation>Dalej</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+288"/>
+        <location line="+302"/>
         <source>Opens %1&apos;s sign-in page in your browser.</source>
         <translation>Otwiera stronę logowania %1 w przeglądarce.</translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-288"/>
         <source>Sign in with password</source>
         <translation>Zaloguj się hasłem</translation>
     </message>
@@ -16386,7 +16386,13 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Pokaż hasło</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+42"/>
+        <location line="+253"/>
+        <source>The server is limiting sign-ins; retrying in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-236"/>
         <source>Connecting…</source>
         <translation>Łączenie…</translation>
     </message>
@@ -16415,13 +16421,13 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="-194"/>
-        <location line="+216"/>
+        <location line="+229"/>
         <location line="+561"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location line="-775"/>
+        <location line="-788"/>
         <source>Cancel sign-in</source>
         <translation>Anuluj logowanie</translation>
     </message>
@@ -16465,7 +16471,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Dokończ logowanie na stronie otwartej w przeglądarce, a potem wróć do aplikacji Lightning.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+24"/>
         <source>Cancel browser sign-in</source>
         <translation>Anuluj logowanie przez przeglądarkę</translation>
     </message>
@@ -16643,9 +16649,9 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Lightning nie mógł całkowicie wyczyścić lokalnych plików tego konta. Sprawdź, czy Lightning ma uprawnienia do modyfikowania swojego folderu danych, i spróbuj ponownie.</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-511"/>
         <location line="+165"/>
-        <location line="+338"/>
+        <location line="+351"/>
         <source>Retry</source>
         <translation>Ponów</translation>
     </message>
@@ -30877,7 +30883,7 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
     <name>RustSdkMatrixClient</name>
     <message>
         <location filename="../src/accounts/BackgroundSessionHost.cpp" line="+504"/>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+9920"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+9938"/>
         <location line="+36"/>
         <source>[unable to decrypt yet]</source>
         <translation>[nie można jeszcze odszyfrować]</translation>
@@ -30924,6 +30930,11 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
     </message>
     <message>
         <location line="+18"/>
+        <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
+        <translation type="unfinished">Przestano czekać na serwer. Jeśli mimo to dokończy logowanie, konto może otworzyć się samo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Wrong username or password.</source>
         <translation>Nieprawidłowa nazwa użytkownika lub hasło.</translation>
     </message>
@@ -30953,8 +30964,8 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <translation>Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.</translation>
     </message>
     <message>
-        <location line="-64"/>
-        <location line="+73"/>
+        <location line="-69"/>
+        <location line="+78"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>Pod tym adresem nie ma osiągalnego serwera Matrix. Sprawdź adres i połączenie, a potem spróbuj ponownie.</translation>
     </message>
@@ -30969,7 +30980,7 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <translation>Logowanie nie powiodło się. Sprawdź dane i adres serwera, a potem spróbuj ponownie.</translation>
     </message>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-9459"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-9477"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>Dane tego konta są nadal używane przez sesję w tle. Poczekaj chwilę i spróbuj ponownie.</translation>
     </message>
@@ -31021,55 +31032,55 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
     </message>
     <message>
         <location line="+82"/>
-        <location line="+1015"/>
+        <location line="+1027"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>Nazwa lokalnego magazynu tego konta koliduje z innym kontem zapisanym już na tym urządzeniu. Najpierw usuń tamto konto, jeśli chcesz zalogować się na to.</translation>
     </message>
     <message>
-        <location line="-848"/>
+        <location line="-860"/>
         <location line="+149"/>
-        <location line="+152"/>
-        <location line="+962"/>
+        <location line="+158"/>
+        <location line="+968"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>Nie udało się zainicjować backendu Rust SDK.</translation>
     </message>
     <message>
-        <location line="-1206"/>
-        <location line="+153"/>
+        <location line="-1218"/>
+        <location line="+159"/>
         <source>A homeserver is required.</source>
         <translation>Serwer domowy jest wymagany.</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+153"/>
+        <location line="-143"/>
+        <location line="+159"/>
         <source>Lightning could not open a local port to receive the sign-in response. Check whether a firewall is blocking loopback connections.</source>
         <translation>Lightning nie mógł otworzyć lokalnego portu, aby odebrać odpowiedź logowania. Sprawdź, czy zapora nie blokuje połączeń pętli zwrotnej.</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+154"/>
-        <location line="+162"/>
+        <location line="-141"/>
+        <location line="+160"/>
+        <location line="+168"/>
         <location line="+50"/>
         <source>The sign-in could not be completed.</source>
         <translation>Nie udało się ukończyć logowania.</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+38"/>
+        <location line="-365"/>
+        <location line="+44"/>
         <location line="+116"/>
         <location line="+41"/>
         <source>Sign-in was cancelled.</source>
         <translation>Anulowano logowanie.</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-200"/>
         <source>The server refused the sign-in request.</source>
         <translation>Serwer odrzucił żądanie logowania.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>The sign-in timed out. Please try again.</source>
         <translation>Przekroczono czas logowania. Spróbuj ponownie.</translation>
     </message>
@@ -31079,7 +31090,7 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <translation>Odpowiedź logowania była niepełna. Spróbuj ponownie.</translation>
     </message>
     <message>
-        <location line="+441"/>
+        <location line="+447"/>
         <source>This sign-in belongs to another copy of Lightning on this computer. Sign in again.</source>
         <translation>To logowanie należy do innej kopii aplikacji Lightning na tym komputerze. Zaloguj się ponownie.</translation>
     </message>
@@ -31165,7 +31176,7 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6779"/>
+        <location line="+6785"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -31174,15 +31185,15 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <translation>Nie zalogowano.</translation>
     </message>
     <message>
-        <location line="-7282"/>
+        <location line="-7288"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7077"/>
+        <location line="+7083"/>
         <source>Unknown room: %1</source>
         <translation>Nieznany pokój: %1</translation>
     </message>
     <message>
-        <location line="-7284"/>
+        <location line="-7290"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31190,13 +31201,13 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4190"/>
+        <location line="+4196"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>Nie udało się wysłać naklejki.</translation>
     </message>
     <message>
-        <location line="-2549"/>
+        <location line="-2555"/>
         <source>Lightning cannot send that yet.</source>
         <translation>Lightning nie może jeszcze tego wysłać.</translation>
     </message>
@@ -31237,7 +31248,7 @@ Te powiązania zostają w stanie pokoju. Jeśli chcesz kontynuować w następcy,
         <translation>Odpowiedź logowania Rust SDK nie zawierała identyfikatora użytkownika.</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Rust SDK login failed.</source>
         <translation>Logowanie Rust SDK nie powiodło się.</translation>
     </message>

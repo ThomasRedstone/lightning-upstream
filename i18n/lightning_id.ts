@@ -3978,7 +3978,7 @@ Orientasi EXIF: %4</translation>
 <context>
     <name>AuthManager</name>
     <message>
-        <location filename="../src/auth/AuthManager.cpp" line="+441"/>
+        <location filename="../src/auth/AuthManager.cpp" line="+459"/>
         <source>This build cannot perform browser sign-in.</source>
         <translation>Build ini tidak dapat melakukan proses masuk lewat peramban.</translation>
     </message>
@@ -3993,7 +3993,7 @@ Orientasi EXIF: %4</translation>
         <translation>Server belum menjawab pembatalan masuk tadi. Coba lagi sebentar lagi.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
         <translation>Berhenti menunggu server. Jika server tetap menyelesaikan proses masuk ini, akun mungkin terbuka dengan sendirinya.</translation>
     </message>
@@ -16062,12 +16062,12 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+1212"/>
+        <location line="+1239"/>
         <source>Open %1</source>
         <translation>Buka %1</translation>
     </message>
     <message>
-        <location line="-1097"/>
+        <location line="-1124"/>
         <source>Fix this account</source>
         <translation>Perbaiki akun ini</translation>
     </message>
@@ -16078,12 +16078,12 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+430"/>
+        <location line="+444"/>
         <source>Sign in</source>
         <translation>Masuk</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-432"/>
         <source>Mock backend — any credentials work</source>
         <translation>Backend tiruan — kredensial apa pun berfungsi</translation>
     </message>
@@ -16109,7 +16109,7 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Tampilkan kata sandi</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+59"/>
         <source>Connecting…</source>
         <translation>Menghubungkan…</translation>
     </message>
@@ -16161,7 +16161,7 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     </message>
     <message>
         <location line="-207"/>
-        <location line="+216"/>
+        <location line="+229"/>
         <location line="+561"/>
         <source>Cancel</source>
         <translation>Batal</translation>
@@ -16172,12 +16172,12 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Batalkan masuk lewat peramban</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-183"/>
         <source>Or</source>
         <translation>Atau</translation>
     </message>
     <message>
-        <location line="-468"/>
+        <location line="-482"/>
         <location line="+25"/>
         <source>Server</source>
         <extracomment>Label above the field for the Matrix server the account is on, e.g. matrix.org.</extracomment>
@@ -16243,19 +16243,19 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     <message>
         <location line="-267"/>
         <location line="+288"/>
-        <location line="+820"/>
+        <location line="+847"/>
         <location line="+9"/>
         <source>Try again</source>
         <translation>Coba lagi</translation>
     </message>
     <message>
-        <location line="-780"/>
-        <location line="+288"/>
+        <location line="-807"/>
+        <location line="+302"/>
         <source>Opens %1&apos;s sign-in page in your browser.</source>
         <translation>Membuka halaman masuk %1 di peramban Anda.</translation>
     </message>
     <message>
-        <location line="-258"/>
+        <location line="-272"/>
         <location line="+15"/>
         <source>Username</source>
         <translation>Nama pengguna</translation>
@@ -16268,18 +16268,18 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     </message>
     <message>
         <location line="-55"/>
-        <location line="+259"/>
+        <location line="+273"/>
         <location line="+8"/>
         <source>Continue with %1</source>
         <translation>Lanjutkan dengan %1</translation>
     </message>
     <message>
-        <location line="-266"/>
+        <location line="-280"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location line="+433"/>
+        <location line="+460"/>
         <location line="+2"/>
         <location line="+2"/>
         <source>This local session doesn&apos;t match this account</source>
@@ -16342,7 +16342,7 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Buat akun</translation>
     </message>
     <message>
-        <location line="-843"/>
+        <location line="-870"/>
         <source>Open offline archive…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16397,7 +16397,13 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Masuk dengan kata sandi</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="+111"/>
+        <location line="+253"/>
+        <source>The server is limiting sign-ins; retrying in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-215"/>
         <source>Cancel sign-in</source>
         <translation>Batalkan proses masuk</translation>
     </message>
@@ -16413,7 +16419,7 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Masuk dengan browser Anda</translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+229"/>
         <source>Opens %1&apos;s sign-up page in your browser.</source>
         <translation>Membuka halaman pendaftaran %1 di peramban Anda.</translation>
     </message>
@@ -16523,9 +16529,9 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
         <translation>Lightning tidak dapat membersihkan sepenuhnya berkas lokal untuk akun ini. Pastikan Lightning memiliki izin untuk mengubah folder datanya, lalu coba lagi.</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-511"/>
         <location line="+165"/>
-        <location line="+338"/>
+        <location line="+351"/>
         <source>Retry</source>
         <translation>Coba lagi</translation>
     </message>
@@ -30620,7 +30626,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
     </message>
     <message>
         <location line="-242"/>
-        <location line="+1015"/>
+        <location line="+1027"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>Nama penyimpanan lokal akun ini bertabrakan dengan akun lain yang sudah tersimpan di perangkat ini. Hapus akun itu dulu jika Anda ingin masuk dengan akun ini.</translation>
     </message>
@@ -30630,50 +30636,50 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Penyimpanan lokal yang tidak dapat dipakai untuk akun ini tidak dapat disingkirkan. Periksa izin sistem berkas dan coba lagi.</translation>
     </message>
     <message>
-        <location line="-1110"/>
+        <location line="-1122"/>
         <location line="+149"/>
-        <location line="+152"/>
-        <location line="+962"/>
+        <location line="+158"/>
+        <location line="+968"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>Backend Rust SDK tidak dapat diinisialisasi.</translation>
     </message>
     <message>
-        <location line="-1206"/>
-        <location line="+153"/>
+        <location line="-1218"/>
+        <location line="+159"/>
         <source>A homeserver is required.</source>
         <translation>Homeserver wajib diisi.</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+153"/>
+        <location line="-143"/>
+        <location line="+159"/>
         <source>Lightning could not open a local port to receive the sign-in response. Check whether a firewall is blocking loopback connections.</source>
         <translation>Lightning tidak dapat membuka port lokal untuk menerima respons masuk. Periksa apakah firewall memblokir koneksi loopback.</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+154"/>
-        <location line="+162"/>
+        <location line="-141"/>
+        <location line="+160"/>
+        <location line="+168"/>
         <location line="+50"/>
         <source>The sign-in could not be completed.</source>
         <translation>Proses masuk tidak dapat diselesaikan.</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+38"/>
+        <location line="-365"/>
+        <location line="+44"/>
         <location line="+116"/>
         <location line="+41"/>
         <source>Sign-in was cancelled.</source>
         <translation>Proses masuk dibatalkan.</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-200"/>
         <source>The server refused the sign-in request.</source>
         <translation>Server menolak permintaan masuk.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>The sign-in timed out. Please try again.</source>
         <translation>Proses masuk melewati batas waktu. Silakan coba lagi.</translation>
     </message>
@@ -30724,6 +30730,11 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
     </message>
     <message>
         <location line="+18"/>
+        <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
+        <translation type="unfinished">Berhenti menunggu server. Jika server tetap menyelesaikan proses masuk ini, akun mungkin terbuka dengan sendirinya.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Wrong username or password.</source>
         <translation>Nama pengguna atau kata sandi salah.</translation>
     </message>
@@ -30753,8 +30764,8 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Tidak dapat menghubungi server. Periksa koneksi Anda dan coba lagi.</translation>
     </message>
     <message>
-        <location line="-64"/>
-        <location line="+73"/>
+        <location line="-69"/>
+        <location line="+78"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>Tidak dapat menjangkau server Matrix di alamat itu. Periksa alamat dan koneksi Anda, lalu coba lagi.</translation>
     </message>
@@ -30769,7 +30780,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Gagal masuk. Periksa data Anda dan alamat server, lalu coba lagi.</translation>
     </message>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-602"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-608"/>
         <source>Enter a server, for example matrix.org.</source>
         <translation>Masukkan server, misalnya matrix.org.</translation>
     </message>
@@ -30779,7 +30790,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Itu bukan alamat server. Masukkan yang seperti matrix.org.</translation>
     </message>
     <message>
-        <location line="+1038"/>
+        <location line="+1050"/>
         <source>This sign-in belongs to another copy of Lightning on this computer. Sign in again.</source>
         <translation>Info masuk ini milik salinan Lightning lain di komputer ini. Masuk lagi.</translation>
     </message>
@@ -30860,7 +30871,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6779"/>
+        <location line="+6785"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -30869,15 +30880,15 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Belum masuk.</translation>
     </message>
     <message>
-        <location line="-7282"/>
+        <location line="-7288"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7077"/>
+        <location line="+7083"/>
         <source>Unknown room: %1</source>
         <translation>Ruang tidak dikenal: %1</translation>
     </message>
     <message>
-        <location line="-7284"/>
+        <location line="-7290"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -30885,13 +30896,13 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4190"/>
+        <location line="+4196"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>Stiker tidak dapat dikirim.</translation>
     </message>
     <message>
-        <location line="-2549"/>
+        <location line="-2555"/>
         <source>Lightning cannot send that yet.</source>
         <translation>Lightning belum dapat mengirim itu.</translation>
     </message>
@@ -30932,7 +30943,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Respons masuk Rust SDK tidak menyertakan ID pengguna.</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Rust SDK login failed.</source>
         <translation>Proses masuk Rust SDK gagal.</translation>
     </message>
@@ -30994,7 +31005,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Tindakan jajak pendapat tidak dapat diselesaikan.</translation>
     </message>
     <message>
-        <location line="-8694"/>
+        <location line="-8712"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>Data akun ini masih digunakan oleh sesi latar belakang. Tunggu sebentar lalu coba lagi.</translation>
     </message>
@@ -31024,7 +31035,7 @@ Tautan ini tetap ada di status ruang. Buka penerus dari pemberitahuan penggantia
         <translation>Masukkan kata sandi Anda.</translation>
     </message>
     <message>
-        <location line="+7509"/>
+        <location line="+7527"/>
         <source>Message could not be sent. You can retry from the message&apos;s Retry action.</source>
         <translation>Pesan tidak dapat dikirim. Anda dapat mencoba lagi dari tindakan Coba lagi pada pesan.</translation>
     </message>

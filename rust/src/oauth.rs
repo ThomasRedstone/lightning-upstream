@@ -208,6 +208,34 @@ pub(crate) fn sdk_failure_reason(err: &matrix_sdk::Error) -> String {
     }
 }
 
+// Outer `None`: not a rate limit. Inner `None`: a 429 with no server hint.
+pub(crate) fn http_rate_limit_retry_after_ms(err: &matrix_sdk::HttpError) -> Option<Option<u64>> {
+    if let Some(api) = err.as_client_api_error() {
+        if api.status_code.as_u16() == 429 {
+            use matrix_sdk::ruma::api::error::{ErrorKind, LimitExceededErrorData};
+            let hint = match api.error_kind() {
+                Some(ErrorKind::LimitExceeded(LimitExceededErrorData { retry_after, .. })) => {
+                    retry_after.as_ref().and_then(crate::presence::retry_after_to_ms)
+                }
+                _ => None,
+            };
+            return Some(hint);
+        }
+        return None;
+    }
+    match err {
+        matrix_sdk::HttpError::Cached(inner) => http_rate_limit_retry_after_ms(inner),
+        _ => None,
+    }
+}
+
+pub(crate) fn sdk_rate_limit_retry_after_ms(err: &matrix_sdk::Error) -> Option<Option<u64>> {
+    match err {
+        matrix_sdk::Error::Http(inner) => http_rate_limit_retry_after_ms(inner),
+        _ => None,
+    }
+}
+
 /// Persist rotated session tokens for the lifetime of this client.
 ///
 /// With `handle_refresh_tokens()` the SDK renews expired access tokens but
@@ -649,10 +677,33 @@ pub unsafe extern "C" fn mx_rust_oauth_finish(
                     }
                 };
 
-                if let Err(err) = client.oauth().finish_login(callback_url.into()).await {
+                let oauth = client.oauth();
+                let rate_limited = Arc::new(std::sync::atomic::AtomicBool::new(false));
+                {
+                    let seen = Arc::clone(&rate_limited);
+                    let listener_events = Arc::clone(&events);
+                    oauth.set_rate_limit_listener(Arc::new(move |wait_ms| {
+                        seen.store(true, std::sync::atomic::Ordering::SeqCst);
+                        enqueue(
+                            &listener_events,
+                            json!({
+                                "type": "oauth_rate_limited",
+                                "retry_after_ms": wait_ms,
+                            }),
+                        );
+                    }));
+                }
+                if let Err(err) = oauth.finish_login(callback_url.into()).await {
+                    let limited = rate_limited.load(std::sync::atomic::Ordering::SeqCst);
                     let reason = crate::route::failure_kind(&route_of, &err.to_string())
                         .map(str::to_owned)
-                        .unwrap_or_else(|| sdk_failure_reason(&err));
+                        .unwrap_or_else(|| {
+                            if limited {
+                                "http_429_rate_limited".to_owned()
+                            } else {
+                                sdk_failure_reason(&err)
+                            }
+                        });
                     drop(client);
                     if let Ok(mut guard) = state_slot.lock() {
                         *guard = None;
@@ -663,9 +714,14 @@ pub unsafe extern "C" fn mx_rust_oauth_finish(
                             "type": "oauth_failed",
                             "stage": "finish",
                             "reason": reason,
-                            "message": "The sign-in could not be completed. \
-                                        The authorization may have been denied, \
-                                        cancelled, or it expired. Please try again.",
+                            "message": if limited {
+                                "The server is still limiting sign-ins. \
+                                 Wait a moment, then try signing in again."
+                            } else {
+                                "The sign-in could not be completed. \
+                                 The authorization may have been denied, \
+                                 cancelled, or it expired. Please try again."
+                            },
                         }),
                     );
                     return;
@@ -1372,6 +1428,35 @@ mod tests {
             matrix_sdk::HttpError::Reqwest(inner),
         ));
         assert_eq!(http_failure_reason(&err), "connect");
+    }
+
+    #[test]
+    fn a_429_carries_the_servers_retry_after_hint() {
+        use std::time::Duration;
+        use matrix_sdk::ruma::api::error::{
+            Error as ApiError, ErrorBody, ErrorKind, FromHttpResponseError,
+            LimitExceededErrorData, RetryAfter, StandardErrorBody,
+        };
+        fn limited(ms: Option<u64>) -> matrix_sdk::Error {
+            let mut data = LimitExceededErrorData::new();
+            data.retry_after = ms.map(|v| RetryAfter::Delay(Duration::from_millis(v)));
+            let api = ApiError::new(
+                matrix_sdk::reqwest::StatusCode::from_u16(429).unwrap(),
+                ErrorBody::Standard(StandardErrorBody::new(
+                    ErrorKind::LimitExceeded(data),
+                    "limited".to_owned(),
+                )),
+            );
+            matrix_sdk::HttpError::from(FromHttpResponseError::Server(
+                matrix_sdk::RumaApiError::MatrixError(api),
+            ))
+            .into()
+        }
+        assert_eq!(sdk_rate_limit_retry_after_ms(&limited(Some(2500))), Some(Some(2500)));
+        assert_eq!(sdk_rate_limit_retry_after_ms(&limited(None)), Some(None));
+        let err = limited(None);
+        let matrix_sdk::Error::Http(http_err) = &err else { panic!("http error") };
+        assert_eq!(http_failure_reason(http_err), "http_429_M_LIMIT_EXCEEDED");
     }
 
     #[test]

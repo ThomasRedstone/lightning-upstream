@@ -214,6 +214,7 @@ public:
     void beginOAuthLogin(const QString &homeserver) override;
     void beginOAuthSignUp(const QString &homeserver) override;
     void cancelOAuthLogin() override;
+    void cancelPasswordLogin() override;
     bool supportsSsoLogin() const override { return true; }
     void requestSsoProviders(const QString &homeserver) override;
     void beginSsoLogin(const QString &homeserver, const QString &idpId) override;

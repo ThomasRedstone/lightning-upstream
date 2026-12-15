@@ -15,6 +15,7 @@ use std::{
         atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering},
         Arc, Mutex,
     },
+    time::Duration,
 };
 
 #[cfg(unix)]
@@ -928,6 +929,8 @@ struct RustClient {
     // sign-in can call `OAuth::abort_login(state)`. Scoped to this handle.
     // Never logged.
     oauth_state: Arc<Mutex<Option<matrix_sdk::authentication::oauth::CsrfToken>>>,
+    login_generation: Arc<AtomicU64>,
+    login_cancel_generation: Arc<AtomicU64>,
     token_task: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
     token_ledger: Arc<sessiontokens::TokenLedger>,
     active_qr: Arc<Mutex<Option<(String, QrVerification)>>>,
@@ -1055,6 +1058,8 @@ impl RustClient {
             active_request: Arc::new(Mutex::new(None)),
             active_sas: Arc::new(Mutex::new(None)),
             oauth_state: Arc::new(Mutex::new(None)),
+            login_generation: Arc::new(AtomicU64::new(0)),
+            login_cancel_generation: Arc::new(AtomicU64::new(0)),
             token_task: Arc::new(Mutex::new(None)),
             token_ledger: sessiontokens::TokenLedger::new(),
             active_qr: Arc::new(Mutex::new(None)),
@@ -2796,6 +2801,52 @@ fn retire_bridge_tagged(
     released
 }
 
+const LOGIN_MAX_ATTEMPTS: u32 = 3;
+
+fn login_cancel_requested(generation: u64, cancelled: &AtomicU64) -> bool {
+    cancelled.load(Ordering::SeqCst) >= generation
+}
+
+async fn login_wait_cancelled(generation: u64, cancelled: &AtomicU64) {
+    loop {
+        if login_cancel_requested(generation, cancelled) {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
+// True when the wait was cancelled.
+async fn sleep_login_wait(
+    wait: Duration,
+    generation: u64,
+    cancelled: &AtomicU64,
+) -> bool {
+    let deadline = tokio::time::Instant::now() + wait;
+    loop {
+        if login_cancel_requested(generation, cancelled) {
+            return true;
+        }
+        let left = deadline.saturating_duration_since(tokio::time::Instant::now());
+        if left.is_zero() {
+            return login_cancel_requested(generation, cancelled);
+        }
+        tokio::time::sleep(left.min(Duration::from_millis(100))).await;
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mx_rust_cancel_login(ptr: *mut c_void) -> *mut c_char {
+    ffi_string(|| {
+        let bridge = unsafe { bridge(ptr)? };
+        let generation = bridge.login_generation.load(Ordering::SeqCst);
+        bridge
+            .login_cancel_generation
+            .store(generation, Ordering::SeqCst);
+        Ok(String::new())
+    })
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn mx_rust_login(
     ptr: *mut c_void,
@@ -2835,6 +2886,9 @@ pub unsafe extern "C" fn mx_rust_login(
         let outbox_timelines = Arc::clone(&bridge.timelines);
         let open_context = bridge.open_context();
         let snapshot = trust_snapshot(bridge, false);
+        let login_cancel_generation = Arc::clone(&bridge.login_cancel_generation);
+        let login_generation =
+            bridge.login_generation.fetch_add(1, Ordering::SeqCst) + 1;
         spawn_session_thread(bridge.op_thread_name(), move || {
             let runtime_events = Arc::clone(&events);
             run_async_on(shared_runtime, runtime_events, "login",
@@ -2852,16 +2906,42 @@ pub unsafe extern "C" fn mx_rust_login(
                             Arc::clone(&active_start),
                             Arc::clone(&sync_notify),
                         );
-                        let mut builder = client
-                            .matrix_auth()
-                            .login_username(&user, &password)
-                            .initial_device_display_name("Lightning");
-                        if !device_id.is_empty() {
-                            builder = builder.device_id(&device_id);
-                        }
-                        let login = builder.send().await;
-                        match login {
-                            Ok(response) => {
+                        let mut attempt = 0u32;
+                        loop {
+                            attempt += 1;
+                            let mut builder = client
+                                .matrix_auth()
+                                .login_username(&user, &password)
+                                .initial_device_display_name("Lightning")
+                                .request_config(
+                                    matrix_sdk::config::RequestConfig::new().disable_retry(),
+                                );
+                            if !device_id.is_empty() {
+                                builder = builder.device_id(&device_id);
+                            }
+                            let outcome = tokio::select! {
+                                biased;
+                                _ = login_wait_cancelled(
+                                    login_generation,
+                                    &login_cancel_generation,
+                                ) => None,
+                                reply = builder.send() => Some(reply),
+                            };
+                            match outcome {
+                            None => {
+                                drop(client);
+                                enqueue(
+                                    &events,
+                                    json!({
+                                        "type": "login_failed",
+                                        "stage": "password",
+                                        "reason": "cancelled",
+                                        "message": "Matrix Rust SDK login failed: cancelled",
+                                    }),
+                                );
+                                break;
+                            }
+                            Some(Ok(response)) => {
                                 let session = MatrixSession::from(&response);
                                 crate::resume_unsent_requests(&client).await;
                                 if let Some(path) = configured_session_file(&session_file) {
@@ -2912,8 +2992,45 @@ pub unsafe extern "C" fn mx_rust_login(
                                         "trust_snapshot": snapshot,
                                     }),
                                 );
+                                break;
                             }
-                            Err(err) => {
+                            Some(Err(err)) => {
+                                if attempt < LOGIN_MAX_ATTEMPTS {
+                                    if let Some(hint) =
+                                        oauth::sdk_rate_limit_retry_after_ms(&err)
+                                    {
+                                        let wait_ms = hint
+                                            .unwrap_or_else(|| 1000u64 << (attempt - 1));
+                                        enqueue(
+                                            &events,
+                                            json!({
+                                                "type": "login_rate_limited",
+                                                "stage": "password",
+                                                "retry_after_ms": wait_ms,
+                                            }),
+                                        );
+                                        let cancelled = sleep_login_wait(
+                                            Duration::from_millis(wait_ms),
+                                            login_generation,
+                                            &login_cancel_generation,
+                                        )
+                                        .await;
+                                        if cancelled {
+                                            drop(client);
+                                            enqueue(
+                                                &events,
+                                                json!({
+                                                    "type": "login_failed",
+                                                    "stage": "password",
+                                                    "reason": "cancelled",
+                                                    "message": "Matrix Rust SDK login failed: cancelled",
+                                                }),
+                                            );
+                                            break;
+                                        }
+                                        continue;
+                                    }
+                                }
                                 // Release SDK/store ownership before C++ reacts to login_failed with a
                                 // local reset.
                                 drop(client);
@@ -2936,6 +3053,8 @@ pub unsafe extern "C" fn mx_rust_login(
                                         "message": format_matrix_error("Matrix Rust SDK login failed", err),
                                     }),
                                 );
+                                break;
+                            }
                             }
                         }
                     }

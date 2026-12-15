@@ -1660,6 +1660,32 @@ private slots:
         QVERIFY(!m_auth->isLoggingIn());
     }
 
+    void aRateLimitedSignInShowsTheRetryWaitWithCancel()
+    {
+        m_client->answer(kServer, true, false, false, true,
+                         QStringLiteral("https://example.org/"));
+        QCoreApplication::processEvents();
+        find(QStringLiteral("userField"))->setProperty("text", QStringLiteral("bob"));
+        find(QStringLiteral("passField"))->setProperty("text", QStringLiteral("pw"));
+        click(QStringLiteral("loginSubmitButton"));
+        QVERIFY(m_auth->isLoggingIn());
+        QVERIFY(!shown(QStringLiteral("loginRateLimitLabel")));
+
+        Q_EMIT m_client->loginRateLimited(9000);
+        QTRY_VERIFY(shown(QStringLiteral("loginRateLimitLabel")));
+        QVERIFY2(text(QStringLiteral("loginRateLimitLabel"))
+                     .contains(QStringLiteral("retrying in 9 s")),
+                 qPrintable(text(QStringLiteral("loginRateLimitLabel"))));
+        QVERIFY(shown(QStringLiteral("passwordLoginCancelButton")));
+
+        click(QStringLiteral("passwordLoginCancelButton"));
+        QVERIFY(!m_auth->isLoggingIn());
+        QVERIFY(!shown(QStringLiteral("loginRateLimitLabel")));
+        QVERIFY2(text(QStringLiteral("loginErrorLabel"))
+                     .startsWith(QStringLiteral("Stopped waiting for the server.")),
+                 qPrintable(text(QStringLiteral("loginErrorLabel"))));
+    }
+
     void editingAFieldClearsTheError()
     {
         m_client->answer(kServer, true, false, false, true,

@@ -286,6 +286,7 @@ impl OAuth {
     pub(crate) fn new(client: Client) -> Self {
         let http_client = OAuthHttpClient {
             inner: ReqwestClient::from(client.inner.http_client.inner.clone()),
+            rate_limit_listener: Default::default(),
             #[cfg(test)]
             insecure_rewrite_https_to_http: false,
         };
@@ -308,6 +309,15 @@ impl OAuth {
 
     fn http_client(&self) -> &OAuthHttpClient {
         &self.http_client
+    }
+
+    pub fn set_rate_limit_listener(
+        &self,
+        listener: std::sync::Arc<dyn Fn(u64) + Send + Sync>,
+    ) {
+        if let Ok(mut guard) = self.http_client.rate_limit_listener.lock() {
+            *guard = Some(listener);
+        }
     }
 
     /// Enable a cross-process store lock on the state store, to coordinate
