@@ -16589,14 +16589,6 @@ ApplicationWindow {
             window->contentItem(), search->boundingRect().center());
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
                           centre.toPoint());
-        QCoreApplication::processEvents();
-        {
-            QQuickItem *focused = window->activeFocusItem();
-            qWarning("TABCHAIN after-click focus=%s/%s searchActive=%d",
-                     focused ? focused->metaObject()->className() : "",
-                     focused ? qPrintable(focused->objectName()) : "",
-                     int(search->hasActiveFocus()));
-        }
         QVERIFY(QTest::qWaitFor(
             [&] { return search->hasActiveFocus(); }, 2000));
 
@@ -16604,11 +16596,6 @@ ApplicationWindow {
         for (int tab = 1; tab <= 25; ++tab) {
             QTest::keyClick(window, Qt::Key_Tab);
             QCoreApplication::processEvents();
-            QQuickItem *focused = window->activeFocusItem();
-            qWarning("TABCHAIN tab=%d focus=%s/%s gridActive=%d", tab,
-                     focused ? focused->metaObject()->className() : "",
-                     focused ? qPrintable(focused->objectName()) : "",
-                     int(grid->hasActiveFocus()));
             if (grid->hasActiveFocus()) {
                 reachedAt = tab;
                 break;
@@ -16647,7 +16634,8 @@ ApplicationWindow {
         QTRY_VERIFY(ring->isVisible());
 
         QSignalSpy opened(panel,
-                          SIGNAL(openImagesRequested(QVariantList, int)));
+                          SIGNAL(openImagesRequested(QVariant, int)));
+        QVERIFY(opened.isValid());
         const int atEnter = grid->property("currentIndex").toInt();
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 1, kSignalTimeoutMs);
