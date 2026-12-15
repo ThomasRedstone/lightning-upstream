@@ -1187,16 +1187,20 @@ private Q_SLOTS:
         AppController app(AppController::MockBackend, false, inMemoryKeyring());
         QVERIFY(signIn(app, kAlice));
         app.setCurrentRoomId(kRoomA);
+        app.workspaces()->openInNewPane(kRoomB);
+        QTRY_COMPARE_WITH_TIMEOUT(app.panes()->rowCount(), 2, 3000);
         auto *mock = app.findChild<MockMatrixClient *>();
         QVERIFY(mock);
-        ConversationPane *pane = app.focusedPane();
+        ConversationPane *pane = app.panes()->paneForRoom(kRoomA);
         QVERIFY(pane);
         QTRY_VERIFY_WITH_TIMEOUT(mock->openRoomViews().contains(kRoomA), 3000);
+        QVERIFY(mock->openRoomViews().contains(kRoomB));
         const int closes = mock->roomTimelineClosesForTest();
 
         app.showSettings();
         QCOMPARE(pane->timeline()->roomId(), kRoomA);
         QVERIFY(mock->openRoomViews().contains(kRoomA));
+        QVERIFY(mock->openRoomViews().contains(kRoomB));
         QCOMPARE(mock->roomTimelineClosesForTest(), closes);
         QVERIFY(!pane->isVisible());
 
