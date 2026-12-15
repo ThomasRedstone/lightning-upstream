@@ -10379,6 +10379,29 @@ mod tests {
     }
 
     #[test]
+    fn send_refusal_unsupported_algorithm_keeps_its_cause_on_the_timeline() {
+        use matrix_sdk_base::crypto::{EventError, OlmError};
+
+        let olm = matrix_sdk::Error::OlmError(Box::new(OlmError::EventError(
+            EventError::UnsupportedAlgorithm,
+        )));
+        let failure = send_failure(&olm, false);
+        assert_eq!(failure.category, "unsupported_encryption");
+        assert!(failure.users.is_empty());
+
+        let failure = send_failure(
+            &queue_failure(matrix_sdk::QueueWedgeError::GenericApiError {
+                msg: "Other unrecoverable error: the Encrypted message has been \
+                      encrypted with a unsupported algorithm."
+                    .to_owned(),
+            }),
+            false,
+        );
+        assert_eq!(failure.category, "unsupported_encryption");
+        assert!(failure.users.is_empty());
+    }
+
+    #[test]
     fn send_refusal_timeline_falls_back_without_quoting_the_sdk_error() {
         let sentinel = "SECRET-SENTINEL-https://matrix.example/token=abc";
         let error = matrix_sdk::Error::UnknownError(Box::new(std::io::Error::other(
