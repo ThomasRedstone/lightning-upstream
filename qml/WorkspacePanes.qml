@@ -59,6 +59,13 @@ Item {
         }
         return false
     }
+    function switchToPane(paneId) {
+        app.panes.focusPane(paneId)
+        Qt.callLater(() => {
+            if (app.panes.focusedPaneId === paneId)
+                focusPaneComposer(paneId)
+        })
+    }
     function focusNextPane() {
         if (!app.panes.focusNextPane())
             return false
@@ -222,7 +229,7 @@ Item {
                     paneItem && paneItem.currentRoomTitle
                         ? paneItem.currentRoomTitle : qsTr("Room")
 
-                onActiveFocusChanged: if (activeFocus && slot.pane) {
+                onActiveFocusChanged: if (activeFocus && slot.visible && slot.pane) {
                     app.panes.focusPane(slot.paneId)
                     if (slot.pane.availability === ConversationPane.Unavailable)
                         paneItem.focusComposer()
@@ -245,7 +252,7 @@ Item {
                     acceptedButtons: Qt.AllButtons
                     gesturePolicy: TapHandler.DragThreshold
                     grabPermissions: PointerHandler.ApprovesTakeOverByAnything
-                    onTapped: app.panes.focusPane(slot.paneId)
+                    onTapped: if (slot.visible) app.panes.focusPane(slot.paneId)
                 }
 
                 TimelinePane {
@@ -256,6 +263,8 @@ Item {
                     narrowPaneSwitcher: root.narrowPanes
                     onReplacePaneRequested:
                         (paneId) => root.replacePaneRequested(paneId)
+                    onPaneSwitchRequested:
+                        (paneId) => root.switchToPane(paneId)
                     onNewConversationRequested:
                         (mode, options) => root.newConversationRequested(mode, options)
                     onSearchAllRoomsRequested:

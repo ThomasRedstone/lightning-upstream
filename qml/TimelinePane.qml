@@ -9,6 +9,7 @@ Rectangle {
     property ConversationPane pane: app.focusedPane
     property bool narrowPaneSwitcher: false
     signal replacePaneRequested(string paneId)
+    signal paneSwitchRequested(string paneId)
 
     readonly property bool paneUnavailable:
         pane.availability === ConversationPane.Unavailable
@@ -1717,11 +1718,12 @@ Rectangle {
                             delegate: AppMenuItem {
                                 required property string paneId
                                 required property var pane
+                                objectName: "paneSwitcherItem_" + paneId
                                 text: root.paneTitleFor(pane)
                                 radio: true
                                 radioSelected:
                                     paneId === app.panes.focusedPaneId
-                                onTriggered: app.panes.focusPane(paneId)
+                                onTriggered: root.paneSwitchRequested(paneId)
                             }
                         }
                     }
