@@ -44,7 +44,8 @@ Rectangle {
     }
     function toggleComposerHeight() { composerExpanded = !composerExpanded }
     function openThreadInNewPane() {
-        if (!pane.thread.active || !app.workspaces.canOpenPane)
+        if (!pane.thread.active || !app.workspaces.canOpenPane
+                || app.settings.roomTabsEnabled)
             return
         app.workspaces.openInNewPane(pane.thread.roomId,
                                      pane.thread.rootEventId)
@@ -289,6 +290,12 @@ Rectangle {
             app.openMatrixLink(link)
             return
         }
+        var mxcKey = app.linkPreviews && app.linkPreviews.activateMxcLink
+            ? app.linkPreviews.activateMxcLink(link) : ""
+        if (mxcKey.length > 0) {
+            panel.openImage(mxcKey, "")
+            return
+        }
         app.media.openWebUrl(link)
     }
     function copyInlineCode(code) {
@@ -531,7 +538,9 @@ Rectangle {
             closeLabel: qsTr("Close thread")
             closeButton.objectName: "threadCloseButton"
             onCloseClicked: panel.closeRequested()
-            readonly property bool canOpenInNewPane: pane.thread.active && app.workspaces.canOpenPane
+            readonly property bool canOpenInNewPane: pane.thread.active
+                && app.workspaces.canOpenPane
+                && !app.settings.roomTabsEnabled
             // Every visible part at its own width, the room name at none.
             readonly property real inlineWidth: leadingInset
                 + AppTheme.headerActionGutter + AppTheme.headerActionSize
@@ -705,6 +714,7 @@ Rectangle {
                         objectName: "threadOpenInNewPaneItem"
                         visible: threadHeader.foldActions
                                  && app.workspaces.canOpenPane
+                                 && !app.settings.roomTabsEnabled
                         iconName: "open_in_full"
                         text: qsTr("Open in new pane")
                         onTriggered: panel.openThreadInNewPane()
@@ -1626,6 +1636,7 @@ Rectangle {
                 // timelineView.hoveredActionsKey; without it the hover toolbar
                 // never appears here.
                 property string hoveredActionsKey: ""
+                property var openRowMenu: null
                 property string transientInteractionOwner: ""
                 function claimTransientInteraction(owner) {
                     if (!owner || owner.length === 0)
@@ -1796,6 +1807,7 @@ Rectangle {
                         rangeAnchorEventId = ""
                 }
                 property Item dragSelection: threadDragSelection
+                interactive: !threadDragSelection.holdArmed
                 function dragRowAt(scenePoint) {
                     var p = contentItem.mapFromItem(null, scenePoint.x, scenePoint.y)
                     var row = indexAt(width / 2, p.y)
@@ -2016,7 +2028,8 @@ Rectangle {
                         var candidate = itemAtIndex(probe)
                         if (!candidate)
                             break
-                        if (!candidate.isStateActivity) {
+                        if (!candidate.isStateActivity
+                                && !candidate.isVirtualRow) {
                             row = probe
                             it = candidate
                             break
@@ -2088,6 +2101,13 @@ Rectangle {
                                 replyList.positionViewAtEnd()
                         })
                         pane.thread.markRead()
+                    }
+                }
+                onContentYChanged: {
+                    if (openRowMenu) {
+                        var stale = openRowMenu
+                        openRowMenu = null
+                        stale.close()
                     }
                 }
                 onMovementEnded: {
