@@ -710,13 +710,23 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
     });
     let timeline = runtime.block_on(live_timeline(&client));
     let (_items, _stream) = runtime.block_on(timeline.subscribe());
-    fn write_bytes() -> Option<u64> {
-        let text = std::fs::read_to_string("/proc/self/io").ok()?;
-        crate::iotrace::parse_write_bytes(&text)
+    fn dir_bytes(path: &std::path::Path) -> u64 {
+        let Ok(entries) = std::fs::read_dir(path) else { return 0 };
+        entries
+            .flatten()
+            .map(|entry| {
+                let path = entry.path();
+                if path.is_dir() {
+                    dir_bytes(&path)
+                } else {
+                    entry.metadata().map(|meta| meta.len()).unwrap_or(0)
+                }
+            })
+            .sum()
     }
-    let (before, io_before) = runtime.block_on(async {
+    let (before, dir_before) = runtime.block_on(async {
         tokio::time::sleep(Duration::from_millis(500)).await;
-        (stats.snapshot(), write_bytes())
+        (stats.snapshot(), dir_bytes(&dir))
     });
     runtime.block_on(async {
         timeline
@@ -769,10 +779,7 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
         tokio::time::sleep(Duration::from_millis(300)).await;
     });
     let delta = stats.snapshot().since(&before);
-    let io_growth = match (io_before, write_bytes()) {
-        (Some(before), Some(now)) => Some(now.saturating_sub(before)),
-        _ => None,
-    };
+    let dir_growth = dir_bytes(&dir).saturating_sub(dir_before);
     let _ = std::fs::remove_dir_all(&dir);
     let writes = delta.calls(crate::ectrace::Op::Updates)
         + delta.calls(crate::ectrace::Op::SaveEvent)
@@ -808,7 +815,8 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
         "one send made {other_calls} other event cache calls: {}",
         delta.summary()
     );
-    if let Some(grew) = io_growth {
-        assert!(grew <= 1_000_000, "one send wrote {grew} bytes to storage");
-    }
+    assert!(
+        dir_growth <= 1_000_000,
+        "one send grew this test's store dir by {dir_growth} bytes"
+    );
 }
