@@ -964,6 +964,40 @@ void RustSdkMatrixClient::applyStoreProtection(const QString &slug)
                    << "keys=" << delivered.join(QLatin1Char(','));
 }
 
+bool RustSdkMatrixClient::refuseFreshProtectedSignIn(bool signedIn)
+{
+    if (!m_freshLoginIdentity.isValid() || !m_storeProtectionRequested)
+        return false;
+    SecretStore *store = m_settings ? m_settings->secretStore() : nullptr;
+    if (matrix::store_key::canCustodyNewKeys(store))
+        return false;
+    qCWarning(lcRust) << "fresh protected sign-in refused: no store can keep "
+                         "new store keys"
+                      << "slug=" << m_freshLoginIdentity.effectiveStoreSlug()
+                      << "signedIn=" << signedIn
+                      << "backend=" << (store ? store->backendName() : QStringLiteral("none"));
+    if (m_settings)
+        m_settings->clearPendingSignIn(m_freshLoginIdentity);
+    m_freshLoginIdentity = {};
+    m_openingIdentity = {};
+    setState(Error);
+    Q_EMIT loginFailed(signedIn
+        ? tr("You signed in, but Lightning did not save this account here "
+             "because \u201CProtect storage for new accounts\u201D is on and no "
+             "secure credential store can keep this account's store keys. "
+             "Turn that preference off in Settings \u203A Labs, or sign in "
+             "where a secure credential store is available, then try again. "
+             "Lightning ends the unused session the server created for "
+             "this attempt.")
+        : tr("This sign-in was not attempted: \u201CProtect storage for new "
+             "accounts\u201D is on, but no secure credential store on this "
+             "device can keep a new account's store keys, so its protected "
+             "storage could not be opened. Turn that preference off in "
+             "Settings \u203A Labs, or sign in where a secure credential store "
+             "is available, then try again. Nothing was saved here."));
+    return true;
+}
+
 namespace {
 
 matrix::store_key::AccountProtection accountProtectionFor(
@@ -1925,6 +1959,11 @@ void RustSdkMatrixClient::login(const QString &homeserver,
         return;
     }
 
+    if (refuseFreshProtectedSignIn(false)) {
+        m_usePendingRouteForNextHandle = false;
+        return;
+    }
+
     m_usePendingRouteForNextHandle = true;
     if (!ensureRustHandleForIdentity(identity)) {
         m_usePendingRouteForNextHandle = false;
@@ -2863,6 +2902,11 @@ void RustSdkMatrixClient::adoptBrowserSession(
     if (m_freshLoginIdentity.isValid() && m_settings)
         m_settings->recordPendingSignIn(m_freshLoginIdentity);
     m_freshBrowserRecord = {};
+
+    if (refuseFreshProtectedSignIn(true)) {
+        m_usePendingRouteForNextHandle = false;
+        return;
+    }
 
     m_usePendingRouteForNextHandle = true;
     if (!ensureRustHandleForIdentity(identity)) {

@@ -1596,7 +1596,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     <name>AppController</name>
     <message>
         <location filename="../qml/LoginScreen.qml" line="+441"/>
-        <location filename="../src/app/AppController.cpp" line="+11348"/>
+        <location filename="../src/app/AppController.cpp" line="+11352"/>
         <location line="+25"/>
         <location line="+840"/>
         <location line="+572"/>
@@ -1604,7 +1604,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Lightning kann die gespeicherten Anmeldungen dieses Geräts gerade nicht lesen – der System-Schlüsselbund ist gesperrt oder nicht verfügbar. Entsperre ihn und versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-11350"/>
+        <location filename="../src/app/AppController.cpp" line="-11354"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
@@ -1677,13 +1677,13 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7803"/>
+        <location line="+7807"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location line="-9162"/>
+        <location line="-9166"/>
         <source>Connecting…</source>
         <translation>Verbindet …</translation>
     </message>
@@ -1734,12 +1734,12 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     </message>
     <message>
         <location line="-4459"/>
-        <location line="+8295"/>
+        <location line="+8299"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-3832"/>
+        <location line="-3836"/>
         <source>The selected file is not a supported encrypted Matrix room-key export.</source>
         <translation>Die ausgewählte Datei ist kein unterstützter verschlüsselter Matrix-Raumschlüsselexport.</translation>
     </message>
@@ -1755,27 +1755,27 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6158"/>
+        <location line="+6162"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning konnte die ausgewählte Datei nicht lesen.</translation>
     </message>
     <message>
-        <location line="-6164"/>
+        <location line="-6168"/>
         <location line="+23"/>
-        <location line="+6156"/>
+        <location line="+6160"/>
         <source>A room-key import is already in progress.</source>
         <translation>Ein Raumschlüssel-Import läuft bereits.</translation>
     </message>
     <message>
-        <location line="-6176"/>
-        <location line="+6177"/>
+        <location line="-6180"/>
+        <location line="+6181"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>Nicht angemeldet.</translation>
     </message>
     <message>
-        <location line="-7540"/>
+        <location line="-7544"/>
         <source>The room-key import stopped because the account changed.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1785,7 +1785,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Der Raumschlüssel-Import ist fehlgeschlagen.</translation>
     </message>
     <message>
-        <location line="+962"/>
+        <location line="+966"/>
         <source>No signed-in account can open this link.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2217,15 +2217,15 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Raumeinladung</translation>
     </message>
     <message>
-        <location line="-7458"/>
-        <location line="+7512"/>
+        <location line="-7462"/>
+        <location line="+7516"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
         <translation>Dieses Konto ist auf diesem Gerät nicht angemeldet.</translation>
     </message>
     <message>
-        <location line="-9085"/>
+        <location line="-9089"/>
         <source>That notification&apos;s account is not available, so nothing was sent. Open that account and try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2235,7 +2235,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2305"/>
+        <location line="+2309"/>
         <source>No answer.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30811,12 +30811,17 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
     </message>
     <message>
         <location line="-64"/>
-        <location line="+73"/>
+        <location line="+85"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>Unter dieser Adresse ist kein Matrix-Server erreichbar. Prüfe die Adresse und deine Verbindung und versuche es erneut.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-12"/>
+        <source>Your sign-in details were not the problem: this account&apos;s protected local storage could not be opened because its store key was not delivered. Protected storage needs a secure credential store (or an unlocked passphrase vault); turn off “Protect storage for new accounts” in Settings › Labs, or sign in where a secure credential store is available, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Sign-in failed (%1). Check your details and the server address, then try again.</source>
         <translation>Anmeldung fehlgeschlagen (%1). Prüfe deine Angaben und die Serveradresse und versuche es dann erneut.</translation>
     </message>
@@ -30842,17 +30847,27 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1269"/>
+        <location line="+1308"/>
         <source>Failed to create Rust SDK backend handle.</source>
         <translation>Das Rust-SDK-Backend-Handle konnte nicht erstellt werden.</translation>
     </message>
     <message>
-        <location line="-1226"/>
+        <location line="-1265"/>
         <source>This account&apos;s network route could not be applied, so Lightning will not connect it directly. Check the proxy in Settings.</source>
         <translation>Die Netzwerkroute dieses Kontos konnte nicht angewendet werden, daher verbindet Lightning es nicht direkt. Prüfe den Proxy in den Einstellungen.</translation>
     </message>
     <message>
-        <location line="+892"/>
+        <location line="+202"/>
+        <source>You signed in, but Lightning did not save this account here because “Protect storage for new accounts” is on and no secure credential store can keep this account&apos;s store keys. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. Lightning ends the unused session the server created for this attempt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>This sign-in was not attempted: “Protect storage for new accounts” is on, but no secure credential store on this device can keep a new account&apos;s store keys, so its protected storage could not be opened. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. Nothing was saved here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+717"/>
         <source>Enter a server, for example matrix.org.</source>
         <translation>Gib einen Server ein, zum Beispiel matrix.org.</translation>
     </message>
@@ -30878,7 +30893,7 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
     </message>
     <message>
         <location line="+82"/>
-        <location line="+1015"/>
+        <location line="+1020"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>Der lokale Speichername dieses Kontos kollidiert mit einem anderen Konto, das bereits auf diesem Gerät gespeichert ist. Entferne zuerst jenes Konto, wenn du dich mit diesem anmelden möchtest.</translation>
     </message>
@@ -30886,13 +30901,13 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <location line="-848"/>
         <location line="+149"/>
         <location line="+152"/>
-        <location line="+962"/>
+        <location line="+967"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>Das Rust-SDK-Backend konnte nicht initialisiert werden.</translation>
     </message>
     <message>
-        <location line="-1206"/>
+        <location line="-1211"/>
         <location line="+153"/>
         <source>A homeserver is required.</source>
         <translation>Ein Homeserver ist erforderlich.</translation>
@@ -30961,7 +30976,7 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <translation>Ein anderes auf diesem Gerät gespeichertes Konto mit demselben Namen in anderer Groß- und Kleinschreibung verwendet den Speicher dieses Kontos. Entferne zuerst jenes Konto, wenn du dich mit diesem anmelden möchtest.</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+79"/>
         <source>You signed in, but Lightning could not open this account&apos;s storage on this device. Nothing was saved here.</source>
         <translation>Du hast dich angemeldet, aber Lightning konnte den Speicher dieses Kontos auf diesem Gerät nicht öffnen. Hier wurde nichts gespeichert.</translation>
     </message>
@@ -34700,12 +34715,12 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
     </message>
     <message>
         <location line="+3"/>
-        <location line="+12112"/>
+        <location line="+12115"/>
         <source>Refresh current room</source>
         <translation>Aktuellen Raum aktualisieren</translation>
     </message>
     <message>
-        <location line="-12111"/>
+        <location line="-12114"/>
         <source>refresh reload timeline</source>
         <translation>aktualisieren neu laden zeitleiste</translation>
     </message>
@@ -34745,12 +34760,12 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <location line="+977"/>
         <location line="+1040"/>
         <location line="+11"/>
-        <location line="+10106"/>
+        <location line="+10109"/>
         <source>About</source>
         <translation>Über</translation>
     </message>
     <message>
-        <location line="-12135"/>
+        <location line="-12138"/>
         <source>about version license</source>
         <translation>über version lizenz</translation>
     </message>
@@ -39108,12 +39123,17 @@ Escape und einige Tasten, die Lightning selbst verwendet, sind reserviert. Eine 
         <translation>Cross-Signing und Wiederherstellung einrichten …</translation>
     </message>
     <message>
-        <location line="+1539"/>
+        <location line="+1332"/>
+        <source>Not available in this session. Protecting a new account&apos;s storage needs a secure credential store to keep its store keys; without one, Lightning cannot create a protected account here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+210"/>
         <source>Matrix engine: matrix-sdk 0.20.0 / matrix-sdk-ui 0.20.0 (Rust)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2518"/>
+        <location line="-2521"/>
         <location line="+980"/>
         <source>Set up recovery and backup</source>
         <translation>Wiederherstellung und Backup einrichten</translation>
@@ -39369,23 +39389,23 @@ Escape und einige Tasten, die Lightning selbst verwendet, sind reserviert. Eine 
     </message>
     <message>
         <location line="+9"/>
-        <location line="+420"/>
+        <location line="+423"/>
         <source>Set a passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-421"/>
         <source>Change passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+416"/>
+        <location line="+419"/>
         <source>Unlock with passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-394"/>
+        <location line="-397"/>
         <source>Offline archive</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39460,12 +39480,7 @@ Escape und einige Tasten, die Lightning selbst verwendet, sind reserviert. Eine 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
-        <source>Not available in this session. A secure credential store or the passphrase vault is needed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+29"/>
+        <location line="+76"/>
         <source>Remove the old unprotected copy…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39530,7 +39545,7 @@ Escape und einige Tasten, die Lightning selbst verwendet, sind reserviert. Eine 
         <translation>Lizenz: GPL-3.0-or-later</translation>
     </message>
     <message>
-        <location line="-12832"/>
+        <location line="-12835"/>
         <location line="+4215"/>
         <source>Disable cursor blinking</source>
         <translation>Blinken des Textcursors deaktivieren</translation>

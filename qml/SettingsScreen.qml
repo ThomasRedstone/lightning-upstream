@@ -13030,9 +13030,12 @@ Item {
                                     visible: !root.storeProtectionAvailable
                                     color: AppTheme.stormTextMuted
                                     font.pixelSize: AppTheme.settingsHintSize
-                                    text: qsTr("Not available in this session. A secure "
-                                               + "credential store or the passphrase vault "
-                                               + "is needed.")
+                                    text: qsTr("Not available in this session. "
+                                               + "Protecting a new account's storage "
+                                               + "needs a secure credential store to "
+                                               + "keep its store keys; without one, "
+                                               + "Lightning cannot create a protected "
+                                               + "account here.")
                                     Accessible.name: text
                                 }
                                 AppButton {

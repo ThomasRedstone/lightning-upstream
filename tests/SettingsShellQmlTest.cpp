@@ -6870,10 +6870,15 @@ private slots:
     void protectFreshStoresToggleWritesSettingWithoutChangingState()
     {
         auto *settings = m_controller->settings();
+        SecretStore *originalStore = settings->secretStore();
+        FlagSecretStore secureStore(this);
         const auto restore = qScopeGuard([&] {
             settings->setLabsProtectFreshStores(false);
             m_controller->setStoreProtectionActualForTest(QString());
+            if (originalStore)
+                settings->setSecretStore(originalStore);
         });
+        settings->setSecretStore(&secureStore);
         QVERIFY(settings->saveSession(
             QStringLiteral("https://mock.local"),
             QStringLiteral("@alice:mock.local"),
@@ -6948,8 +6953,12 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(button->property("text").toString(),
                                   QStringLiteral("Set a passphrase\u2026"),
                                   3000);
-        QTRY_VERIFY(toggle->property("enabled").toBool());
-        QTRY_VERIFY(!unavailable->isVisible());
+        // Alice's vault serves Alice only; with no secure credential store
+        // the new-account preference stays honestly unavailable.
+        QTRY_VERIFY(!toggle->property("enabled").toBool());
+        QTRY_VERIFY(unavailable->isVisible());
+        QTRY_VERIFY(unavailable->property("text").toString().contains(
+            QStringLiteral("secure credential store")));
 
         auto *existingButton = item("labsProtectExistingButton");
         auto *existingUnavailable = item("labsProtectExistingUnavailable");
