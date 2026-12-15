@@ -5284,14 +5284,9 @@ bool AppController::storeProtectionAvailable() const
         || (m_client && qobject_cast<RustSdkMatrixClient *>(m_client.get()));
 #endif
     const bool secureBackend = m_settings && m_settings->secretsAreSecure();
-    // The vault behind StoreUnlock serves the active account only; a new
-    // account's keys go to the configured secret store, so only a vault
-    // installed as that store counts here.
-    const bool passphrasePathAvailable = m_settings && m_settings->secretStore()
-        && m_settings->secretStore()->backendKind()
-               == QLatin1String(kPassphraseVaultBackendKind);
+    // New accounts' keys go to the configured secret store, not the active account's vault.
     return SettingsManager::storeProtectionCapabilityAvailable(
-        rustBackend, secureBackend, passphrasePathAvailable);
+        rustBackend, secureBackend, false);
 }
 
 void AppController::refreshStoreProtectionState()

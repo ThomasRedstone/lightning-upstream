@@ -1595,7 +1595,7 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12695"/>
+        <location filename="../src/app/AppController.cpp" line="+12690"/>
         <source>Room invitation</source>
         <translation>Invitation au salon</translation>
     </message>
@@ -1718,7 +1718,7 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
         <translation>Appel entrant</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-9556"/>
+        <location filename="../src/app/AppController.cpp" line="-9551"/>
         <source>The sign-out was cancelled because the account changed. Nothing was reset.</source>
         <translation>La déconnexion a été annulée car le compte a changé. Rien n&apos;a été réinitialisé.</translation>
     </message>
@@ -1770,13 +1770,13 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7807"/>
+        <location line="+7802"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location line="-9166"/>
+        <location line="-9161"/>
         <source>Connecting…</source>
         <translation>Connexion…</translation>
     </message>
@@ -1847,27 +1847,27 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6162"/>
+        <location line="+6157"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning n&apos;a pas pu lire le fichier sélectionné.</translation>
     </message>
     <message>
-        <location line="-6168"/>
+        <location line="-6163"/>
         <location line="+23"/>
-        <location line="+6160"/>
+        <location line="+6155"/>
         <source>A room-key import is already in progress.</source>
         <translation>Un import de clés de salon est déjà en cours.</translation>
     </message>
     <message>
-        <location line="-6180"/>
-        <location line="+6181"/>
+        <location line="-6175"/>
+        <location line="+6176"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>Non connecté.</translation>
     </message>
     <message>
-        <location line="-7541"/>
+        <location line="-7536"/>
         <source>Room-key import failed.</source>
         <translation>L&apos;import des clés de salon a échoué.</translation>
     </message>
@@ -1882,7 +1882,7 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2309"/>
+        <location line="+2304"/>
         <source>No answer.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1953,19 +1953,19 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
         <translation>Utilisez des dates réelles au format YYYY-MM-DD, avec « Du » pas après « Au ».</translation>
     </message>
     <message>
-        <location line="-8659"/>
+        <location line="-8654"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
     </message>
     <message>
         <location line="-4749"/>
-        <location line="+8299"/>
+        <location line="+8294"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-7332"/>
+        <location line="-7327"/>
         <source>This is a test notification. If you can read it, desktop notifications work.</source>
         <translation>Ceci est une notification de test. Si vous pouvez la lire, les notifications du bureau fonctionnent.</translation>
     </message>
@@ -1995,7 +1995,7 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+969"/>
+        <location line="+964"/>
         <source>No signed-in account can open this link.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2401,8 +2401,8 @@ Elle ne touche ni à vos clés de chiffrement, ni à votre connexion, ni aux mes
         <translation>Les noms affichés sont limités à %1 caractères.</translation>
     </message>
     <message>
-        <location line="-7348"/>
-        <location line="+7516"/>
+        <location line="-7343"/>
+        <location line="+7511"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
@@ -30771,7 +30771,12 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
         <translation>Le backend Rust SDK n&apos;a pas pu être initialisé.</translation>
     </message>
     <message>
-        <location line="-1211"/>
+        <location line="-2340"/>
+        <source>You signed in, but Lightning did not save this account here because “Protect storage for new accounts” is on and no secure credential store can keep this account&apos;s store keys. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. The server now lists an unused session from this attempt; you can sign it out under Sessions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1129"/>
         <location line="+153"/>
         <source>A homeserver is required.</source>
         <translation>Un serveur d&apos;accueil est requis.</translation>
@@ -31146,12 +31151,7 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
         <translation>L’itinéraire réseau de ce compte n’a pas pu être appliqué, donc Lightning ne le connectera pas en direct. Vérifiez le proxy dans les paramètres.</translation>
     </message>
     <message>
-        <location line="+202"/>
-        <source>You signed in, but Lightning did not save this account here because “Protect storage for new accounts” is on and no secure credential store can keep this account&apos;s store keys. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. Lightning ends the unused session the server created for this attempt.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+209"/>
         <source>This sign-in was not attempted: “Protect storage for new accounts” is on, but no secure credential store on this device can keep a new account&apos;s store keys, so its protected storage could not be opened. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. Nothing was saved here.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -33992,12 +33992,12 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
     </message>
     <message>
         <location line="+3"/>
-        <location line="+12115"/>
+        <location line="+12116"/>
         <source>Refresh current room</source>
         <translation>Actualiser le salon actuel</translation>
     </message>
     <message>
-        <location line="-12114"/>
+        <location line="-12115"/>
         <source>refresh reload timeline</source>
         <translation>actualiser recharger conversation</translation>
     </message>
@@ -34007,12 +34007,12 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
         <location line="+977"/>
         <location line="+1040"/>
         <location line="+11"/>
-        <location line="+10109"/>
+        <location line="+10110"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location line="-12138"/>
+        <location line="-12139"/>
         <source>about version license</source>
         <translation>à propos version licence</translation>
     </message>
@@ -34627,34 +34627,34 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
     </message>
     <message>
         <location line="+15"/>
-        <location line="+414"/>
+        <location line="+415"/>
         <source>Local storage: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-389"/>
+        <location line="-390"/>
         <source>If you forget the passphrase, the local data it protects may become unreadable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+423"/>
+        <location line="+424"/>
         <source>Set a passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-421"/>
+        <location line="-422"/>
         <source>Change passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+419"/>
+        <location line="+420"/>
         <source>Unlock with passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-397"/>
+        <location line="-398"/>
         <source>Offline archive</source>
         <translation type="unfinished"></translation>
     </message>
@@ -38051,12 +38051,12 @@ Ces liens restent dans l&apos;état du salon. Ouvrez le successeur depuis l&apos
     <message>
         <location line="+9"/>
         <location line="+11980"/>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Protect storage for new accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-11995"/>
+        <location line="-11996"/>
         <source>protect encrypted local storage new accounts fresh stores passphrase vault experimental</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39201,7 +39201,7 @@ Les touches de mise en forme des messages ne s&apos;appliquent que lorsque la zo
         <translation>Configurer la signature croisée et la récupération…</translation>
     </message>
     <message>
-        <location line="+1332"/>
+        <location line="+1333"/>
         <source>Not available in this session. Protecting a new account&apos;s storage needs a secure credential store to keep its store keys; without one, Lightning cannot create a protected account here.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39211,7 +39211,7 @@ Les touches de mise en forme des messages ne s&apos;appliquent que lorsque la zo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2521"/>
+        <location line="-2522"/>
         <location line="+980"/>
         <source>Set up recovery and backup</source>
         <translation>Configurer la récupération et la sauvegarde</translation>
@@ -39475,7 +39475,7 @@ Les touches de mise en forme des messages ne s&apos;appliquent que lorsque la zo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+61"/>
         <source>When on, a newly created account opens its local stores with per-account keys. This request does not protect, migrate or sign in again any existing account, and turning it off does not unprotect a store that was created protected.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39545,7 +39545,7 @@ Les touches de mise en forme des messages ne s&apos;appliquent que lorsque la zo
         <translation>Licence : GPL-3.0-or-later</translation>
     </message>
     <message>
-        <location line="-12835"/>
+        <location line="-12836"/>
         <location line="+4215"/>
         <source>Disable cursor blinking</source>
         <translation>Désactiver le clignotement du curseur</translation>

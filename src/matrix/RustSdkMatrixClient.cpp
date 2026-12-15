@@ -987,8 +987,8 @@ bool RustSdkMatrixClient::refuseFreshProtectedSignIn(bool signedIn)
              "secure credential store can keep this account's store keys. "
              "Turn that preference off in Settings \u203A Labs, or sign in "
              "where a secure credential store is available, then try again. "
-             "Lightning ends the unused session the server created for "
-             "this attempt.")
+             "The server now lists an unused session from this attempt; "
+             "you can sign it out under Sessions.")
         : tr("This sign-in was not attempted: \u201CProtect storage for new "
              "accounts\u201D is on, but no secure credential store on this "
              "device can keep a new account's store keys, so its protected "

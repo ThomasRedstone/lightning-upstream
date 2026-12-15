@@ -12969,9 +12969,10 @@ Item {
                                         checked: typeof app !== "undefined" && app
                                                  && app.settings
                                                  && app.settings.labsProtectFreshStores === true
-                                        enabled: root.storeProtectionAvailable
-                                                 && typeof app !== "undefined" && app
+                                        enabled: typeof app !== "undefined" && app
                                                  && !!app.settings
+                                                 && (root.storeProtectionAvailable
+                                                     || app.settings.labsProtectFreshStores === true)
                                         Accessible.name: qsTr("Protect storage for new accounts")
                                         onToggled: app.settings.labsProtectFreshStores =
                                             !(app.settings.labsProtectFreshStores === true)

@@ -108,8 +108,11 @@ class FlagSecretStore final : public SecretStore
 public:
     explicit FlagSecretStore(QObject *parent = nullptr) : SecretStore(parent) {}
     bool secure = true;
+    bool available = true;
+    QString kind;
     bool isSecure() const override { return secure; }
-    bool isAvailable() const override { return true; }
+    bool isAvailable() const override { return available; }
+    QString backendKind() const override { return kind; }
     QString backendName() const override { return QStringLiteral("flag-test"); }
     bool storeSecret(const QString &userId, const QString &key,
                      const QString &value) override
@@ -7006,6 +7009,63 @@ private slots:
         m_controller->setStoreProtectionActualForTest(QStringLiteral("unprotected"));
         openSection(QStringLiteral("labs"));
         QTRY_VERIFY(!button->isVisible());
+        QTRY_VERIFY(!toggle->property("enabled").toBool());
+        QTRY_VERIFY(unavailable->isVisible());
+    }
+
+    void protectFreshStoresSwitchStaysEnabledToTurnOffWhenUnavailable()
+    {
+        auto *settings = m_controller->settings();
+        const QString alice = QStringLiteral("@alice:mock.local");
+        SecretStore *originalStore = settings->secretStore();
+        const auto restore = qScopeGuard([&] {
+            settings->setLabsProtectFreshStores(false);
+            m_controller->setStoreProtectionActualForTest(QString());
+            if (originalStore)
+                settings->setSecretStore(originalStore);
+            settings->setActiveAccountUserId(alice);
+        });
+        QVERIFY(settings->saveSession(QStringLiteral("https://mock.local"), alice,
+                                       QStringLiteral("ALICEDEVICE"),
+                                       QStringLiteral("alice-fixture-token")));
+        QVERIFY(!settings->secretsAreSecure());
+        settings->setLabsProtectFreshStores(true);
+        settings->setActiveAccountUserId(QString());
+        settings->setActiveAccountUserId(alice);
+        QCoreApplication::processEvents();
+        openSection(QStringLiteral("labs"));
+        auto *toggle = item("labsProtectFreshStoresSwitch");
+        auto *unavailable = item("labsProtectFreshStoresUnavailable");
+        QVERIFY(toggle && unavailable);
+        m_controller->setStoreProtectionActualForTest(QStringLiteral("unprotected"));
+        QTRY_VERIFY(toggle->property("enabled").toBool());
+        QTRY_COMPARE_WITH_TIMEOUT(toggle->property("checked").toBool(), true, 3000);
+
+        clickItem(toggle);
+        QTRY_VERIFY(!settings->labsProtectFreshStores());
+        QTRY_VERIFY(!toggle->property("enabled").toBool());
+        QTRY_VERIFY(unavailable->isVisible());
+    }
+
+    void aVaultKindStoreThatCannotAnswerDoesNotEnableProtection()
+    {
+        auto *settings = m_controller->settings();
+        SecretStore *originalStore = settings->secretStore();
+        FlagSecretStore vaultStore(this);
+        vaultStore.kind = QStringLiteral("passphrase-vault");
+        vaultStore.available = false;
+        const auto restore = qScopeGuard([&] {
+            m_controller->setStoreProtectionActualForTest(QString());
+            if (originalStore)
+                settings->setSecretStore(originalStore);
+        });
+        settings->setSecretStore(&vaultStore);
+        m_controller->setStoreProtectionActualForTest(QStringLiteral("unprotected"));
+        QVERIFY(!m_controller->storeProtectionAvailable());
+        openSection(QStringLiteral("labs"));
+        auto *toggle = item("labsProtectFreshStoresSwitch");
+        auto *unavailable = item("labsProtectFreshStoresUnavailable");
+        QVERIFY(toggle && unavailable);
         QTRY_VERIFY(!toggle->property("enabled").toBool());
         QTRY_VERIFY(unavailable->isVisible());
     }
