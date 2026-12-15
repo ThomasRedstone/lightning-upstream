@@ -5497,6 +5497,9 @@ void RustSdkMatrixClient::openRoomTimeline(const QString &roomId)
     for (const QString &oldRoom : leaving) {
         rememberViewGeneration(
             oldRoom, m_timelineTrackers.value(oldRoom).lastGeneration());
+        // Retire after erasing the tracker: the mirror trim refuses rooms
+        // that still hold an active view.
+        m_timelineTrackers.remove(oldRoom);
         retireRoomTimelineMirror(oldRoom);
         Q_EMIT roomViewClosed(oldRoom);
     }
@@ -5774,8 +5777,9 @@ bool RustSdkMatrixClient::reloadRoomTimelineAtLive(const QString &roomId)
     for (const QString &oldRoom : leaving) {
         rememberViewGeneration(
             oldRoom, m_timelineTrackers.value(oldRoom).lastGeneration());
-        retireRoomTimelineMirror(oldRoom);
         if (oldRoom != roomId) {
+            m_timelineTrackers.remove(oldRoom);
+            retireRoomTimelineMirror(oldRoom);
             m_identityWarningsBindings.remove(oldRoom);
             m_roomViewRefs.remove(oldRoom);
             Q_EMIT roomViewClosed(oldRoom);
@@ -6624,6 +6628,7 @@ void RustSdkMatrixClient::closeRoomTimeline()
     for (const QString &room : closing) {
         rememberViewGeneration(
             room, m_timelineTrackers.value(room).lastGeneration());
+        m_timelineTrackers.remove(room);
         retireRoomTimelineMirror(room);
         Q_EMIT roomViewClosed(room);
     }
@@ -9238,6 +9243,7 @@ void RustSdkMatrixClient::handleRustEvent(const QJsonObject &event,
         if (tracker != m_timelineTrackers.cend())
             rememberViewGeneration(roomId, tracker->lastGeneration());
         rememberViewGeneration(roomId, generation);
+        m_timelineTrackers.remove(roomId);
         retireRoomTimelineMirror(roomId);
         return;
     }
