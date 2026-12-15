@@ -27,7 +27,7 @@ use oauth2::{
 use oauth2_reqwest::ReqwestClient;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum RateLimitNotice {
+pub enum RateLimitNotice {
     Waiting(u64),
     Exhausted,
 }
