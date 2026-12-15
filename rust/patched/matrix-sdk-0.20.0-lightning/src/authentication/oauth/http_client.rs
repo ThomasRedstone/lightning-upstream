@@ -14,7 +14,10 @@
 
 //! HTTP client and helpers for making OAuth 2.0 requests.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::Duration;
 
 use matrix_sdk_base::BoxFuture;
@@ -23,13 +26,20 @@ use oauth2::{
 };
 use oauth2_reqwest::ReqwestClient;
 
-pub(super) type RateLimitListener = Arc<dyn Fn(u64) + Send + Sync>;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RateLimitNotice {
+    Waiting(u64),
+    Exhausted,
+}
+
+pub(super) type RateLimitListener = Arc<dyn Fn(RateLimitNotice) + Send + Sync>;
 
 /// An HTTP client for making OAuth 2.0 requests.
 #[derive(Clone)]
 pub(super) struct OAuthHttpClient {
     pub(super) inner: ReqwestClient,
     pub(super) rate_limit_listener: Arc<Mutex<Option<RateLimitListener>>>,
+    pub(super) rate_limit_cancel: Arc<AtomicBool>,
     /// Rewrite HTTPS requests to use HTTP instead.
     ///
     /// This is a workaround to bypass some checks that require an HTTPS URL,
@@ -87,12 +97,26 @@ impl<'c> AsyncHttpClient<'c> for OAuthHttpClient {
             };
             for attempt in 0..3 {
                 let response = self.inner.call(request.clone()).await?;
-                if response.status().as_u16() != 429 || attempt == 2 {
+                if response.status().as_u16() != 429 {
                     return Ok(response);
                 }
-                let wait_ms = retry_after_ms(&response).unwrap_or(1000);
-                listener(wait_ms);
-                matrix_sdk_common::sleep::sleep(Duration::from_millis(wait_ms)).await;
+                if attempt == 2 {
+                    listener(RateLimitNotice::Exhausted);
+                    return Ok(response);
+                }
+                let mut wait_ms = retry_after_ms(&response).unwrap_or(1000);
+                listener(RateLimitNotice::Waiting(wait_ms));
+                while wait_ms > 0 {
+                    if self.rate_limit_cancel.load(Ordering::SeqCst) {
+                        return Ok(response);
+                    }
+                    let slice = wait_ms.min(50);
+                    matrix_sdk_common::sleep::sleep(Duration::from_millis(slice)).await;
+                    wait_ms -= slice;
+                }
+                if self.rate_limit_cancel.load(Ordering::SeqCst) {
+                    return Ok(response);
+                }
             }
             unreachable!()
         })
@@ -235,7 +259,7 @@ mod tests {
         use oauth2_reqwest::ReqwestClient;
         use wiremock::{Mock, MockServer, ResponseTemplate, matchers::{method, path}};
 
-        use super::{OAuthHttpClient, RateLimitListener};
+        use super::{OAuthHttpClient, RateLimitListener, RateLimitNotice};
 
         let server = MockServer::start().await;
         server
@@ -266,10 +290,11 @@ mod tests {
         let waits = Arc::new(Mutex::new(Vec::new()));
         let seen = Arc::clone(&waits);
         let listener: RateLimitListener =
-            Arc::new(move |wait_ms| seen.lock().unwrap().push(wait_ms));
+            Arc::new(move |notice| seen.lock().unwrap().push(notice));
         let client = OAuthHttpClient {
             inner: ReqwestClient::from(reqwest::Client::new()),
             rate_limit_listener: Arc::new(Mutex::new(Some(listener))),
+            rate_limit_cancel: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             insecure_rewrite_https_to_http: false,
         };
         let url = format!("{}/token", server.uri()).parse::<http::Uri>().unwrap();
@@ -277,6 +302,58 @@ mod tests {
             http::Request::builder().method("POST").uri(url).body(Vec::new()).unwrap();
         let response = client.call(request).await.unwrap();
         assert_eq!(response.status().as_u16(), 200);
-        assert_eq!(*waits.lock().unwrap(), vec![1000]);
+        assert_eq!(*waits.lock().unwrap(), vec![RateLimitNotice::Waiting(1000)]);
+    }
+
+    #[async_test]
+    async fn a_cancelled_wait_returns_the_429_without_retrying() {
+        use std::sync::{
+            Arc, Mutex,
+            atomic::{AtomicBool, Ordering},
+        };
+        use std::time::Duration;
+
+        use oauth2::AsyncHttpClient;
+        use oauth2_reqwest::ReqwestClient;
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::{method, path}};
+
+        use super::{OAuthHttpClient, RateLimitListener, RateLimitNotice};
+
+        let server = MockServer::start().await;
+        server
+            .register(
+                Mock::given(method("POST"))
+                    .and(path("/token"))
+                    .respond_with(
+                        ResponseTemplate::new(429)
+                            .insert_header("Retry-After", "30")
+                            .set_body_json(serde_json::json!({ "error": "slow_down" })),
+                    )
+                    .expect(1),
+            )
+            .await;
+
+        let waits = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&waits);
+        let listener: RateLimitListener =
+            Arc::new(move |notice| seen.lock().unwrap().push(notice));
+        let cancel = Arc::new(AtomicBool::new(false));
+        let client = OAuthHttpClient {
+            inner: ReqwestClient::from(reqwest::Client::new()),
+            rate_limit_listener: Arc::new(Mutex::new(Some(listener))),
+            rate_limit_cancel: Arc::clone(&cancel),
+            insecure_rewrite_https_to_http: false,
+        };
+        let url = format!("{}/token", server.uri()).parse::<http::Uri>().unwrap();
+        let request =
+            http::Request::builder().method("POST").uri(url).body(Vec::new()).unwrap();
+        let handle = tokio::spawn(async move { client.call(request).await });
+        while waits.lock().unwrap().is_empty() {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        cancel.store(true, Ordering::SeqCst);
+        let response = handle.await.unwrap().unwrap();
+        assert_eq!(response.status().as_u16(), 429);
+        assert_eq!(*waits.lock().unwrap(), vec![RateLimitNotice::Waiting(30000)]);
     }
 }

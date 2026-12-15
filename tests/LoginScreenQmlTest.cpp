@@ -1686,6 +1686,23 @@ private slots:
                  qPrintable(text(QStringLiteral("loginErrorLabel"))));
     }
 
+    void aRateLimitedBrowserSignInShowsTheRetryWait()
+    {
+        m_client->answer(kServer, false, true, false, true,
+                         QStringLiteral("https://example.org/"));
+        QCoreApplication::processEvents();
+        click(QStringLiteral("browserLoginButton"));
+        QVERIFY(m_auth->browserLoginInProgress());
+        QVERIFY(!shown(QStringLiteral("oauthRateLimitLabel")));
+
+        Q_EMIT m_client->loginRateLimited(9000);
+        QTRY_VERIFY(shown(QStringLiteral("oauthRateLimitLabel")));
+        QVERIFY2(text(QStringLiteral("oauthRateLimitLabel"))
+                     .contains(QStringLiteral("retrying in 9 s")),
+                 qPrintable(text(QStringLiteral("oauthRateLimitLabel"))));
+        QVERIFY(shown(QStringLiteral("browserLoginCancelButton")));
+    }
+
     void editingAFieldClearsTheError()
     {
         m_client->answer(kServer, true, false, false, true,
