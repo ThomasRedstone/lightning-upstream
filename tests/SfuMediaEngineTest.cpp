@@ -9498,7 +9498,7 @@ true);
         g_object_set(src, "format", GST_FORMAT_TIME, "is-live", TRUE,
                      "caps", caps, nullptr);
         gst_caps_unref(caps);
-        QVERIFY(gst_bin_add_many(GST_BIN(pipeline), src, jitterbuffer, sink, nullptr));
+        gst_bin_add_many(GST_BIN(pipeline), src, jitterbuffer, sink, nullptr);
         gst_object_unref(jitterbuffer);
         QVERIFY(gst_element_link_many(src, jitterbuffer, sink, nullptr));
 
