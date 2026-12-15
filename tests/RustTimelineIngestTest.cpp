@@ -14,6 +14,7 @@ using matrix::rust_timeline::eventFromItemJson;
 using matrix::rust_timeline::eventsFromItemArray;
 using matrix::rust_timeline::SyncAppendResult;
 using matrix::rust_timeline::appendSyncEvent;
+using matrix::rust_timeline::appendSyncEventAtTail;
 using matrix::rust_timeline::readPushVerdict;
 
 namespace {
@@ -154,6 +155,12 @@ private Q_SLOTS:
     void appendBatchDeduplicatesAgainstMirror();
     void syncAppendInsertsBeforeTrailingVirtuals();
     void reopenSequenceKeepsPeerAndOwnSingle();
+    void appendAllFoldedReportsEveryFold();
+    void syncAtTailSkipsOlderThanRemoteRow();
+    void syncAtTailAppendsTailwardsEvent();
+    void syncAtTailDuplicateIsNoOp();
+    void echoReplaceExemptFromTailGuard();
+    void insertRelocatesMirroredRowToSdkIndex();
 };
 
 namespace {
@@ -2220,13 +2227,20 @@ void RustTimelineIngestTest::setReconcileRemovesEchoWhenRemoteAlreadyMirrored()
     set.insert(QStringLiteral("index"), 0);
     set.insert(QStringLiteral("item"),
                itemJson(QStringLiteral("uid-r"), QStringLiteral("$mine"),
-                        QStringLiteral("mine")));
+                        QStringLiteral("mine now readable")));
     const auto outcome = applyTimelineDiff(mirror, set, kRoom);
     QCOMPARE(outcome.kind, DiffOutcome::Removed);
     QCOMPARE(outcome.index, 0);
     QCOMPARE(mirror.size(), 1);
     QCOMPARE(countEventId(mirror, QStringLiteral("$mine")), 1);
     QVERIFY(!mirror.first().isLocalEcho);
+    QCOMPARE(mirror.first().body, QStringLiteral("mine now readable"));
+    QCOMPARE(outcome.foldedChanges.size(), 1);
+    QCOMPARE(outcome.foldedChanges.first().first, 0);
+    QCOMPARE(outcome.foldedChanges.first().second.eventId,
+             QStringLiteral("$mine"));
+    QCOMPARE(outcome.foldedChanges.first().second.body,
+             QStringLiteral("mine now readable"));
 }
 
 void RustTimelineIngestTest::insertOfMirroredRemoteUpdatesInPlace()
@@ -2261,6 +2275,12 @@ void RustTimelineIngestTest::appendBatchDeduplicatesAgainstMirror()
     QCOMPARE(mirror.size(), 2);
     QCOMPARE(mirror.at(0).body, QStringLiteral("body 0 updated"));
     QCOMPARE(countEventId(mirror, QStringLiteral("$ev0")), 1);
+    QCOMPARE(outcome.foldedChanges.size(), 1);
+    QCOMPARE(outcome.foldedChanges.first().first, 0);
+    QCOMPARE(outcome.foldedChanges.first().second.eventId,
+             QStringLiteral("$ev0"));
+    QCOMPARE(outcome.foldedChanges.first().second.body,
+             QStringLiteral("body 0 updated"));
 }
 
 void RustTimelineIngestTest::syncAppendInsertsBeforeTrailingVirtuals()
@@ -2335,6 +2355,145 @@ void RustTimelineIngestTest::reopenSequenceKeepsPeerAndOwnSingle()
     QCOMPARE(mirror.size(), 3);
     QCOMPARE(countEventId(mirror, QStringLiteral("$peer")), 1);
     QCOMPARE(countEventId(mirror, QStringLiteral("$mine")), 1);
+}
+
+void RustTimelineIngestTest::appendAllFoldedReportsEveryFold()
+{
+    auto mirror = mirrorOf(2);
+    QJsonObject diff = diffJson(QStringLiteral("append"));
+    diff.insert(QStringLiteral("items"),
+                QJsonArray{
+                    itemJson(QStringLiteral("item1"), QStringLiteral("$ev1"),
+                             QStringLiteral("body 1 updated")),
+                    itemJson(QStringLiteral("item0"), QStringLiteral("$ev0"),
+                             QStringLiteral("body 0 updated")),
+                });
+    const auto outcome = applyTimelineDiff(mirror, diff, kRoom);
+    QCOMPARE(outcome.kind, DiffOutcome::Appended);
+    QVERIFY(outcome.items.isEmpty());
+    QCOMPARE(mirror.size(), 2);
+    QCOMPARE(mirror.at(0).body, QStringLiteral("body 0 updated"));
+    QCOMPARE(mirror.at(1).body, QStringLiteral("body 1 updated"));
+    QCOMPARE(outcome.foldedChanges.size(), 2);
+    QCOMPARE(outcome.foldedChanges.at(0).first, 1);
+    QCOMPARE(outcome.foldedChanges.at(0).second.body,
+             QStringLiteral("body 1 updated"));
+    QCOMPARE(outcome.foldedChanges.at(1).first, 0);
+    QCOMPARE(outcome.foldedChanges.at(1).second.body,
+             QStringLiteral("body 0 updated"));
+}
+
+void RustTimelineIngestTest::syncAtTailSkipsOlderThanRemoteRow()
+{
+    TimelineEvent newer = eventFromItemJson(
+        itemJson(QStringLiteral("p1"), QStringLiteral("$newer"),
+                 QStringLiteral("newer")),
+        kRoom);
+    newer.timestamp = newer.timestamp.addMSecs(10000);
+    QList<TimelineEvent> mirror{ newer };
+
+    TimelineEvent older = eventFromItemJson(
+        itemJson(QStringLiteral("p0"), QStringLiteral("$older"),
+                 QStringLiteral("older")),
+        kRoom);
+    older.sender = QStringLiteral("@bob:example.org");
+    int at = -42;
+    QCOMPARE(appendSyncEventAtTail(mirror, older, &at),
+             SyncAppendResult::SkippedOld);
+    QCOMPARE(mirror.size(), 1);
+    QCOMPARE(countEventId(mirror, QStringLiteral("$older")), 0);
+}
+
+void RustTimelineIngestTest::syncAtTailAppendsTailwardsEvent()
+{
+    auto mirror = mirrorOf(1);
+    TimelineEvent peer = eventFromItemJson(
+        itemJson(QStringLiteral("p1"), QStringLiteral("$peer"),
+                 QStringLiteral("from B")),
+        kRoom);
+    peer.sender = QStringLiteral("@bob:example.org");
+    peer.timestamp = peer.timestamp.addMSecs(10000);
+    int at = -1;
+    QCOMPARE(appendSyncEventAtTail(mirror, peer, &at),
+             SyncAppendResult::Appended);
+    QCOMPARE(at, 1);
+    QCOMPARE(mirror.size(), 2);
+    QCOMPARE(countEventId(mirror, QStringLiteral("$peer")), 1);
+}
+
+void RustTimelineIngestTest::syncAtTailDuplicateIsNoOp()
+{
+    auto mirror = mirrorOf(1);
+    TimelineEvent again = eventFromItemJson(
+        itemJson(QStringLiteral("item0"), QStringLiteral("$ev0"),
+                 QStringLiteral("body 0 changed")),
+        kRoom);
+    int at = -1;
+    QCOMPARE(appendSyncEventAtTail(mirror, again, &at),
+             SyncAppendResult::Duplicate);
+    QCOMPARE(mirror.size(), 1);
+    QCOMPARE(mirror.first().body, QStringLiteral("body 0"));
+}
+
+void RustTimelineIngestTest::echoReplaceExemptFromTailGuard()
+{
+    TimelineEvent peer = eventFromItemJson(
+        itemJson(QStringLiteral("p1"), QStringLiteral("$peer"),
+                 QStringLiteral("from B")),
+        kRoom);
+    peer.sender = QStringLiteral("@bob:example.org");
+    peer.timestamp = peer.timestamp.addMSecs(10000);
+    QList<TimelineEvent> mirror{ peer };
+    QCOMPARE(applyTimelineDiff(mirror, pushBackDiff(pendingEcho(QStringLiteral("mine"))),
+                               kRoom)
+                 .kind,
+             DiffOutcome::Appended);
+    QCOMPARE(mirror.size(), 2);
+
+    TimelineEvent own = eventFromItemJson(
+        itemJson(QStringLiteral("uid-echo"), QStringLiteral("$mine"),
+                 QStringLiteral("mine")),
+        kRoom);
+    own.sender = QStringLiteral("@me:example.org");
+    int at = -1;
+    QCOMPARE(appendSyncEventAtTail(mirror, own, &at),
+             SyncAppendResult::ReplacedEcho);
+    QCOMPARE(at, 1);
+    QCOMPARE(mirror.size(), 2);
+    QCOMPARE(countEventId(mirror, QStringLiteral("$mine")), 1);
+    QVERIFY(!mirror.at(1).isLocalEcho);
+}
+
+void RustTimelineIngestTest::insertRelocatesMirroredRowToSdkIndex()
+{
+    auto mirror = mirrorOf(1);
+    QCOMPARE(applyTimelineDiff(mirror, pushBackDiff(pendingEcho(QStringLiteral("mine"))),
+                               kRoom)
+                 .kind,
+             DiffOutcome::Appended);
+
+    TimelineEvent peer = eventFromItemJson(
+        itemJson(QStringLiteral("p1"), QStringLiteral("$peer"),
+                 QStringLiteral("from B")),
+        kRoom);
+    peer.sender = QStringLiteral("@bob:example.org");
+    int at = -1;
+    QCOMPARE(appendSyncEvent(mirror, peer, &at), SyncAppendResult::Appended);
+    QCOMPARE(mirror.size(), 3);
+
+    QJsonObject peerItem = itemJson(QStringLiteral("p1"),
+                                    QStringLiteral("$peer"),
+                                    QStringLiteral("from B"));
+    peerItem.insert(QStringLiteral("sender"),
+                    QStringLiteral("@bob:example.org"));
+    const auto outcome =
+        applyTimelineDiff(mirror, insertDiff(1, peerItem), kRoom);
+    QCOMPARE(outcome.kind, DiffOutcome::Reset);
+    QCOMPARE(mirror.size(), 3);
+    QCOMPARE(mirror.at(0).eventId, QStringLiteral("$ev0"));
+    QCOMPARE(mirror.at(1).eventId, QStringLiteral("$peer"));
+    QVERIFY(mirror.at(2).isLocalEcho);
+    QCOMPARE(countEventId(mirror, QStringLiteral("$peer")), 1);
 }
 
 QTEST_GUILESS_MAIN(RustTimelineIngestTest)

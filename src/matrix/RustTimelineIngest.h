@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
+#include <QPair>
 #include <QString>
 
 namespace matrix::rust_timeline {
@@ -28,6 +29,9 @@ struct DiffOutcome {
     int index = -1;
     int length = -1;
     QList<TimelineEvent> items;
+    // Updates folded into rows the mirror already held, beyond the row
+    // kind/index/items already reports; handlers emit each as a row change.
+    QList<QPair<int, TimelineEvent>> foldedChanges;
 
     bool liveRemoteInsert = false;
     bool becameDecrypted = false;
@@ -65,6 +69,7 @@ enum class SyncAppendResult {
     Inserted,
     ReplacedEcho,
     Duplicate,
+    SkippedOld,
 };
 
 // Mirrors a sync-routed event into `mirror` exactly once: a remote eventId
@@ -72,6 +77,13 @@ enum class SyncAppendResult {
 // replaced in place, anything else lands before trailing virtual rows.
 SyncAppendResult appendSyncEvent(QList<TimelineEvent> &mirror,
                                  const TimelineEvent &event, int *index);
+
+// appendSyncEvent for the open room's sync route: duplicates and pending-echo
+// replacements resolve first, and a new event lands only when it is not older
+// than a remote row already mirrored (older rows belong to timeline diffs,
+// which place them positionally).
+SyncAppendResult appendSyncEventAtTail(QList<TimelineEvent> &mirror,
+                                       const TimelineEvent &event, int *index);
 
 TimelineEvent eventFromItemJson(const QJsonObject &item, const QString &roomId);
 
