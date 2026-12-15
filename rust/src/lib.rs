@@ -18751,7 +18751,7 @@ async fn run_classic_sync_with(
     cancel: tokio::sync::oneshot::Receiver<()>,
     silence: ClassicSilenceBudget,
 ) {
-    let timelines = Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events)));
+    let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
     run_classic_sync_with_timelines(
         client, events, verification_live, sync_notify, cancel, silence, timelines,
     )
@@ -34476,7 +34476,7 @@ mod modern_sync_auth_tests {
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(Default::default())),
-                    Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events))),
+                    Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                     Default::default(),
                     cancel_rx,
                 ),
@@ -34626,7 +34626,7 @@ mod modern_sync_auth_tests {
                         Arc::new(Mutex::new(None)),
                         Arc::new(Mutex::new(None)),
                         Arc::new(Mutex::new(Default::default())),
-                        Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events))),
+                        Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                         Default::default(),
                         cancel_rx,
                     )),
@@ -34923,7 +34923,7 @@ mod sync_probe_selection_tests {
                 let _ = cancel_tx.send(());
             };
             let verification_live: VerificationLive = Arc::new(|| false);
-            let timelines = Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events)));
+            let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
             tokio::join!(
                 run_authoritative_sync(
                     client,
@@ -35059,7 +35059,7 @@ mod sync_probe_selection_tests {
                 let _ = cancel_tx.send(());
             };
             let verification_live: VerificationLive = Arc::new(|| false);
-            let timelines = Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events)));
+            let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
             tokio::join!(
                 run_authoritative_sync(
                     client,
@@ -35252,7 +35252,7 @@ mod warm_room_expiry_tests {
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(None)),
                     Arc::clone(&set),
-                    Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events))),
+                    Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                     Default::default(),
                     cancel_rx,
                 ),
