@@ -430,7 +430,7 @@ Item {
                 }
             }
 
-            FocusScope {
+            Item {
                 id: resultsScope
                 objectName: "mediaBrowserResultsScope"
                 anchors.fill: parent

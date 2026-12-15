@@ -46,6 +46,7 @@
 #include "calls/OneToOneDm.h"
 #include "media/MediaImageProvider.h"
 #include "models/ContextController.h"
+#include "models/MediaHistoryModel.h"
 #include "models/PaginationController.h"
 #include "models/ReverseListProxyModel.h"
 #include "models/RoomListModel.h"
@@ -16450,6 +16451,207 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(banner->isVisible(), kSignalTimeoutMs);
         QCOMPARE(banner->property("warningCount").toInt(), 1);
         QCOMPARE(realWarnings(warnings), QStringList{});
+    }
+
+    void tabFromTheMediaSearchReachesTheGridInTheRealPane()
+    {
+        class MediaClient final : public MockMatrixClient
+        {
+        public:
+            bool supportsMediaHistory() const override { return true; }
+            quint64 requestMediaHistoryPage(const QString &roomId, int, bool,
+                                            quint64) override
+            {
+                const quint64 op = ++nextOp;
+                QTimer::singleShot(0, this, [this, op, roomId] {
+                    QVariantList rows;
+                    for (int i = 0; i < 12; ++i) {
+                        const QString id = QStringLiteral("$e%1").arg(i);
+                        rows.append(QVariantMap{
+                            {QStringLiteral("eventId"), id},
+                            {QStringLiteral("kind"), QStringLiteral("image")},
+                            {QStringLiteral("sender"),
+                             QStringLiteral("@alice:mock.local")},
+                            {QStringLiteral("timestampMs"),
+                             qint64(1700000000000LL + i * 1000)},
+                            {QStringLiteral("body"), QStringLiteral("img") + id},
+                            {QStringLiteral("filename"),
+                             QStringLiteral("img") + id + QStringLiteral(".png")},
+                            {QStringLiteral("mimetype"),
+                             QStringLiteral("image/png")},
+                            {QStringLiteral("size"), qint64(1000 + i)},
+                            {QStringLiteral("mxc"),
+                             QStringLiteral("mxc://mock.local/") + id.mid(1)},
+                            {QStringLiteral("mediaKey"), id},
+                            {QStringLiteral("mediaWidth"), 100},
+                            {QStringLiteral("mediaHeight"), 100},
+                        });
+                    }
+                    Q_EMIT mediaHistoryPage(op, roomId, rows, rows.size(),
+                                            rows.size(), 0, true, false);
+                });
+                return op;
+            }
+            quint64 nextOp = 700;
+        };
+        MediaClient mediaClient;
+        AppController controller(AppController::MockBackend);
+        const QString roomId = loginAndRoomIdAt(controller, 0);
+        QVERIFY(!roomId.isEmpty());
+        controller.setCurrentRoomId(roomId);
+
+        auto *history = qobject_cast<MediaHistoryModel *>(
+            controller.mediaHistory());
+        QVERIFY(history);
+        history->setClient(&mediaClient);
+
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("app", &controller);
+        QQmlComponent component(&engine);
+        component.setData(QByteArrayLiteral(R"QML(
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import MatrixClient
+
+ApplicationWindow {
+    width: 1400
+    height: 850
+    visible: true
+    property alias paneItem: pane
+    SplitView {
+        anchors.fill: parent
+        Button {
+            objectName: "railHomeButton"
+            text: "Home"
+            SplitView.preferredWidth: 90
+        }
+        FocusScope {
+            focus: true
+            SplitView.fillWidth: true
+            SplitView.minimumWidth: 320
+            TimelinePane {
+                id: pane
+                anchors.fill: parent
+            }
+        }
+        Button {
+            objectName: "railAfterButton"
+            text: "After"
+            SplitView.preferredWidth: 90
+        }
+    }
+}
+)QML"), QUrl(QStringLiteral("media-grid-tab.qml")));
+        QVERIFY2(component.errors().isEmpty(),
+                 qPrintable(component.errorString()));
+        std::unique_ptr<QObject> windowObject(component.create());
+        QVERIFY(windowObject);
+        auto *window = qobject_cast<QQuickWindow *>(windowObject.get());
+        QVERIFY(window);
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto *pane = windowObject->property("paneItem")
+                         .value<QQuickItem *>();
+        QVERIFY(pane);
+        QVERIFY(pane->setProperty("infoOpen", true));
+
+        auto *panel = window->findChild<QQuickItem *>(
+            QStringLiteral("roomInfoPanel"));
+        QVERIFY(panel);
+        QVERIFY(QMetaObject::invokeMethod(panel, "openForRoom",
+                                          Q_ARG(QVariant, roomId)));
+        QCoreApplication::processEvents();
+        QVERIFY(panel->setProperty("section", QStringLiteral("media")));
+        QTRY_VERIFY_WITH_TIMEOUT(
+            history->property("shownCount").toInt() >= 12,
+            kSignalTimeoutMs);
+
+        auto *search = panel->findChild<QQuickItem *>(
+            QStringLiteral("mediaBrowserSearch"));
+        QVERIFY(search);
+        QQuickItem *grid = nullptr;
+        {
+            QList<QQuickItem *> stack{panel};
+            while (!stack.isEmpty() && !grid) {
+                QQuickItem *item = stack.takeLast();
+                for (QQuickItem *child : item->childItems()) {
+                    if (child->metaObject()->indexOfProperty(
+                            "cellWidth") >= 0 && child->isVisible())
+                        grid = child;
+                    stack.append(child);
+                }
+            }
+        }
+        QVERIFY(grid);
+
+        const QPointF centre = search->mapToItem(
+            window->contentItem(), search->boundingRect().center());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          centre.toPoint());
+        QCoreApplication::processEvents();
+        {
+            QQuickItem *focused = window->activeFocusItem();
+            qWarning("TABCHAIN after-click focus=%s/%s searchActive=%d",
+                     focused ? focused->metaObject()->className() : "",
+                     focused ? qPrintable(focused->objectName()) : "",
+                     int(search->hasActiveFocus()));
+        }
+        QVERIFY(QTest::qWaitFor(
+            [&] { return search->hasActiveFocus(); }, 2000));
+
+        int reachedAt = -1;
+        for (int tab = 1; tab <= 25; ++tab) {
+            QTest::keyClick(window, Qt::Key_Tab);
+            QCoreApplication::processEvents();
+            QQuickItem *focused = window->activeFocusItem();
+            qWarning("TABCHAIN tab=%d focus=%s/%s gridActive=%d", tab,
+                     focused ? focused->metaObject()->className() : "",
+                     focused ? qPrintable(focused->objectName()) : "",
+                     int(grid->hasActiveFocus()));
+            if (grid->hasActiveFocus()) {
+                reachedAt = tab;
+                break;
+            }
+        }
+        QVERIFY2(reachedAt > 0,
+                 "Tab from the media search field never reached the grid");
+
+        QTRY_VERIFY_WITH_TIMEOUT(
+            grid->property("currentItem")
+                .value<QQuickItem *>() != nullptr,
+            kSignalTimeoutMs);
+        const int atStart = grid->property("currentIndex").toInt();
+        QVERIFY(atStart >= 0);
+        QTest::keyClick(window, Qt::Key_Right);
+        QTRY_COMPARE(grid->property("currentIndex").toInt(), atStart + 1);
+        const int beforeDown = grid->property("currentIndex").toInt();
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_VERIFY(grid->property("currentIndex").toInt() > beforeDown);
+
+        auto *current = grid->property("currentItem").value<QQuickItem *>();
+        QVERIFY(current);
+        QQuickItem *ring = nullptr;
+        {
+            QList<QQuickItem *> stack{current};
+            while (!stack.isEmpty() && !ring) {
+                QQuickItem *item = stack.takeLast();
+                for (QQuickItem *child : item->childItems()) {
+                    if (child->objectName() == QStringLiteral("focusRing"))
+                        ring = child;
+                    stack.append(child);
+                }
+            }
+        }
+        QVERIFY(ring);
+        QTRY_VERIFY(ring->isVisible());
+
+        QSignalSpy opened(panel,
+                          SIGNAL(openImagesRequested(QVariantList, int)));
+        const int atEnter = grid->property("currentIndex").toInt();
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 1, kSignalTimeoutMs);
+        QCOMPARE(opened.at(0).at(1).toInt(), atEnter);
     }
 };
 
