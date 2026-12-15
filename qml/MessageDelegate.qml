@@ -2279,6 +2279,7 @@ Item {
                         mxc: model.senderAvatarMxc || ""
                         name: model.senderDisplayName || model.senderInitials
                         colorKey: model.sender || ""
+                        hoverCursorShape: Qt.PointingHandCursor
                         Accessible.name: qsTr("Avatar for %1").arg(
                                              model.senderDisplayName || model.sender)
 
@@ -2287,7 +2288,6 @@ Item {
                             acceptedButtons: Qt.LeftButton
                             onTapped: root.openSenderProfileForRow(parent)
                         }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
                 }
 
@@ -2464,15 +2464,13 @@ Item {
                                 name: model.senderDisplayName
                                       || model.senderInitials
                                 colorKey: model.sender || ""
+                                hoverCursorShape: Qt.PointingHandCursor
                                 Accessible.name: qsTr("Avatar for %1").arg(
                                     model.senderDisplayName || model.sender)
                                 TapHandler {
                                     enabled: root.rowActionsEnabled
                                     acceptedButtons: Qt.LeftButton
                                     onTapped: root.openSenderProfileForRow(parent)
-                                }
-                                HoverHandler {
-                                    cursorShape: Qt.PointingHandCursor
                                 }
                             }
                         }
@@ -7394,14 +7392,10 @@ Item {
                         .indexOf("send-queue.localhost") >= 0 : false)
             property string animatedSource: ""
             readonly property int gifMode: MotionPolicy.mode
-            property bool gifHovered: false
-            HoverHandler {
-                enabled: imageBox.isGif && imageBox.gifMode === 1
-                onHoveredChanged: imageBox.gifHovered = hovered
-            }
+            readonly property bool gifHovered: imageGifHover.hovered
             readonly property bool animateGif:
                 isGif && MotionPolicy.allowed
-                && MotionPolicy.plays(gifHovered)
+                && MotionPolicy.plays(imageGifHover.hovered)
                 && !pendingMedia && animatedSource.length > 0
                 && !root.mediaHidden && !root.spoilerHidden
 
@@ -7734,6 +7728,7 @@ Item {
                             activeFocusOnTab: true
                             readonly property bool revealed:
                                 gifStarHover.hovered || starHover.hovered
+                                || imageBox.gifHovered
                                 || gifStarButton.activeFocus
                             opacity: revealed ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 100 } }
@@ -7820,6 +7815,11 @@ Item {
                          && (img.status === Image.Error
                              || imageBox.bridgeFailed)
             }
+
+            HoverHandler {
+                id: imageGifHover
+                enabled: imageBox.isGif && imageBox.gifMode === 1
+            }
         }
     }
 
@@ -7857,9 +7857,8 @@ Item {
                 declaredMimetype === "" || declaredMimetype === "image/gif"
                 || declaredMimetype === "image/webp"
             readonly property int gifMode: MotionPolicy.mode
-            property bool gifHovered: false
             readonly property bool playAnimation:
-                MotionPolicy.plays(gifHovered)
+                MotionPolicy.plays(stickerHover.hovered)
             onGifModeChanged: refreshAnimatedSource()
             property string animatedSource: ""
 
@@ -7963,11 +7962,6 @@ Item {
                     onRevealRequested: root.setMediaHidden(false)
                 }
             }
-            HoverHandler {
-                id: stickerHover
-                enabled: !root.mediaHidden
-                onHoveredChanged: stickerBox.gifHovered = hovered
-            }
             readonly property bool loadFailed:
                 !root.mediaHidden
                 && (stickerImg.status === Image.Error || bridgeFailed)
@@ -8025,6 +8019,10 @@ Item {
                         maximumLineCount: 1
                     }
                 }
+            }
+            HoverHandler {
+                id: stickerHover
+                enabled: !root.mediaHidden
             }
         }
     }
