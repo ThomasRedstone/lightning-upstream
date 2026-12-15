@@ -8187,7 +8187,10 @@ fn event_item_to_json(
                     restore_raw_formatted_body(&mut out, event, message.is_edited());
                     if matches!(
                         message.msgtype(),
-                        MessageType::Image(_) | MessageType::Video(_) | MessageType::Audio(_)
+                        MessageType::Image(_)
+                            | MessageType::Video(_)
+                            | MessageType::Audio(_)
+                            | MessageType::File(_)
                     ) {
                         fill_spoiler(&mut out, event, primary_source.as_ref());
                     }

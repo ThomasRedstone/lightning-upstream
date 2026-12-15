@@ -22,13 +22,15 @@ private:
     static QJsonObject syncedMessage(const QString &msgtype,
                                      const QString &body,
                                      const QString &mediaFilename,
-                                     const QString &eventId)
+                                     const QString &eventId,
+                                     bool mediaSpoiler = false)
     {
         QJsonObject event;
         event.insert(QStringLiteral("event_id"), eventId);
         event.insert(QStringLiteral("sender"), QStringLiteral("@a:example.org"));
         event.insert(QStringLiteral("body"), body);
         event.insert(QStringLiteral("media_filename"), mediaFilename);
+        event.insert(QStringLiteral("media_spoiler"), mediaSpoiler);
         event.insert(QStringLiteral("msgtype"), msgtype);
         event.insert(QStringLiteral("timestamp_ms"), 1700000000000.0);
         event.insert(QStringLiteral("is_encrypted"), false);
@@ -63,11 +65,12 @@ private:
                                 const QString &msgtype,
                                 const QString &body,
                                 const QString &mediaFilename,
-                                const QString &eventId)
+                                const QString &eventId,
+                                bool mediaSpoiler = false)
     {
         sink.rows.clear();
         client.handleRustEventForTest(
-            syncedMessage(msgtype, body, mediaFilename, eventId));
+            syncedMessage(msgtype, body, mediaFilename, eventId, mediaSpoiler));
         if (sink.rows.isEmpty()) {
             QTest::qFail(qPrintable(QStringLiteral(
                              "no row was appended for msgtype %1").arg(msgtype)),
@@ -168,6 +171,29 @@ private slots:
                    QStringLiteral("report.pdf"), QStringLiteral("$f2"));
         QVERIFY(matrix::preview::oneLineSummary(plainFile).contains(
             QStringLiteral("report.pdf")));
+
+        const QString longName = QString(300, QLatin1Char('a'))
+            + QStringLiteral(".pdf");
+        const TimelineEvent longFile =
+            rowFor(client, sink, QStringLiteral("file"), longName, longName,
+                   QStringLiteral("$f3"));
+        QCOMPARE(matrix::preview::oneLineSummary(longFile),
+                 QStringLiteral("File: ") + QString(119, QLatin1Char('a'))
+                     + QChar(0x2026));
+
+        const TimelineEvent spoilerFile =
+            rowFor(client, sink, QStringLiteral("file"),
+                   QStringLiteral("hidden caption"),
+                   QStringLiteral("report.pdf"), QStringLiteral("$f4"), true);
+        QCOMPARE(matrix::preview::oneLineSummary(spoilerFile),
+                 QStringLiteral("File"));
+
+        const TimelineEvent spoilerImage =
+            rowFor(client, sink, QStringLiteral("image"),
+                   QStringLiteral("hidden caption"),
+                   QStringLiteral("photo.png"), QStringLiteral("$f5"), true);
+        QCOMPARE(matrix::preview::oneLineSummary(spoilerImage),
+                 QStringLiteral("Image"));
 
         const TimelineEvent place =
             rowFor(client, sink, QStringLiteral("location"),

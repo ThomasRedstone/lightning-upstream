@@ -16903,6 +16903,7 @@ fn hide_spoiler_caption(event: &mut serde_json::Value, raw_json: &str) {
     event["body"] = "".into();
     event["formatted_body"] = "".into();
     event["new_body"] = "".into();
+    event["media_spoiler"] = true.into();
 }
 
 fn trace_remote_edit(stage: &str, event_id: &str, target: &str, encrypted: bool) {
@@ -23644,6 +23645,7 @@ mod tests {
         );
         assert_eq!(image["body"], "");
         assert_eq!(image["new_body"], "");
+        assert_eq!(image["media_spoiler"], true);
     }
 
     #[test]
