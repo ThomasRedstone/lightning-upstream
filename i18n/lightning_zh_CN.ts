@@ -10277,7 +10277,7 @@ EXIF 方向：%4</translation>
         <translation>房间列表中的消息预览</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>用导入的主题替换</translation>
     </message>
@@ -10413,7 +10413,7 @@ EXIF 方向：%4</translation>
         <translation>取消组 %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>面板和卡片上的次要文字</translation>
     </message>
@@ -10519,24 +10519,24 @@ EXIF 方向：%4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>我的主题</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>%1 副本</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>主题数量已达上限。</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>这看起来不像是分享的主题。</translation>
@@ -10545,11 +10545,6 @@ EXIF 方向：%4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>分享的主题</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>该主题没有任何颜色。</translation>
     </message>
 </context>
 <context>

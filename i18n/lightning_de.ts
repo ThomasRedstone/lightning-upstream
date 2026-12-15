@@ -10421,14 +10421,14 @@ EXIF-Ausrichtung: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Mein Design</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>%1 (Kopie)</translation>
     </message>
@@ -10444,12 +10444,7 @@ EXIF-Ausrichtung: %4</translation>
         <translation>Geteiltes Design</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Dieses Design enthält keine Farben.</translation>
-    </message>
-    <message>
-        <location line="+11"/>
+        <location line="+26"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Du hast bereits die maximale Anzahl an Designs.</translation>
     </message>

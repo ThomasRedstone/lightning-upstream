@@ -10277,7 +10277,7 @@ Orientasi EXIF: %4</translation>
         <translation>Pratinjau pesan di daftar ruang</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>Ganti dengan tema yang diimpor</translation>
     </message>
@@ -10413,7 +10413,7 @@ Orientasi EXIF: %4</translation>
         <translation>Pisahkan grup %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>Teks sekunder di panel dan kartu</translation>
     </message>
@@ -10519,24 +10519,24 @@ Orientasi EXIF: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Tema saya</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>Salinan %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Anda sudah memiliki jumlah tema maksimum.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>Itu tidak tampak seperti tema yang dibagikan.</translation>
@@ -10545,11 +10545,6 @@ Orientasi EXIF: %4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>Tema yang dibagikan</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Tema itu tidak memiliki warna sama sekali.</translation>
     </message>
 </context>
 <context>

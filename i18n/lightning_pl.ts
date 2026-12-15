@@ -10463,14 +10463,14 @@ Orientacja EXIF: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Mój motyw</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>%1 — kopia</translation>
     </message>
@@ -10486,12 +10486,7 @@ Orientacja EXIF: %4</translation>
         <translation>Udostępniony motyw</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Ten motyw nie zawiera żadnych kolorów.</translation>
-    </message>
-    <message>
-        <location line="+11"/>
+        <location line="+26"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Masz już maksymalną liczbę motywów.</translation>
     </message>
