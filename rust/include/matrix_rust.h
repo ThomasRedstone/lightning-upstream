@@ -1596,6 +1596,7 @@ char *mx_rust_trust_policy(void *client);
  * send queue regardless. Process-wide and read on every fetch. Takes no
  * client handle. */
 char *mx_rust_set_keep_media(int enabled);
+char *mx_rust_set_event_cache_retention_days(int days);
 /* The media store's key for this handle, right after mx_rust_create and
  * before any sign-in or restore. `key_len` 32: the account's key from the OS
  * keyring, and the SDK media store is opened encrypted with it

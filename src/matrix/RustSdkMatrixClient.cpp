@@ -4449,6 +4449,14 @@ void RustSdkMatrixClient::setKeepMediaOnDevice(bool enabled)
         qCWarning(lcRust) << "keep-media command rejected";
 }
 
+void RustSdkMatrixClient::setEventCacheRetentionDays(int days)
+{
+    const QString result = takeRustString(
+        mx_rust_set_event_cache_retention_days(days));
+    if (!result.isEmpty())
+        qCWarning(lcRust) << "event cache retention command rejected";
+}
+
 void RustSdkMatrixClient::setReadReceiptPrivacy(int mode)
 {
     m_readReceiptPrivacy = (mode < 0 || mode > 2) ? 0 : mode;
@@ -6397,6 +6405,8 @@ void RustSdkMatrixClient::handleThreadDiff(const QJsonObject &event,
         }
         break;
     }
+    for (const auto &folded : outcome.foldedChanges)
+        Q_EMIT eventChangedAt(timelineId, folded.first, folded.second);
 }
 
 void RustSdkMatrixClient::handleThreadPagination(const QJsonObject &event)
@@ -6644,6 +6654,8 @@ void RustSdkMatrixClient::handleContextDiff(const QJsonObject &event)
         }
         break;
     }
+    for (const auto &folded : outcome.foldedChanges)
+        Q_EMIT eventChangedAt(timelineId, folded.first, folded.second);
 }
 
 void RustSdkMatrixClient::handleContextPagination(const QJsonObject &event)
@@ -10013,6 +10025,31 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
             noteNotifiedEvent(roomId, timelineEvent);
             Q_EMIT liveEventObserved(roomId, timelineEvent);
         }
+        if (route == SyncRoute::PreviewOnly && !isEdit) {
+            timelineEvent.senderDisplayName =
+                displayNameFor(roomId, timelineEvent.sender);
+            if (timelineEvent.undecryptable && timelineEvent.body.isEmpty()) {
+                timelineEvent.body = tr("[unable to decrypt yet]");
+                timelineEvent.type = TimelineEvent::Notice;
+            }
+            auto &mirror = m_timelines[roomId];
+            int at = -1;
+            using matrix::rust_timeline::SyncAppendResult;
+            const auto result = matrix::rust_timeline::appendSyncEventAtTail(
+                mirror, timelineEvent, &at);
+            if (result != SyncAppendResult::Duplicate
+                && result != SyncAppendResult::SkippedOld) {
+                noteNotifiedEvent(roomId, timelineEvent);
+                if (result == SyncAppendResult::ReplacedEcho)
+                    Q_EMIT eventChangedAt(roomId, at, timelineEvent);
+                else if (result == SyncAppendResult::Inserted) {
+                    Q_EMIT eventInsertedAt(roomId, at, timelineEvent);
+                    Q_EMIT liveEventObserved(roomId, timelineEvent);
+                }
+                else
+                    Q_EMIT eventAppended(roomId, timelineEvent);
+            }
+        }
         return;
     }
 
@@ -10020,9 +10057,11 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
         m_timelines.remove(roomId);
 
     auto &timeline = m_timelines[roomId];
-    for (const auto &existing : timeline) {
-        if (existing.eventId == eventId)
-            return;
+    if (route != SyncRoute::MirrorAndAppend) {
+        for (const auto &existing : timeline) {
+            if (existing.eventId == eventId)
+                return;
+        }
     }
     const bool threadedReply = !timelineEvent.threadRootId.isEmpty()
         && timelineEvent.threadRootId != eventId;
@@ -10057,10 +10096,27 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
                                             : timelineEvent.errorKind);
     }
 
-    if (route == SyncRoute::MirrorAndAppend)
-        matrix::rust_timeline::appendBounded(timeline, timelineEvent);
+    using matrix::rust_timeline::SyncAppendResult;
+    SyncAppendResult syncResult = SyncAppendResult::Appended;
+    int syncIndex = -1;
+    if (route == SyncRoute::MirrorAndAppend) {
+        syncResult =
+            matrix::rust_timeline::appendSyncEvent(timeline, timelineEvent, &syncIndex);
+        if (syncResult == SyncAppendResult::Duplicate)
+            return;
+        matrix::rust_timeline::trimToBackgroundBound(timeline);
+    }
     noteNotifiedEvent(roomId, timelineEvent);
-    Q_EMIT eventAppended(roomId, timelineEvent);
+    if (route == SyncRoute::MirrorAndAppend
+        && syncResult == SyncAppendResult::ReplacedEcho)
+        Q_EMIT eventChangedAt(roomId, syncIndex, timelineEvent);
+    else if (route == SyncRoute::MirrorAndAppend
+             && syncResult == SyncAppendResult::Inserted) {
+        Q_EMIT eventInsertedAt(roomId, syncIndex, timelineEvent);
+        Q_EMIT liveEventObserved(roomId, timelineEvent);
+    }
+    else
+        Q_EMIT eventAppended(roomId, timelineEvent);
 
     auto roomIt = m_rooms.find(roomId);
     if (roomIt != m_rooms.end()) {
@@ -10613,6 +10669,8 @@ void RustSdkMatrixClient::handleTimelineDiff(const QJsonObject &event,
         }
         break;
     }
+    for (const auto &folded : outcome.foldedChanges)
+        Q_EMIT eventChangedAt(roomId, folded.first, folded.second);
 }
 
 void RustSdkMatrixClient::handleTimelinePagination(const QJsonObject &event)

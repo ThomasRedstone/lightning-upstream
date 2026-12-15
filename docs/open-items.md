@@ -150,7 +150,7 @@ Fixed on branch `fix-mem-0107`: the idle trim now checks after startup and
 keeps checking without input, `--log-file` rolls to `.1` at 32 MiB, expired
 kept media files are trimmed when the account stores open, the idle live-edge
 trim is armed when the reader returns to the live edge and is no longer
-blocked by a pinned action bar, and the emoji picker's per-open growth. Three findings stay open.
+blocked by a pinned action bar, and the emoji picker's per-open growth. Two findings stay open.
 
 **Loaded history while the reader stays up in it (~22 MiB per 1,000
 messages).** The row window bounds delegates (297-331 rows throughout), not
@@ -177,17 +177,7 @@ the follow-up malloc trim returned 512 MB (RSS 1,158 -> 670 MiB). A real cap nee
 in the SDK mirror (`rust/src/timeline.rs`) that renumbers nothing the pane
 holds; not attempted for this release.
 
-**The SDK event cache has no size or age cap on disk (~1.3 KB per event).**
-matrix-sdk 0.18 offers no store limit. Its supported primitives are
-`RoomEventCache::clear()` (drops a room's persisted chunks and notifies
-observers), `EventCache::clear_all_rooms()` and `EventCacheStore::optimize()`
-(VACUUM); in memory a room with no subscriber already shrinks to its last
-chunk. A cap would be "clear rooms not opened for N days, then VACUUM", which
-needs a recorded last-open time per room and a hook after the first sync in
-`rust/src/lib.rs`/`rooms.rs`. Clearing loses no keys (they are in the crypto
-store) but makes history refetch and re-decrypt, and must never touch the open
-room or one with a thread panel. Not done this release; the manual clear in
-About remains the only shrink.
+**~~The SDK event cache has no size or age cap on disk (~1.3 KB per event).~~** FIXED: last-opened times are recorded per room, and after the first sync rooms not opened within the retention window (default 30 days, Privacy & security → Event cache) are cleared and the store vacuumed; open rooms, thread panels and keys are untouched.
 
 **The "dependency-heavy bindings" are the QML engine's guard pool, not a few
 bindings.** heaptrack put 38.5 MB at peak under

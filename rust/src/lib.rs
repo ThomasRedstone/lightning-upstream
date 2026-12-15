@@ -184,6 +184,7 @@ mod rtc;
 mod handoff;
 mod sticky;
 mod aboutinfo;
+mod eventcachecap;
 mod serveradmin;
 mod sfu;
 mod spoiler;
@@ -16346,6 +16347,14 @@ pub unsafe extern "C" fn mx_rust_set_keep_media(enabled: c_int) -> *mut c_char {
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn mx_rust_set_event_cache_retention_days(days: c_int) -> *mut c_char {
+    ffi_string(|| {
+        eventcachecap::set_retention_days(days);
+        Ok(String::new())
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn mx_rust_media_cache_clear(
     ptr: *mut c_void,
     op_id: u64,
@@ -18083,7 +18092,7 @@ async fn run_authoritative_sync(
         if let Some(cancel) = run_modern_sync(
             client.clone(), Arc::clone(&events), Arc::clone(&sync_mode),
             room_list_slot, entries_slot, active_subscription,
-            Arc::clone(&sync_notify), cancel
+            Arc::clone(&timelines), Arc::clone(&sync_notify), cancel
         ).await {
             set_sync_mode(
                 &sync_mode, &events, SyncMode::ClassicSyncFallback, Some("unsupported")
@@ -18097,7 +18106,11 @@ async fn run_authoritative_sync(
                     "supported": false,
                 }));
             }
-            run_classic_sync(client, events, verification_live, sync_notify, cancel).await;
+            run_classic_sync(
+                client, events, verification_live, sync_notify,
+                Arc::clone(&timelines), cancel,
+            )
+            .await;
         }
     } else {
         set_sync_mode(
@@ -18113,7 +18126,11 @@ async fn run_authoritative_sync(
             push_verdict::now_ms(),
         )
         .await;
-        run_classic_sync(client, events, verification_live, sync_notify, cancel).await;
+        run_classic_sync(
+            client, events, verification_live, sync_notify,
+            Arc::clone(&timelines), cancel,
+        )
+        .await;
     }
 }
 
@@ -18210,6 +18227,7 @@ async fn run_modern_sync(
     room_list_slot: Arc<Mutex<Option<Arc<RoomListService>>>>,
     entries_slot: Arc<Mutex<Option<Arc<RoomListDynamicEntriesController>>>>,
     active_subscription: Arc<Mutex<warm_rooms::SubscriptionSet>>,
+    timelines: Arc<timeline::TimelineRegistry>,
     sync_notify: Arc<syncnotify::SyncNotify>,
     mut cancel: tokio::sync::oneshot::Receiver<()>,
 ) -> Option<tokio::sync::oneshot::Receiver<()>> {
@@ -18541,6 +18559,17 @@ async fn run_modern_sync(
                             first_response.store(false, Ordering::SeqCst);
                             optprobe::settle(&client).await;
                             enqueue(&events, json!({ "type": "initial_sync_done" }));
+                            let report =
+                                eventcachecap::trim_after_first_sync(&client, &timelines).await;
+                            if report.cleared > 0 {
+                                enqueue(&events, json!({
+                                    "type": "rust_trace",
+                                    "line": format!(
+                                        "event cache trimmed: {} room(s) cleared",
+                                        report.cleared
+                                    ),
+                                }));
+                            }
                         }
                     }
                 }
@@ -18905,10 +18934,17 @@ async fn run_classic_sync(
     events: Arc<Mutex<VecDeque<String>>>,
     verification_live: VerificationLive,
     sync_notify: Arc<syncnotify::SyncNotify>,
+    timelines: Arc<timeline::TimelineRegistry>,
     cancel: tokio::sync::oneshot::Receiver<()>,
 ) {
-    run_classic_sync_with(
-        client, events, verification_live, sync_notify, cancel, CLASSIC_SYNC_SILENCE,
+    run_classic_sync_with_timelines(
+        client,
+        events,
+        verification_live,
+        sync_notify,
+        cancel,
+        CLASSIC_SYNC_SILENCE,
+        timelines,
     )
     .await;
 }
@@ -18918,8 +18954,24 @@ async fn run_classic_sync_with(
     events: Arc<Mutex<VecDeque<String>>>,
     verification_live: VerificationLive,
     sync_notify: Arc<syncnotify::SyncNotify>,
+    cancel: tokio::sync::oneshot::Receiver<()>,
+    silence: ClassicSilenceBudget,
+) {
+    let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
+    run_classic_sync_with_timelines(
+        client, events, verification_live, sync_notify, cancel, silence, timelines,
+    )
+    .await;
+}
+
+async fn run_classic_sync_with_timelines(
+    client: Client,
+    events: Arc<Mutex<VecDeque<String>>>,
+    verification_live: VerificationLive,
+    sync_notify: Arc<syncnotify::SyncNotify>,
     mut cancel: tokio::sync::oneshot::Receiver<()>,
     silence: ClassicSilenceBudget,
+    timelines: Arc<timeline::TimelineRegistry>,
 ) {
     enqueue(&events, json!({ "type": "room_list_sync_state", "state": "starting" }));
     sync_notify.catchup.begin(syncnotify::mono_ms());
@@ -18960,6 +19012,7 @@ async fn run_classic_sync_with(
         let callback_progress = progress.clone();
         let callback_notify = Arc::clone(&sync_notify);
         let callback_background = background.clone();
+        let callback_timelines = Arc::clone(&timelines);
         progress.touch();
         let wedged = {
         let callback = move |result: Result<matrix_sdk::sync::SyncResponse, matrix_sdk::Error>| {
@@ -18973,6 +19026,7 @@ async fn run_classic_sync_with(
             let progress = callback_progress.clone();
             let notify = Arc::clone(&callback_notify);
             let background = callback_background.clone();
+            let timelines = Arc::clone(&callback_timelines);
             async move {
                 progress.touch();
                 let answered_ms = syncnotify::mono_ms();
@@ -19129,6 +19183,17 @@ async fn run_classic_sync_with(
                 if first_response.swap(false, Ordering::SeqCst) {
                     optprobe::settle(&client).await;
                     enqueue(&events, json!({ "type": "initial_sync_done" }));
+                    let report =
+                        eventcachecap::trim_after_first_sync(&client, &timelines).await;
+                    if report.cleared > 0 {
+                        enqueue(&events, json!({
+                            "type": "rust_trace",
+                            "line": format!(
+                                "event cache trimmed: {} room(s) cleared",
+                                report.cleared
+                            ),
+                        }));
+                    }
                 }
                 progress.touch();
                 Ok::<LoopCtrl, matrix_sdk::Error>(LoopCtrl::Continue)
@@ -34860,6 +34925,7 @@ mod modern_sync_auth_tests {
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(Default::default())),
+                    Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                     Default::default(),
                     cancel_rx,
                 ),
@@ -35009,6 +35075,7 @@ mod modern_sync_auth_tests {
                         Arc::new(Mutex::new(None)),
                         Arc::new(Mutex::new(None)),
                         Arc::new(Mutex::new(Default::default())),
+                        Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                         Default::default(),
                         cancel_rx,
                     )),
@@ -35305,7 +35372,7 @@ mod sync_probe_selection_tests {
                 let _ = cancel_tx.send(());
             };
             let verification_live: VerificationLive = Arc::new(|| false);
-            let timelines = Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events)));
+            let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
             tokio::join!(
                 run_authoritative_sync(
                     client,
@@ -35441,7 +35508,7 @@ mod sync_probe_selection_tests {
                 let _ = cancel_tx.send(());
             };
             let verification_live: VerificationLive = Arc::new(|| false);
-            let timelines = Arc::new(timeline::TimelineRegistry::new(Arc::clone(&events)));
+            let timelines = Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events)));
             tokio::join!(
                 run_authoritative_sync(
                     client,
@@ -35634,6 +35701,7 @@ mod warm_room_expiry_tests {
                     Arc::new(Mutex::new(None)),
                     Arc::new(Mutex::new(None)),
                     Arc::clone(&set),
+                    Arc::new(crate::timeline::TimelineRegistry::new(Arc::clone(&events))),
                     Default::default(),
                     cancel_rx,
                 ),
