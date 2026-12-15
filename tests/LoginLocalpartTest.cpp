@@ -25,7 +25,7 @@ namespace {
 constexpr auto kCanonical = "@bk010:localhs.test";
 constexpr auto kPassword = "synthetic-fixture-only";
 
-class FixtureSecrets final : public SecretStore
+class FixtureSecrets : public SecretStore
 {
 public:
     using SecretStore::SecretStore;
