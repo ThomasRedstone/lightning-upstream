@@ -693,7 +693,8 @@ QtObject {
             "  property int mediaRetainLastRow: 9999\n"
             "  property real contentY: 0\n"
             "  property real height: 900\n"
-            "  property bool userScrollActive: false\n}",
+            "  property bool userScrollActive: false\n"
+            "  property string hoveredActionsKey: \"\" }",
             QUrl());
         QObject *view = viewComponent.create();
         QVERIFY2(view, qPrintable(viewComponent.errorString()));
@@ -776,10 +777,7 @@ QtObject {
         const QMetaMethod activeMethod = signalMeta->method(activeSignal);
         QSignalSpy activeSpy(d.window.get(), activeMethod);
         QVERIFY(activeSpy.isValid());
-        bool activeArg = true;
-        QVERIFY(activeMethod.invoke(d.window.get(), Qt::DirectConnection,
-                                     QGenericReturnArgument(),
-                                     QGenericArgument("bool", &activeArg)));
+        QVERIFY(activeMethod.invoke(d.window.get(), Qt::DirectConnection));
         QCOMPARE(activeSpy.count(), 1);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.animationsSuspended(),
                                  kTimeoutMs);
@@ -827,7 +825,8 @@ QtObject {
             "  property int mediaRetainLastRow: 9999\n"
             "  property real contentY: 0\n"
             "  property real height: 900\n"
-            "  property bool userScrollActive: false\n}",
+            "  property bool userScrollActive: false\n"
+            "  property string hoveredActionsKey: \"\" }",
             QUrl());
         QObject *view = viewComponent.create();
         QVERIFY2(view, qPrintable(viewComponent.errorString()));
@@ -929,7 +928,8 @@ QtObject {
             "  property int mediaRetainLastRow: 9999\n"
             "  property real contentY: 0\n"
             "  property real height: 900\n"
-            "  property bool userScrollActive: false\n}",
+            "  property bool userScrollActive: false\n"
+            "  property string hoveredActionsKey: \"\" }",
             QUrl());
         QObject *view = viewComponent.create();
         QVERIFY2(view, qPrintable(viewComponent.errorString()));
