@@ -1639,7 +1639,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12704"/>
+        <location filename="../src/app/AppController.cpp" line="+12698"/>
         <source>Room invitation</source>
         <translation>دعوة إلى غرفة</translation>
     </message>
@@ -1766,7 +1766,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>مكالمة واردة</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-9552"/>
+        <location filename="../src/app/AppController.cpp" line="-9546"/>
         <source>The sign-out was cancelled because the account changed. Nothing was reset.</source>
         <translation>أُلغي تسجيل الخروج لأن الحساب تغيّر. لم يُعَد ضبط أي شيء.</translation>
     </message>
@@ -1818,13 +1818,13 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7803"/>
+        <location line="+7797"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>غير متصل</translation>
     </message>
     <message>
-        <location line="-9162"/>
+        <location line="-9156"/>
         <source>Connecting…</source>
         <translation>جارٍ الاتصال…</translation>
     </message>
@@ -1895,27 +1895,27 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6158"/>
+        <location line="+6152"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>تعذّر على Lightning قراءة الملف المحدد.</translation>
     </message>
     <message>
-        <location line="-6164"/>
+        <location line="-6158"/>
         <location line="+23"/>
-        <location line="+6156"/>
+        <location line="+6150"/>
         <source>A room-key import is already in progress.</source>
         <translation>هناك استيراد لمفاتيح الغرف قيد التنفيذ بالفعل.</translation>
     </message>
     <message>
-        <location line="-6176"/>
-        <location line="+6177"/>
+        <location line="-6170"/>
+        <location line="+6171"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>لم تسجّل الدخول.</translation>
     </message>
     <message>
-        <location line="-7537"/>
+        <location line="-7531"/>
         <source>Room-key import failed.</source>
         <translation>فشل استيراد مفاتيح الغرف.</translation>
     </message>
@@ -1930,7 +1930,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2305"/>
+        <location line="+2304"/>
         <source>No answer.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1985,7 +1985,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>الصورة كبيرة جدًا — الحد الأقصى %1×%1.</translation>
     </message>
     <message>
-        <location line="+823"/>
+        <location line="+818"/>
         <source>Enter a size limit from 1 to 2000 MB.</source>
         <translation>أدخل حدًّا للحجم من 1 إلى 2000 ميغابايت.</translation>
     </message>
@@ -2001,19 +2001,19 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>استخدم تواريخ حقيقية بصيغة YYYY-MM-DD، على ألا يكون «من» بعد «إلى».</translation>
     </message>
     <message>
-        <location line="-8655"/>
+        <location line="-8649"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
     </message>
     <message>
         <location line="-4762"/>
-        <location line="+8308"/>
+        <location line="+8307"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-7328"/>
+        <location line="-7327"/>
         <source>This is a test notification. If you can read it, desktop notifications work.</source>
         <translation>هذا إشعار تجريبي. إن استطعت قراءته فإشعارات سطح المكتب تعمل.</translation>
     </message>
@@ -2043,7 +2043,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+965"/>
+        <location line="+964"/>
         <source>No signed-in account can open this link.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2182,14 +2182,14 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+8"/>
-        <location line="+2631"/>
+        <location line="+2626"/>
         <location line="+41"/>
         <location line="+201"/>
         <source>This build has no Rust SDK backend.</source>
         <translation>هذه النسخة لا تتضمن خلفية Rust SDK.</translation>
     </message>
     <message>
-        <location line="-2569"/>
+        <location line="-2564"/>
         <source>That message is no longer available; showing the latest messages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2255,14 +2255,14 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>لم تعد في تلك الغرفة، لذا لا يمكن فتحها.</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+317"/>
         <location line="+48"/>
         <source>No room is open.</source>
         <translation>لا توجد غرفة مفتوحة.</translation>
     </message>
     <message>
-        <location line="-1039"/>
-        <location line="+993"/>
+        <location line="-1034"/>
+        <location line="+988"/>
         <location line="+66"/>
         <source>Choose a file on this computer.</source>
         <translation>اختر ملفًا على هذا الحاسوب.</translation>
@@ -2449,8 +2449,8 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>الأسماء الظاهرة محدودة بـ %1 محرفًا.</translation>
     </message>
     <message>
-        <location line="-7344"/>
-        <location line="+7512"/>
+        <location line="-7338"/>
+        <location line="+7506"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
@@ -10472,7 +10472,7 @@ EXIF orientation: %4</source>
         <translation>معاينات الرسائل في قائمة الغرف</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>الاستبدال بالسمة المستوردة</translation>
     </message>
@@ -10608,7 +10608,7 @@ EXIF orientation: %4</source>
         <translation>فك تجميع %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>النص الثانوي على اللوحات والبطاقات</translation>
     </message>
@@ -10714,24 +10714,24 @@ EXIF orientation: %4</source>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>سمتي</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>نسخة من %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>لديك بالفعل الحد الأقصى من السمات.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>هذا لا يبدو سمة مشاركة.</translation>
@@ -10740,11 +10740,6 @@ EXIF orientation: %4</source>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>سمة مشاركة</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>تلك السمة لا تحتوي على أي ألوان.</translation>
     </message>
 </context>
 <context>
@@ -14822,7 +14817,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>لا يمكن الرد على هذه المكالمة.</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+156"/>
         <source>Calling…</source>
         <translation>جارٍ الاتصال…</translation>
     </message>
@@ -14857,7 +14852,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>مكالمة صوتية واردة</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+44"/>
         <source>Silence ringer</source>
         <translation>إسكات الرنين</translation>
     </message>
@@ -14912,32 +14907,32 @@ Signing out and signing in again is the only fix.</source>
         <translation>الرد على هذا الجهاز غير مدعوم بعد.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Join</source>
         <translation>انضمام</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Accept</source>
         <translation>قبول</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+18"/>
         <source>Audio only</source>
         <translation>صوت فقط</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Decline</source>
         <translation>رفض</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+14"/>
         <source>Hang up</source>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Dismiss</source>
         <translation>تجاهل</translation>
     </message>
@@ -23253,7 +23248,7 @@ Signing out and signing in again is the only fix.</source>
 <context>
     <name>PaneManager</name>
     <message>
-        <location filename="../src/app/PaneManager.cpp" line="+924"/>
+        <location filename="../src/app/PaneManager.cpp" line="+936"/>
         <source>Side-by-side panes need the Matrix SDK backend.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -26847,7 +26842,7 @@ Signing out and signing in again is the only fix.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+123"/>
         <source>Sending report…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -31284,32 +31279,32 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1269"/>
+        <location line="+1308"/>
         <source>Failed to create Rust SDK backend handle.</source>
         <translation>فشل إنشاء مقبض خلفية Rust SDK.</translation>
     </message>
     <message>
-        <location line="-242"/>
-        <location line="+1015"/>
+        <location line="-247"/>
+        <location line="+1020"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>اسم التخزين المحلي لهذا الحساب يتعارض مع حساب آخر محفوظ على هذا الجهاز. أزل ذلك الحساب أولًا إن أردت تسجيل الدخول بهذا.</translation>
     </message>
     <message>
-        <location line="+262"/>
+        <location line="+267"/>
         <source>An unusable local store for this account could not be moved aside. Check filesystem permissions and try again.</source>
         <translation>تعذّر تنحية مخزن محلي غير صالح لهذا الحساب. تحقّق من أذونات نظام الملفات وأعد المحاولة.</translation>
     </message>
     <message>
-        <location line="-1110"/>
+        <location line="-1115"/>
         <location line="+149"/>
         <location line="+152"/>
-        <location line="+962"/>
+        <location line="+967"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>تعذّرت تهيئة خلفية Rust SDK.</translation>
     </message>
     <message>
-        <location line="-1206"/>
+        <location line="-1211"/>
         <location line="+153"/>
         <source>A homeserver is required.</source>
         <translation>الخادوم المنزلي مطلوب.</translation>
@@ -31424,12 +31419,17 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="-64"/>
-        <location line="+73"/>
+        <location line="+85"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>تعذّر الوصول إلى خادوم Matrix على هذا العنوان. تحقّق من العنوان ومن اتصالك، ثم حاول مجددًا.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-12"/>
+        <source>Your sign-in details were not the problem: this account&apos;s protected local storage could not be opened because its store key was not delivered. Protected storage needs a secure credential store (or an unlocked passphrase vault); turn off “Protect storage for new accounts” in Settings › Labs, or sign in where a secure credential store is available, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Sign-in failed (%1). Check your details and the server address, then try again.</source>
         <translation>فشل تسجيل الدخول (%1). تحقّق من بياناتك وعنوان الخادوم، ثم حاول مجددًا.</translation>
     </message>
@@ -31439,7 +31439,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>فشل تسجيل الدخول. تحقّق من بياناتك وعنوان الخادوم، ثم حاول مجددًا.</translation>
     </message>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-602"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-607"/>
         <source>Enter a server, for example matrix.org.</source>
         <translation>أدخل خادومًا، مثل matrix.org.</translation>
     </message>
@@ -31449,7 +31449,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>هذا ليس عنوان خادوم. أدخل عنوانًا مثل matrix.org.</translation>
     </message>
     <message>
-        <location line="+1038"/>
+        <location line="+1043"/>
         <source>This sign-in belongs to another copy of Lightning on this computer. Sign in again.</source>
         <translation>هذا تسجيل الدخول يخص نسخة أخرى من Lightning على هذا الحاسوب. سجّل الدخول مجددًا.</translation>
     </message>
@@ -31474,7 +31474,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>حساب آخر محفوظ على هذا الجهاز، بالاسم نفسه مع اختلاف حالة الأحرف، يستخدم تخزين هذا الحساب. أزل ذلك الحساب أولًا إن أردت تسجيل الدخول بهذا.</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+79"/>
         <source>You signed in, but Lightning could not open this account&apos;s storage on this device. Nothing was saved here.</source>
         <translation>سجّلت الدخول، لكن تعذّر على Lightning فتح تخزين هذا الحساب على هذا الجهاز. لم يُحفظ شيء هنا.</translation>
     </message>
@@ -31512,12 +31512,12 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <location line="+7"/>
         <location line="+10"/>
         <location line="+51"/>
-        <location line="+3540"/>
+        <location line="+3547"/>
         <source>Lightning could not completely reset the local session for this account. Check the application logs and filesystem permissions, then try again.</source>
         <translation>تعذّر على Lightning إعادة ضبط الجلسة المحلية لهذا الحساب بالكامل. تحقّق من سجلات التطبيق وأذونات نظام الملفات ثم أعد المحاولة.</translation>
     </message>
     <message>
-        <location line="-3554"/>
+        <location line="-3561"/>
         <source>Local Lightning session rebuilt. The previous encryption store was moved aside, not deleted, and is still in this account&apos;s data directory. You can sign in again.</source>
         <translation>أُعيد بناء جلسة Lightning المحلية. نُحّي مخزن التعمية السابق جانبًا ولم يُحذف، وما زال في مجلد بيانات هذا الحساب. يمكنك تسجيل الدخول مجددًا.</translation>
     </message>
@@ -31530,7 +31530,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6790"/>
+        <location line="+6798"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -31539,15 +31539,15 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>لم تسجّل الدخول.</translation>
     </message>
     <message>
-        <location line="-7293"/>
+        <location line="-7301"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7088"/>
+        <location line="+7096"/>
         <source>Unknown room: %1</source>
         <translation>غرفة غير معروفة: %1</translation>
     </message>
     <message>
-        <location line="-7295"/>
+        <location line="-7303"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31555,7 +31555,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4201"/>
+        <location line="+4208"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>لا يمكن إرسال الملصق.</translation>
@@ -31664,7 +31664,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>تعذّر إكمال إجراء الاستطلاع.</translation>
     </message>
     <message>
-        <location line="-8705"/>
+        <location line="-8756"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>بيانات هذا الحساب ما زالت قيد الاستخدام من جلسة في الخلفية. انتظر قليلًا ثم حاول مرة أخرى.</translation>
     </message>
@@ -31679,7 +31679,17 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>تعذّر تطبيق مسار الشبكة لهذا الحساب، لذا لن يوصله Lightning مباشرةً. تحقّق من الوكيل في الإعدادات.</translation>
     </message>
     <message>
-        <location line="+894"/>
+        <location line="+202"/>
+        <source>You signed in, but Lightning did not save this account here because “Protect storage for new accounts” is on and no secure credential store can keep this account&apos;s store keys. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. The server now lists an unused session from this attempt; you can sign it out under Sessions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>This sign-in was not attempted: “Protect storage for new accounts” is on, but no secure credential store on this device can keep a new account&apos;s store keys, so its protected storage could not be opened. Turn that preference off in Settings › Labs, or sign in where a secure credential store is available, then try again. Nothing was saved here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+719"/>
         <source>Enter your username.</source>
         <translation>أدخل اسم المستخدم.</translation>
     </message>
@@ -31694,7 +31704,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>أدخل كلمة المرور.</translation>
     </message>
     <message>
-        <location line="+7520"/>
+        <location line="+7537"/>
         <source>Message could not be sent. You can retry from the message&apos;s Retry action.</source>
         <translation>تعذّر إرسال الرسالة. يمكنك إعادة المحاولة من إجراء «إعادة المحاولة» الخاص بالرسالة.</translation>
     </message>
@@ -31704,7 +31714,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>تعذّر فتح محادثة الغرفة.</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+13"/>
         <source>Room-key import failed.</source>
         <translation>فشل استيراد مفاتيح الغرف.</translation>
@@ -34591,12 +34601,12 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+3"/>
-        <location line="+12112"/>
+        <location line="+12116"/>
         <source>Refresh current room</source>
         <translation>تحديث الغرفة الحالية</translation>
     </message>
     <message>
-        <location line="-12111"/>
+        <location line="-12115"/>
         <source>refresh reload timeline</source>
         <translation>تحديث إعادة تحميل المحادثة</translation>
     </message>
@@ -34606,12 +34616,12 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <location line="+977"/>
         <location line="+1040"/>
         <location line="+11"/>
-        <location line="+10106"/>
+        <location line="+10110"/>
         <source>About</source>
         <translation>حول</translation>
     </message>
     <message>
-        <location line="-12135"/>
+        <location line="-12139"/>
         <source>about version license</source>
         <translation>حول الإصدار الرخصة</translation>
     </message>
@@ -35246,34 +35256,34 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+15"/>
-        <location line="+414"/>
+        <location line="+415"/>
         <source>Local storage: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-389"/>
+        <location line="-390"/>
         <source>If you forget the passphrase, the local data it protects may become unreadable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+420"/>
+        <location line="+424"/>
         <source>Set a passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-422"/>
         <source>Change passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+416"/>
+        <location line="+420"/>
         <source>Unlock with passphrase…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-394"/>
+        <location line="-398"/>
         <source>Offline archive</source>
         <translation type="unfinished"></translation>
     </message>
@@ -38686,12 +38696,12 @@ These links remain in room state. Open the successor from the room&apos;s replac
     <message>
         <location line="+9"/>
         <location line="+11980"/>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Protect storage for new accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-11995"/>
+        <location line="-11996"/>
         <source>protect encrypted local storage new accounts fresh stores passphrase vault experimental</source>
         <translation type="unfinished"></translation>
     </message>
@@ -39840,12 +39850,17 @@ Escape وبعض المفاتيح التي يستخدمها Lightning بنفسه 
         <translation>إعداد التوقيع المتبادل والاستعادة…</translation>
     </message>
     <message>
-        <location line="+1539"/>
+        <location line="+1333"/>
+        <source>Not available in this session. Protecting a new account&apos;s storage needs a secure credential store to keep its store keys; without one, Lightning cannot create a protected account here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+210"/>
         <source>Matrix engine: matrix-sdk 0.20.0 / matrix-sdk-ui 0.20.0 (Rust)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2518"/>
+        <location line="-2522"/>
         <location line="+980"/>
         <source>Set up recovery and backup</source>
         <translation>إعداد الاستعادة والنسخ الاحتياطي</translation>
@@ -40109,17 +40124,12 @@ Escape وبعض المفاتيح التي يستخدمها Lightning بنفسه 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+61"/>
         <source>When on, a newly created account opens its local stores with per-account keys. This request does not protect, migrate or sign in again any existing account, and turning it off does not unprotect a store that was created protected.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
-        <source>Not available in this session. A secure credential store or the passphrase vault is needed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+29"/>
+        <location line="+76"/>
         <source>Remove the old unprotected copy…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -40184,7 +40194,7 @@ Escape وبعض المفاتيح التي يستخدمها Lightning بنفسه 
         <translation>الرخصة: GPL-3.0-or-later</translation>
     </message>
     <message>
-        <location line="-12832"/>
+        <location line="-12836"/>
         <location line="+4215"/>
         <source>Disable cursor blinking</source>
         <translation>تعطيل وميض المؤشر</translation>
@@ -42989,12 +42999,12 @@ Current joined members: %5
     <message>
         <location line="-30"/>
         <location line="+73"/>
-        <location line="+264"/>
+        <location line="+273"/>
         <source>Loading rooms…</source>
         <translation>جارٍ تحميل الغرف…</translation>
     </message>
     <message>
-        <location line="-336"/>
+        <location line="-345"/>
         <source>The rooms of this Space could not be loaded.</source>
         <translation>تعذّر تحميل غرف هذا الفضاء.</translation>
     </message>
@@ -43043,7 +43053,7 @@ Current joined members: %5
         <translation>الغرف</translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+186"/>
         <source>More actions for %1</source>
         <translation>المزيد من الإجراءات لـ %1</translation>
     </message>
@@ -43058,7 +43068,7 @@ Current joined members: %5
         <translation>%1، غير منضم</translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+210"/>
         <source>Open space</source>
         <translation>فتح الفضاء</translation>
     </message>
@@ -49159,7 +49169,7 @@ Proposed audience
 <context>
     <name>TimelinePane</name>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="+1069"/>
+        <location filename="../qml/TimelinePane.qml" line="+1070"/>
         <source>Seen by 1 person</source>
         <translation>قرأها شخص واحد</translation>
     </message>
@@ -49181,14 +49191,14 @@ Proposed audience
         </translation>
     </message>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-520"/>
+        <location filename="../qml/SpaceLobby.qml" line="-541"/>
         <location filename="../qml/TimelinePane.qml" line="+403"/>
-        <location line="+6220"/>
+        <location line="+6221"/>
         <source>Space</source>
         <translation>فضاء</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7207"/>
+        <location filename="../qml/TimelinePane.qml" line="-7208"/>
         <location line="+988"/>
         <source>Home</source>
         <translation>الرئيسية</translation>
@@ -49219,7 +49229,7 @@ Proposed audience
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+80"/>
         <source>Start a voice call</source>
         <translation>ابدأ مكالمة صوتية</translation>
     </message>
@@ -49814,7 +49824,7 @@ Proposed audience
         <translation>أنت المدير الوحيد. إذا غادرت، فلن يتمكن أحد من تغيير إعدادات هذا الفضاء أو إدارة غرفه وأعضائه. اجعل شخصًا آخر مديرًا أولًا.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/SpaceLobby.qml" line="+128"/>
+        <location filename="../qml/SpaceLobby.qml" line="+133"/>
         <source>%n room(s)</source>
         <comment>rooms inside a Space</comment>
         <translation>
@@ -49971,7 +49981,7 @@ Proposed audience
         <translation>المغادرة لا تزيل الغرف التي بداخله.</translation>
     </message>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-310"/>
+        <location filename="../qml/SpaceLobby.qml" line="-315"/>
         <source>ROOMS AND SPACES</source>
         <translation>الغرف والفضاءات</translation>
     </message>
@@ -49995,18 +50005,18 @@ Proposed audience
     </message>
     <message>
         <location line="+9"/>
-        <location line="+651"/>
+        <location line="+672"/>
         <source>Mark as not suggested</source>
         <translation>تعليمها كغير مقترحة</translation>
     </message>
     <message>
-        <location line="-650"/>
-        <location line="+651"/>
+        <location line="-671"/>
+        <location line="+672"/>
         <source>Mark as suggested</source>
         <translation>تعليمها كمقترحة</translation>
     </message>
     <message>
-        <location line="-640"/>
+        <location line="-661"/>
         <source>Search names and descriptions</source>
         <translation>ابحث في الأسماء والأوصاف</translation>
     </message>
@@ -50022,30 +50032,30 @@ Proposed audience
     </message>
     <message>
         <location line="+26"/>
-        <location line="+265"/>
+        <location line="+274"/>
         <source>No rooms yet</source>
         <translation>لا غرف بعد</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-265"/>
         <source>Create a room here or add one of your existing rooms to organise it under this Space.</source>
         <translation>أنشئ غرفة هنا أو أضف إحدى غرفك الموجودة لتنظيمها ضمن هذا الفضاء.</translation>
     </message>
     <message>
-        <location line="+299"/>
-        <location filename="../qml/TimelinePane.qml" line="-7705"/>
+        <location line="+308"/>
+        <location filename="../qml/TimelinePane.qml" line="-7706"/>
         <location line="+5"/>
-        <location line="+7877"/>
+        <location line="+7878"/>
         <source>Room</source>
         <translation>غرفة</translation>
     </message>
     <message>
-        <location line="+256"/>
+        <location line="+268"/>
         <source>Suggested</source>
         <translation>مقترحة</translation>
     </message>
     <message numerus="yes">
-        <location line="-176"/>
+        <location line="-182"/>
         <source>Space · %n room(s)</source>
         <translation>
             <numerusform>فضاء · لا غرف</numerusform>
@@ -50081,7 +50091,7 @@ Proposed audience
         </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+71"/>
         <source>Request pending</source>
         <translation>الطلب قيد الانتظار</translation>
     </message>
@@ -50114,13 +50124,13 @@ Proposed audience
         <translation>إلغاء</translation>
     </message>
     <message>
-        <location line="-6822"/>
+        <location line="-6823"/>
         <location line="+65"/>
         <source>View profile</source>
         <translation>عرض الملف الشخصي</translation>
     </message>
     <message>
-        <location line="+6039"/>
+        <location line="+6040"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.svg)</source>
         <translation>الصور (*.png *.jpg *.jpeg *.gif *.webp *.svg)</translation>
     </message>
@@ -51945,7 +51955,7 @@ Proposed audience
 <context>
     <name>WorkspacePanes</name>
     <message>
-        <location filename="../qml/WorkspacePanes.qml" line="+173"/>
+        <location filename="../qml/WorkspacePanes.qml" line="+180"/>
         <source>Resize panes</source>
         <translation type="unfinished"></translation>
     </message>
