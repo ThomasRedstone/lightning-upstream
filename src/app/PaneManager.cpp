@@ -427,10 +427,22 @@ void PaneManager::rebuildVisibility()
         const bool wanted = m_mainScreenShown && entry.rendered && entry.pane
             && !entry.pane->roomId().isEmpty()
             && entry.pane->availability() == ConversationPane::Available;
-        if (wanted && !entry.visible)
+        if (wanted && (!entry.visible || !entry.pane->isVisible()))
             showEntry(entry);
-        else if (!wanted && entry.visible)
-            hideEntry(entry);
+        else if (!wanted && entry.visible) {
+            if (!m_mainScreenShown && entry.rendered && entry.pane
+                && !entry.pane->roomId().isEmpty()
+                && entry.pane->availability() == ConversationPane::Available) {
+                // Screen hidden only: keep the timeline and backend view open;
+                // closing here would reopen them on return for no gain.
+                entry.pane->setVisible(false);
+                if (entry.pane->readReceipts()) {
+                    entry.pane->readReceipts()->flushFullyReadMarker();
+                    entry.pane->readReceipts()->setTimelineVisible(false);
+                }
+            } else
+                hideEntry(entry);
+        }
         else if (!wanted && entry.pane && !entry.pane->roomId().isEmpty()) {
             entry.pane->setVisible(false);
             entry.pane->readReceipts()->setTimelineVisible(false);

@@ -710,9 +710,13 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
     });
     let timeline = runtime.block_on(live_timeline(&client));
     let (_items, _stream) = runtime.block_on(timeline.subscribe());
-    let before = runtime.block_on(async {
+    fn write_bytes() -> Option<u64> {
+        let text = std::fs::read_to_string("/proc/self/io").ok()?;
+        crate::iotrace::parse_write_bytes(&text)
+    }
+    let (before, io_before) = runtime.block_on(async {
         tokio::time::sleep(Duration::from_millis(500)).await;
-        stats.snapshot()
+        (stats.snapshot(), write_bytes())
     });
     runtime.block_on(async {
         timeline
@@ -732,9 +736,43 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
             assert!(Instant::now() < deadline, "the local echo never appeared");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
+        // The server's copy arrives by sync and replaces the local echo.
+        let own = client.user_id().expect("logged in").to_string();
+        let mut response = v5::Response::new("2".to_owned());
+        let mut room = v5::response::Room::default();
+        room.timeline = vec![Raw::from_json_string(
+            json!({"type": "m.room.message", "event_id": "$sent0", "sender": own,
+                "origin_server_ts": 9_000_000u64,
+                "content": {"msgtype": "m.text", "body": "hello"}})
+            .to_string(),
+        )
+        .unwrap()];
+        response.rooms.insert(room_id!("!reads:localhost").to_owned(), room);
+        client
+            .process_sliding_sync_test_helper(&response, &RequestedRequiredStates::default())
+            .await
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let replaced = timeline.items().await.iter().any(|item| {
+                item.as_event().is_some_and(|event| {
+                    !event.is_local_echo()
+                        && event.event_id().map(|id| id.as_str()) == Some("$sent0")
+                })
+            });
+            if replaced {
+                break;
+            }
+            assert!(Instant::now() < deadline, "the sync echo never replaced the local echo");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
         tokio::time::sleep(Duration::from_millis(300)).await;
     });
     let delta = stats.snapshot().since(&before);
+    let io_growth = match (io_before, write_bytes()) {
+        (Some(before), Some(now)) => Some(now.saturating_sub(before)),
+        _ => None,
+    };
     let _ = std::fs::remove_dir_all(&dir);
     let writes = delta.calls(crate::ectrace::Op::Updates)
         + delta.calls(crate::ectrace::Op::SaveEvent)
@@ -752,10 +790,25 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
     .iter()
     .map(|op| delta.rows(*op))
     .sum();
-    assert!(writes <= 6, "one send wrote the event cache {writes} times: {}", delta.summary());
+    assert!(writes <= 8, "one send wrote the event cache {writes} times: {}", delta.summary());
     assert!(
         read_rows <= 50,
         "one send read {read_rows} event cache rows: {}",
         delta.summary()
     );
+    let update_rows = delta.rows(crate::ectrace::Op::Updates);
+    assert!(
+        update_rows <= 10,
+        "one send pushed {update_rows} chunk updates: {}",
+        delta.summary()
+    );
+    let other_calls = delta.calls(crate::ectrace::Op::Other);
+    assert!(
+        other_calls <= 10,
+        "one send made {other_calls} other event cache calls: {}",
+        delta.summary()
+    );
+    if let Some(grew) = io_growth {
+        assert!(grew <= 1_000_000, "one send wrote {grew} bytes to storage");
+    }
 }
