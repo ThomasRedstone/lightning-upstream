@@ -126,6 +126,8 @@ Rectangle {
     }
 
     property Item focusReturnTo: null
+    // A grab that could not land yet (inactive window, fade not started) is retried on activation.
+    property bool focusGrabPending: false
     function _insidePrompt(item) {
         for (var it = item; it; it = it.parent) {
             if (it === root)
@@ -133,30 +135,68 @@ Rectangle {
         }
         return false
     }
-    function focusPromptPrimary() {
-        if (!root.ringing || !root.shouldShow || !root.visible)
-            return
-        // Locked, the card sits under the lock screen and the keys stay there.
-        if (typeof app !== "undefined" && app && app.appLock && app.appLock.locked)
-            return
+    function _focusTarget() {
         var targets = [joinButton, acceptButton, acceptAudioButton,
                        dismissButton, declineButton]
         for (var i = 0; i < targets.length; ++i) {
             var target = targets[i]
-            if (target.visible && target.enabled) {
-                if (!root._insidePrompt(Window.activeFocusItem))
-                    root.focusReturnTo = Window.activeFocusItem
-                target.forceActiveFocus(Qt.TabFocusReason)
-                return
-            }
+            if (target.visible && target.enabled)
+                return target
         }
+        return null
+    }
+    function focusPromptPrimary() {
+        if (!root.ringing || !root.shouldShow) {
+            root.focusGrabPending = false
+            return
+        }
+        // Locked, the card sits under the lock screen and the keys stay there.
+        if (typeof app !== "undefined" && app && app.appLock && app.appLock.locked) {
+            root.focusGrabPending = true
+            return
+        }
+        var win = root.Window.window
+        if (!root.visible || (win && !win.active)) {
+            root.focusGrabPending = true
+            return
+        }
+        var target = root._focusTarget()
+        if (!target) {
+            root.focusGrabPending = true
+            return
+        }
+        if (!root._insidePrompt(Window.activeFocusItem))
+            root.focusReturnTo = Window.activeFocusItem
+        root.focusGrabPending = false
+        target.forceActiveFocus(Qt.TabFocusReason)
     }
     function restorePromptFocus() {
         var target = root.focusReturnTo
         root.focusReturnTo = null
+        root.focusGrabPending = false
         if (target && target.visible && target.enabled
                 && root._insidePrompt(Window.activeFocusItem))
             target.forceActiveFocus(Qt.TabFocusReason)
+    }
+    // Tabbing from a focused control cycles the card: the shell chain ends at this overlay, dozens of stops away.
+    function stepPromptFocus(delta) {
+        if (!root.ringing || !root.shouldShow)
+            return false
+        var all = [silenceButton, joinButton, acceptButton, acceptAudioButton,
+                   declineButton, hangupButton, dismissButton]
+        var targets = []
+        for (var i = 0; i < all.length; ++i) {
+            if (all[i].visible && all[i].enabled)
+                targets.push(all[i])
+        }
+        if (targets.length === 0)
+            return false
+        var idx = targets.indexOf(Window.activeFocusItem)
+        var next = idx < 0
+            ? (delta > 0 ? 0 : targets.length - 1)
+            : ((idx + delta) % targets.length + targets.length) % targets.length
+        targets[next].forceActiveFocus(Qt.TabFocusReason)
+        return true
     }
     onVisibleChanged: {
         if (visible && ringing)
@@ -172,6 +212,21 @@ Rectangle {
         if (root.ringing) {
             root.dismiss()
             event.accepted = true
+        }
+    }
+    Keys.onTabPressed: (event) => {
+        event.accepted = root.stepPromptFocus(1)
+    }
+    Keys.onBacktabPressed: (event) => {
+        event.accepted = root.stepPromptFocus(-1)
+    }
+    Connections {
+        target: root.Window.window
+        function onActiveChanged() {
+            if (root.Window.window && root.Window.window.active
+                    && root.focusGrabPending
+                    && !root._insidePrompt(Window.activeFocusItem))
+                Qt.callLater(root.focusPromptPrimary)
         }
     }
     Connections {
@@ -257,6 +312,7 @@ Rectangle {
                 elide: Label.ElideRight
             }
             IconButton {
+                id: silenceButton
                 objectName: "incomingCallPromptSilence"
                 visible: root.silenceOffered
                 storm: true
@@ -368,6 +424,7 @@ Rectangle {
                 onClicked: app.calls.rejectIncoming()
             }
             AppButton {
+                id: hangupButton
                 objectName: "incomingCallPromptHangup"
                 visible: root.inCall
                 storm: true
