@@ -4789,7 +4789,8 @@ async fn heal_open_room_hole(
     if !current() {
         return;
     }
-    let Some(cache) = room.client().event_cache() else { return };
+    let client = room.client();
+    let Some(cache) = client.event_cache() else { return };
     if cache.clear_room(room.room_id()).await.is_err() {
         return;
     }
