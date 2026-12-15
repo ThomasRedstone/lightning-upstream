@@ -450,6 +450,10 @@ ApplicationWindow {
         QSignalSpy fired(mute, SIGNAL(activated()));
         auto *composer = item("composerInput");
         QVERIFY(composer->hasActiveFocus());
+        const QString probeText = QChar(ushort(0x043f));
+        QKeyEvent probe(QEvent::ShortcutOverride, 0x043f, Qt::NoModifier, 42, 0x043f, 0,
+                        probeText);
+        QVERIFY(!registry->eventFilter(m_window, &probe));
         const QString before = composer->property("text").toString();
         struct Press {
             int key;
