@@ -56,9 +56,9 @@ case (`ffi-wrapper-contract`) unless a runtime suite already owns the row (`oper
 
 ## Totals
 
-- Exported declarations: **418** (373 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
-- Kinds: accepted 177, send 69, auth 35, sub 36, sync 59, control 28, job 14.
-- Asynchronous rows without a usable correlation key: **132** (recorded per row in the residual block below).
+- Exported declarations: **419** (374 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
+- Kinds: accepted 177, send 69, auth 36, sub 36, sync 59, control 28, job 14.
+- Asynchronous rows without a usable correlation key: **133** (recorded per row in the residual block below).
 - Ignored-return call sites in `src/matrix/RustSdkMatrixClient.cpp`: **56**
   (32 legacy-contract, 24 fire-and-forget).
 - Every row names `ffi-wrapper-contract` as its structural test. Runtime evidence per family is
@@ -340,6 +340,7 @@ mx_rust_stickers_upload_to_user_pack	send	uploadStickerToUserPack	op_id	checked 
 mx_rust_set_strict_device_trust	auth	setStrictDeviceTrust	none	checked (error string)	n/a (synchronous config; applies at next client build)	lifecycle	none (no poll event)	ffi-wrapper-contract	Lifecycle/auth flow; completion is the named login/logout event or a synchronous lifetime action.
 mx_rust_trust_policy	sync	strictDeviceTrustEffective	none	n/a (synchronous)	n/a (synchronous value)	none	none (no poll event)	ffi-wrapper-contract	Synchronous value; no operation identity or poll event.
 mx_rust_set_keep_media	auth	setKeepMediaOnDevice	none	checked (error string)	n/a (synchronous config)	lifecycle	none (no poll event)	ffi-wrapper-contract	Lifecycle/auth flow; completion is the named login/logout event or a synchronous lifetime action.
+mx_rust_set_event_cache_retention_days	auth	setEventCacheRetentionDays	none	checked (error string)	n/a (synchronous config)	lifecycle	none (no poll event)	ffi-wrapper-contract	Lifecycle/auth flow; completion is the named login/logout event or a synchronous lifetime action.
 mx_rust_set_media_store_key	auth	applyMediaStoreKey	none	IGNORED (fire-and-forget; no terminal)	n/a (synchronous config)	lifecycle	none (no poll event)	ffi-wrapper-contract	Lifecycle/auth flow; completion is the named login/logout event or a synchronous lifetime action.
 mx_rust_set_network_route	auth	applyNetworkRoute/applySignInRoute	none	checked (error string)	n/a (synchronous config)	lifecycle	none (no poll event)	ffi-wrapper-contract	Lifecycle/auth flow; completion is the named login/logout event or a synchronous lifetime action.
 mx_rust_media_store_state	sync	refreshMediaKeepState	none	IGNORED (synchronous query; no terminal)	n/a (synchronous value)	none	none (no poll event)	ffi-wrapper-contract	Synchronous value; no operation identity or poll event.
@@ -758,6 +759,7 @@ mx_rust_invite_policy_support	accepted	none (bridge-global; additive entry point
 mx_rust_stickers_send	send	SDK transaction/timeline identity (no bridge op id)	sdk-send
 mx_rust_set_strict_device_trust	auth	none	lifecycle
 mx_rust_set_keep_media	auth	none	lifecycle
+mx_rust_set_event_cache_retention_days	auth	none	lifecycle
 mx_rust_set_media_store_key	auth	none	lifecycle
 mx_rust_set_network_route	auth	none	lifecycle
 mx_rust_qr_login_cancel	control	none	control
