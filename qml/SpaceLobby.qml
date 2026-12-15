@@ -474,6 +474,7 @@ ColumnLayout {
                         font.pixelSize: AppTheme.textBody
                         font.weight: AppTheme.weightStrong
                         elide: Label.ElideRight
+                        Layout.minimumWidth: 0
                         Layout.maximumWidth: sectionHeader.width * 0.5
                     }
                     Label {
@@ -484,6 +485,8 @@ ColumnLayout {
                         color: AppTheme.textMuted
                         font.family: AppTheme.uiFont
                         font.pixelSize: AppTheme.textMeta
+                        elide: Label.ElideRight
+                        Layout.minimumWidth: 0
                     }
                     SuggestedChip {
                         visible: !sectionItem.isRoot
@@ -673,6 +676,7 @@ ColumnLayout {
                                 ColumnLayout {
                                     id: rowText
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     spacing: 1
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -688,6 +692,7 @@ ColumnLayout {
                                                          ? AppTheme.weightBold
                                                          : AppTheme.weightMedium
                                             elide: Label.ElideRight
+                                            Layout.minimumWidth: 0
                                             Layout.maximumWidth: row.width * 0.55
                                         }
                                         SuggestedChip {
@@ -715,6 +720,7 @@ ColumnLayout {
                                             font.family: AppTheme.uiFont
                                             font.pixelSize: AppTheme.textMeta
                                             elide: Label.ElideRight
+                                            Layout.minimumWidth: 0
                                             Layout.maximumWidth: row.width * 0.3
                                         }
                                         Item { Layout.fillWidth: true }
@@ -723,6 +729,7 @@ ColumnLayout {
                                         objectName: "spaceLobbyRowTopic"
                                         visible: row.topic.length > 0
                                         Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
                                         text: row.topic
                                         textFormat: Text.PlainText
                                         color: AppTheme.textSecondary
