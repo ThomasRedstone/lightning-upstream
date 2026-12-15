@@ -347,6 +347,7 @@ public:
     /// The strict-trust policy this handle captured when it was built.
     bool strictDeviceTrustEffective() const;
     static void setKeepMediaOnDevice(bool enabled);
+    static void setEventCacheRetentionDays(int days);
     void setRoomMarkedUnread(const QString &roomId, bool unread) override;
     bool supportsRoomFavourites() const override { return true; }
     void setRoomFavourite(const QString &roomId, bool favourite) override;

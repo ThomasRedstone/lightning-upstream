@@ -1239,6 +1239,25 @@ impl TimelineRegistry {
             });
     }
 
+    /// Rooms whose event cache a retention sweep must not clear: every open
+    /// room view, thread view, thread list and context target.
+    pub(crate) fn protected_event_cache_room_ids(&self) -> std::collections::HashSet<String> {
+        let mut ids = std::collections::HashSet::new();
+        if let Ok(views) = self.views.lock() {
+            ids.extend(views.keys().cloned());
+        }
+        if let Ok(threads) = self.thread_views.lock() {
+            ids.extend(threads.keys().map(|(room, _)| room.clone()));
+        }
+        if let Ok(Some(list)) = self.active_thread_list.lock() {
+            ids.insert(list.room_id.clone());
+        }
+        if let Ok(Some(ctx)) = self.active_context.lock() {
+            ids.insert(ctx.room_id.clone());
+        }
+        ids
+    }
+
     pub(crate) fn any_view_open(&self) -> bool {
         fn held<T>(slot: &Mutex<Option<T>>) -> bool {
             slot.lock().map_or(true, |guard| guard.is_some())
@@ -1652,6 +1671,7 @@ impl TimelineRegistry {
         let Ok(Some((room_gen, lifecycle))) = self.reserve_room_view(&room_id) else {
             return;
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_room_view_task(
             runtime, client.clone(), room_id.clone(), room_gen, lifecycle,
             previous_task,
@@ -1702,9 +1722,11 @@ impl TimelineRegistry {
         room_id: String,
     ) -> Result<(), String> {
         let Some((room_gen, lifecycle)) = self.reserve_room_view(&room_id)? else {
+            crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
             self.focus_room_view(runtime, client, &room_id);
             return Ok(());
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_room_view_task(
             runtime, client.clone(), room_id.clone(), room_gen, lifecycle, None,
         );
@@ -1958,6 +1980,7 @@ impl TimelineRegistry {
         else {
             return Ok(());
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_thread_view_task(
             runtime, client, room_id, root_event_id, thread_gen, lifecycle,
         );
@@ -2085,6 +2108,7 @@ impl TimelineRegistry {
         }
         let registry = Arc::clone(self);
         let events = Arc::clone(&self.events);
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         let handle = runtime.spawn(open_context_task(
             registry, client, room_id, event_id, context_gen, lifecycle, events,
         ));
@@ -2224,6 +2248,7 @@ impl TimelineRegistry {
 
         let registry = Arc::clone(self);
         let events = Arc::clone(&self.events);
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         let handle = runtime.spawn(open_thread_list_task(
             registry, client, room_id, list_gen, lifecycle, events,
         ));
