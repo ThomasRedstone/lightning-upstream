@@ -6040,6 +6040,7 @@ enum IncomingAdmission<R> {
     AlreadyClaimed,
     Superseded(R),
     Busy,
+    Finished,
 }
 
 impl VerificationStartGate {
@@ -6091,7 +6092,10 @@ impl VerificationStartGate {
     where
         R: PendingRequestView + FlowLiveness,
     {
-        if method_live || value.is_finished() {
+        if value.is_finished() {
+            return IncomingAdmission::Finished;
+        }
+        if method_live {
             return IncomingAdmission::Busy;
         }
         let _guard = self.gate.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -7365,8 +7369,9 @@ fn start_own_verification_inner(
                     return;
                 }
             };
-            // The SDK cancels a fresh request at creation when a stale same-user request is cached; the retry inserts cleanly because that first insert cancelled the stale one.
+            // Send the doomed request's cancel before recreating it so the peer sees request, cancel, retry in order.
             if request.is_cancelled() {
+                let _ = request.cancel().await;
                 request = match identity
                     .request_verification_with_methods(advertised_verification_methods())
                     .await
@@ -17400,6 +17405,7 @@ fn install_event_handlers(
                 let method_live =
                     keyed_slot_is_live(&sas_slot) || keyed_slot_is_live(&qr_slot);
                 match starts.admit_incoming(&slot, request.clone(), method_live) {
+                    IncomingAdmission::Finished => return,
                     IncomingAdmission::AlreadyClaimed => return,
                     IncomingAdmission::Busy => {
                         let _ = request.cancel().await;
@@ -24565,7 +24571,7 @@ mod tests {
             let gate = crate::VerificationStartGate::default();
             assert!(matches!(
                 gate.admit_incoming(&request, FakeFlow::finished("dead-incoming"), false),
-                IncomingAdmission::Busy
+                IncomingAdmission::Finished
             ));
             assert_eq!(request_flow(&request), None);
         }
@@ -40254,6 +40260,52 @@ mod verification_failure_categories {
             );
         }
 
+        // The peer must see the doomed flow's cancel before the retry request.
+        let sends: Vec<(String, String)> = {
+            fn transaction_id(value: &Value) -> Option<String> {
+                match value {
+                    Value::Object(map) => {
+                        if let Some(txn) = map.get("transaction_id").and_then(Value::as_str) {
+                            return Some(txn.to_owned());
+                        }
+                        map.values().find_map(transaction_id)
+                    }
+                    Value::Array(items) => items.iter().find_map(transaction_id),
+                    _ => None,
+                }
+            }
+            let requests = runtime
+                .block_on(async { _server.server().received_requests() })
+                .expect("recorded requests");
+            let mut sends = Vec::new();
+            for request in &requests {
+                let path = request.url.path();
+                let Some(kind) = path
+                    .split("/sendToDevice/")
+                    .nth(1)
+                    .and_then(|rest| rest.split('/').next())
+                else {
+                    continue;
+                };
+                if kind != "m.key.verification.request" && kind != "m.key.verification.cancel" {
+                    continue;
+                }
+                let Ok(body) = serde_json::from_slice::<Value>(&request.body) else {
+                    continue;
+                };
+                let Some(txn) = transaction_id(&body) else { continue };
+                sends.push((kind.rsplit('.').next().expect("kind").to_owned(), txn));
+            }
+            sends
+        };
+        assert_eq!(sends.len(), 4, "verification sends so far: {sends:?}");
+        assert_eq!(sends[0], ("request".to_owned(), seed_flow.clone()));
+        assert_eq!(sends[1].0, "request");
+        assert_ne!(sends[1].1, seed_flow);
+        assert_ne!(sends[1].1, flow_id);
+        assert_eq!(sends[2], ("cancel".to_owned(), sends[1].1.clone()));
+        assert_eq!(sends[3], ("request".to_owned(), flow_id.clone()));
+
         // An SDK-internal cancel (no cancel FFI, so the gate stays current) must still terminate the poll loop visibly.
         let direct = {
             let slot = bridge.active_request.lock().expect("request slot");
@@ -40262,24 +40314,40 @@ mod verification_failure_categories {
         runtime
             .block_on(async { direct.cancel().await })
             .expect("direct SDK cancel");
-        let failure = wait_for_event(
-            &bridge,
-            |event| {
-                event["type"] == "verification_failed"
-                    && event["flow_id"].as_str() == Some(flow_id.as_str())
-            },
-            Duration::from_secs(10),
-        );
-        assert_eq!(failure["category"], "unknown", "{failure}");
-        assert_eq!(failure["we_started"], true);
-        let cancellations = queued_events(&bridge)
-            .into_iter()
+        let mut drained: Vec<Value> = Vec::new();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let failure = loop {
+            let raw = unsafe { take(super::mx_rust_poll_event(ptr)) };
+            if raw.is_empty() {
+                assert!(Instant::now() < deadline, "no failed terminal; drained {drained:?}");
+                std::thread::sleep(Duration::from_millis(10));
+                continue;
+            }
+            let event: Value = serde_json::from_str(&raw).expect("json");
+            if event["type"] == "verification_failed"
+                && event["flow_id"].as_str() == Some(flow_id.as_str())
+            {
+                break event;
+            }
+            drained.push(event);
+        };
+        let mut all = drained;
+        all.push(failure);
+        all.extend(queued_events(&bridge));
+        let terminals: Vec<&Value> = all
+            .iter()
             .filter(|event| {
-                event["type"] == "verification_cancelled"
-                    && event["flow_id"].as_str() == Some(flow_id.as_str())
+                event["flow_id"].as_str() == Some(flow_id.as_str())
+                    && matches!(
+                        event["type"].as_str(),
+                        Some("verification_failed" | "verification_cancelled")
+                    )
             })
-            .count();
-        assert_eq!(cancellations, 0, "an SDK-internal cancel also emitted a user cancel");
+            .collect();
+        assert_eq!(terminals.len(), 1, "terminals for the flow: {terminals:?}");
+        assert_eq!(terminals[0]["type"], "verification_failed");
+        assert_eq!(terminals[0]["category"], "unknown");
+        assert_eq!(terminals[0]["we_started"], true);
     }
 }
 
