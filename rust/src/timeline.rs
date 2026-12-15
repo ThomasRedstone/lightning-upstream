@@ -8620,6 +8620,13 @@ fn media_display_name(body: &str, filename: Option<&str>) -> String {
     }
 }
 
+fn explicit_media_filename(filename: Option<&str>) -> &str {
+    match filename {
+        Some(name) if !name.trim().is_empty() => name,
+        _ => "",
+    }
+}
+
 pub(crate) const GALLERY_MSGTYPES: [&str; 2] = ["dm.filament.gallery", "m.gallery"];
 
 pub(crate) const GALLERY_ITEM_CAP: usize = 32;
@@ -8767,7 +8774,7 @@ fn fill_message_media(
         let mut entry = json!({
             "media_key": key.clone(),
             "kind": scratch["msgtype"].clone(),
-            "filename": scratch["media_filename"].clone(),
+            "filename": media.filename.clone(),
             "thumb_available": media.thumbnail.is_some(),
         });
         for (from, to) in [
@@ -8891,7 +8898,7 @@ fn fill_message_content(
             out["msgtype"] = "image".into();
             out["body"] = content.body.clone().into();
             set_formatted_body(out, content.formatted.as_ref());
-            out["media_filename"] = filename.clone().into();
+            out["media_filename"] = explicit_media_filename(content.filename.as_deref()).into();
             if let MediaSource::Plain(mxc) = &content.source {
                 out["media_mxc"] = mxc.to_string().into();
             }
@@ -8928,7 +8935,7 @@ fn fill_message_content(
             out["body"] = content.body.clone().into();
             set_formatted_body(out, content.formatted.as_ref());
             let filename = media_display_name(&content.body, content.filename.as_deref());
-            out["media_filename"] = filename.clone().into();
+            out["media_filename"] = explicit_media_filename(content.filename.as_deref()).into();
             if let MediaSource::Plain(mxc) = &content.source {
                 out["media_mxc"] = mxc.to_string().into();
             }
@@ -8957,7 +8964,7 @@ fn fill_message_content(
             out["msgtype"] = "audio".into();
             out["body"] = content.body.clone().into();
             set_formatted_body(out, content.formatted.as_ref());
-            out["media_filename"] = filename.clone().into();
+            out["media_filename"] = explicit_media_filename(content.filename.as_deref()).into();
             if let MediaSource::Plain(mxc) = &content.source {
                 out["media_mxc"] = mxc.to_string().into();
             }
@@ -9004,7 +9011,7 @@ fn fill_message_content(
             out["msgtype"] = "video".into();
             out["body"] = content.body.clone().into();
             set_formatted_body(out, content.formatted.as_ref());
-            out["media_filename"] = filename.clone().into();
+            out["media_filename"] = explicit_media_filename(content.filename.as_deref()).into();
             if let MediaSource::Plain(mxc) = &content.source {
                 out["media_mxc"] = mxc.to_string().into();
             }
@@ -12852,6 +12859,34 @@ mod gallery_tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_filename_less_media_caption_carries_no_media_filename() {
+        for kind in ["m.image", "m.video", "m.audio", "m.file"] {
+            let wire = json!({
+                "msgtype": kind,
+                "body": "t104 single caption here",
+                "url": "mxc://x/y",
+            });
+            let msgtype: MessageType = serde_json::from_value(wire).unwrap();
+            let mut out = json!({});
+            let _ = fill_message_content(&mut out, &msgtype);
+            assert_eq!(out["body"], "t104 single caption here", "{kind}");
+            assert_eq!(out["media_filename"], "", "{kind}");
+        }
+
+        let wire = json!({
+            "msgtype": "m.image",
+            "body": "photo.png",
+            "filename": "photo.png",
+            "url": "mxc://x/y",
+        });
+        let msgtype: MessageType = serde_json::from_value(wire).unwrap();
+        let mut out = json!({});
+        let _ = fill_message_content(&mut out, &msgtype);
+        assert_eq!(out["body"], "photo.png");
+        assert_eq!(out["media_filename"], "photo.png");
     }
 
     #[test]
