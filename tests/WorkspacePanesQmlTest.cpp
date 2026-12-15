@@ -1143,10 +1143,14 @@ private Q_SLOTS:
                           SIGNAL(openImagesRequested(QVariant, int)));
         QVERIFY(opened.isValid());
         const int atKey = grid->property("currentIndex").toInt();
-        QTest::keyClick(m_window, Qt::Key_Space);
+        QTest::keyClick(m_window, Qt::Key_Return);
         QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 1, 4000);
         QCOMPARE(opened.at(0).at(1).toInt(), atKey);
-        QTest::keyClick(m_window, Qt::Key_Return);
+        // The viewer opened by Return takes focus; closing it returns
+        // focus to the grid, where Space must activate the same tile.
+        QTest::keyClick(m_window, Qt::Key_Escape);
+        QTRY_VERIFY(grid->hasActiveFocus());
+        QTest::keyClick(m_window, Qt::Key_Space);
         QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 2, 4000);
         QCOMPARE(opened.at(1).at(1).toInt(), atKey);
     }
