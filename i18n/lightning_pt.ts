@@ -12207,7 +12207,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Chamada iniciada</translation>
     </message>
     <message>
         <location line="-23"/>
@@ -13505,7 +13505,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
 <context>
     <name>GlobalShortcutsPortal</name>
     <message>
-        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+203"/>
+        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+204"/>
         <source>Off.</source>
         <translation>Desativado.</translation>
     </message>
@@ -13531,17 +13531,17 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+250"/>
+        <location line="+256"/>
         <source>xdg-desktop-portal is not running, so there is nobody to ask for global shortcuts.</source>
         <translation>O xdg-desktop-portal não está em execução, por isso não há a quem pedir atalhos globais.</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-253"/>
         <source>Your desktop does not offer global shortcuts. It needs KDE Plasma 6, GNOME 48 or newer, or Hyprland.</source>
         <translation>O teu ambiente de trabalho não oferece atalhos globais. Precisa de KDE Plasma 6, GNOME 48 ou posterior, ou Hyprland.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+60"/>
         <location line="+29"/>
         <source>Your desktop refused to start a global shortcuts session.</source>
         <translation>O teu ambiente de trabalho recusou iniciar uma sessão de atalhos globais.</translation>
@@ -50287,7 +50287,7 @@ Público proposto
 <context>
     <name>VideoControlBar</name>
     <message>
-        <location filename="../qml/VideoControlBar.qml" line="+131"/>
+        <location filename="../qml/VideoControlBar.qml" line="+97"/>
         <source>Track %1</source>
         <translation>Faixa %1</translation>
     </message>
@@ -50390,7 +50390,7 @@ Público proposto
         <translation>Leitor de vídeo</translation>
     </message>
     <message>
-        <location line="+507"/>
+        <location line="+523"/>
         <source>Downloading…</source>
         <translation>A transferir…</translation>
     </message>
@@ -51220,7 +51220,7 @@ Público proposto
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+2655"/>
+        <location filename="../src/main.cpp" line="+2656"/>
         <source>Native Qt/QML Matrix client. Backend: --backend={mock,http,rust}. Default: rust (http in builds without the Rust SDK).</source>
         <translation>Cliente Matrix nativo Qt/QML. Backend: --backend={mock,http,rust}. Predefinição: rust (http em compilações sem o Rust SDK).</translation>
     </message>

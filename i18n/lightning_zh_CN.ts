@@ -12160,7 +12160,7 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">通话已开始</translation>
     </message>
     <message>
         <location line="-23"/>
@@ -13453,7 +13453,7 @@ Signing out and signing in again is the only fix.</source>
 <context>
     <name>GlobalShortcutsPortal</name>
     <message>
-        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+203"/>
+        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+204"/>
         <source>Off.</source>
         <translation>已关闭。</translation>
     </message>
@@ -13479,17 +13479,17 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+250"/>
+        <location line="+256"/>
         <source>xdg-desktop-portal is not running, so there is nobody to ask for global shortcuts.</source>
         <translation>xdg-desktop-portal 未运行，因此无处请求全局快捷键。</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-253"/>
         <source>Your desktop does not offer global shortcuts. It needs KDE Plasma 6, GNOME 48 or newer, or Hyprland.</source>
         <translation>你的桌面环境不提供全局快捷键。需要 KDE Plasma 6、GNOME 48 或更高版本，或 Hyprland。</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+60"/>
         <location line="+29"/>
         <source>Your desktop refused to start a global shortcuts session.</source>
         <translation>你的桌面环境拒绝启动全局快捷键会话。</translation>
@@ -50055,7 +50055,7 @@ Proposed audience
 <context>
     <name>VideoControlBar</name>
     <message>
-        <location filename="../qml/VideoControlBar.qml" line="+131"/>
+        <location filename="../qml/VideoControlBar.qml" line="+97"/>
         <source>Track %1</source>
         <translation>轨道 %1</translation>
     </message>
@@ -50158,7 +50158,7 @@ Proposed audience
         <translation>视频播放器</translation>
     </message>
     <message>
-        <location line="+507"/>
+        <location line="+523"/>
         <source>Downloading…</source>
         <translation>正在下载…</translation>
     </message>
@@ -50988,7 +50988,7 @@ Proposed audience
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+2655"/>
+        <location filename="../src/main.cpp" line="+2656"/>
         <source>Native Qt/QML Matrix client. Backend: --backend={mock,http,rust}. Default: rust (http in builds without the Rust SDK).</source>
         <translation>原生 Qt/QML Matrix 客户端。后端：--backend={mock,http,rust}。默认：rust（在没有 Rust SDK 的构建中为 http）。</translation>
     </message>

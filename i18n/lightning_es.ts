@@ -12207,7 +12207,7 @@ La única solución es cerrar sesión y volver a iniciarla.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Llamada iniciada</translation>
     </message>
     <message>
         <location line="-23"/>
@@ -13505,7 +13505,7 @@ La única solución es cerrar sesión y volver a iniciarla.</translation>
 <context>
     <name>GlobalShortcutsPortal</name>
     <message>
-        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+203"/>
+        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+204"/>
         <source>Off.</source>
         <translation>Desactivado.</translation>
     </message>
@@ -13531,17 +13531,17 @@ La única solución es cerrar sesión y volver a iniciarla.</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+250"/>
+        <location line="+256"/>
         <source>xdg-desktop-portal is not running, so there is nobody to ask for global shortcuts.</source>
         <translation>xdg-desktop-portal no se está ejecutando, así que no hay a quién pedir los atajos globales.</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-253"/>
         <source>Your desktop does not offer global shortcuts. It needs KDE Plasma 6, GNOME 48 or newer, or Hyprland.</source>
         <translation>Tu escritorio no ofrece atajos globales. Necesita KDE Plasma 6, GNOME 48 o posterior, o Hyprland.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+60"/>
         <location line="+29"/>
         <source>Your desktop refused to start a global shortcuts session.</source>
         <translation>Tu escritorio ha rechazado iniciar una sesión de atajos globales.</translation>
@@ -50287,7 +50287,7 @@ Audiencia propuesta
 <context>
     <name>VideoControlBar</name>
     <message>
-        <location filename="../qml/VideoControlBar.qml" line="+131"/>
+        <location filename="../qml/VideoControlBar.qml" line="+97"/>
         <source>Track %1</source>
         <translation>Pista %1</translation>
     </message>
@@ -50390,7 +50390,7 @@ Audiencia propuesta
         <translation>Reproductor de vídeo</translation>
     </message>
     <message>
-        <location line="+507"/>
+        <location line="+523"/>
         <source>Downloading…</source>
         <translation>Descargando…</translation>
     </message>
@@ -51220,7 +51220,7 @@ Audiencia propuesta
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+2655"/>
+        <location filename="../src/main.cpp" line="+2656"/>
         <source>Native Qt/QML Matrix client. Backend: --backend={mock,http,rust}. Default: rust (http in builds without the Rust SDK).</source>
         <translation>Cliente Matrix nativo Qt/QML. Backend: --backend={mock,http,rust}. Predeterminado: rust (http en compilaciones sin el Rust SDK).</translation>
     </message>
