@@ -121,9 +121,12 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 - Background (pinned) accounts do not watch for gaps, so their missed encrypted mentions still get no card.
 - The fetch stops at 200 events or three requests; a mention deeper in the gap gets no card and no Activity row.
 
+## 2026-12-15 — FIXED: resend requests on a received share with no loss
+
+Video jitterbuffers now floor the first NACK and the retry interval at 100 ms and otherwise follow the measured RTT; a packet 60 ms late draws no request, a lost one still does.
+
 ## 2026-11-21 — OPEN from the 0.10.7 package and real-server tests
 
-- Resend requests are sent with no loss: a received share logs `rtx` climbing with `rtxOk=0` and duplicates arriving (Linux and Windows receivers), ~30/s. Likely the pinned 40 ms retry firing on late-but-not-lost packets. Upstream NACK load and a misleading "Resend requests" count; not a media fault.
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
 - When an H.264 share stops, the SFU's blank frames are logged as decrypt failures (`bad-iv-length`, tailBase62); the server-frame detector covers audio, not H.264 video.
 - Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
