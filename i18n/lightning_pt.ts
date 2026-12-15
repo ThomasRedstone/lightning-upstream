@@ -14609,7 +14609,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Não foi possível atender esta chamada.</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+156"/>
         <source>Calling…</source>
         <translation>A ligar…</translation>
     </message>
@@ -14644,7 +14644,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Chamada de voz recebida</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+44"/>
         <source>Silence ringer</source>
         <translation>Silenciar toque</translation>
     </message>
@@ -14699,32 +14699,32 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Ainda não é possível atender neste dispositivo.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Join</source>
         <translation>Entrar</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Accept</source>
         <translation>Aceitar</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+18"/>
         <source>Audio only</source>
         <translation>Só áudio</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Decline</source>
         <translation>Recusar</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+14"/>
         <source>Hang up</source>
         <translation>Desligar</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Dismiss</source>
         <translation>Dispensar</translation>
     </message>
@@ -26409,7 +26409,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+123"/>
         <source>Sending report…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48265,7 +48265,7 @@ Público proposto
 <context>
     <name>TimelinePane</name>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="+1068"/>
+        <location filename="../qml/TimelinePane.qml" line="+1069"/>
         <source>Seen by 1 person</source>
         <translation>Visto por 1 pessoa</translation>
     </message>
@@ -48285,12 +48285,12 @@ Público proposto
     <message>
         <location filename="../qml/SpaceLobby.qml" line="-520"/>
         <location filename="../qml/TimelinePane.qml" line="+403"/>
-        <location line="+6199"/>
+        <location line="+6200"/>
         <source>Space</source>
         <translation>Espaço</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7186"/>
+        <location filename="../qml/TimelinePane.qml" line="-7187"/>
         <location line="+988"/>
         <source>Home</source>
         <translation>Início</translation>
@@ -48321,7 +48321,7 @@ Público proposto
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+80"/>
         <source>Start a voice call</source>
         <translation>Iniciar uma chamada de voz</translation>
     </message>
@@ -49115,9 +49115,9 @@ Público proposto
     </message>
     <message>
         <location line="+299"/>
-        <location filename="../qml/TimelinePane.qml" line="-7684"/>
+        <location filename="../qml/TimelinePane.qml" line="-7685"/>
         <location line="+5"/>
-        <location line="+7856"/>
+        <location line="+7857"/>
         <source>Room</source>
         <translation>Sala</translation>
     </message>
@@ -49184,13 +49184,13 @@ Público proposto
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-6801"/>
+        <location line="-6802"/>
         <location line="+65"/>
         <source>View profile</source>
         <translation>Ver perfil</translation>
     </message>
     <message>
-        <location line="+6018"/>
+        <location line="+6019"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.svg)</source>
         <translation>Imagens (*.png *.jpg *.jpeg *.gif *.webp *.svg)</translation>
     </message>
@@ -51007,7 +51007,7 @@ Público proposto
 <context>
     <name>WorkspacePanes</name>
     <message>
-        <location filename="../qml/WorkspacePanes.qml" line="+173"/>
+        <location filename="../qml/WorkspacePanes.qml" line="+180"/>
         <source>Resize panes</source>
         <translation type="unfinished"></translation>
     </message>

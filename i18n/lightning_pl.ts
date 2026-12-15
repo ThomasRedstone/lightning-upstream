@@ -14665,7 +14665,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Nie udało się odebrać tego połączenia.</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+156"/>
         <source>Calling…</source>
         <translation>Dzwonienie…</translation>
     </message>
@@ -14700,7 +14700,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Przychodzące połączenie głosowe</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+44"/>
         <source>Silence ringer</source>
         <translation>Wycisz dzwonek</translation>
     </message>
@@ -14755,32 +14755,32 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Odbieranie na tym urządzeniu nie jest jeszcze obsługiwane.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Join</source>
         <translation>Dołącz</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Accept</source>
         <translation>Akceptuj</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+18"/>
         <source>Audio only</source>
         <translation>Tylko dźwięk</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Decline</source>
         <translation>Odrzuć</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+14"/>
         <source>Hang up</source>
         <translation>Rozłącz</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Dismiss</source>
         <translation>Odrzuć</translation>
     </message>
@@ -26520,7 +26520,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation type="unfinished">Wiadomość od %1</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+123"/>
         <source>Sending report…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48505,7 +48505,7 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../qml/TimelinePane.qml" line="+8279"/>
+        <location filename="../qml/TimelinePane.qml" line="+8281"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
@@ -48549,8 +48549,8 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+29"/>
-        <location filename="../qml/TimelinePane.qml" line="-6694"/>
-        <location line="+6199"/>
+        <location filename="../qml/TimelinePane.qml" line="-6695"/>
+        <location line="+6200"/>
         <source>Space</source>
         <translation>Przestrzeń</translation>
     </message>
@@ -48566,9 +48566,9 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+142"/>
-        <location filename="../qml/TimelinePane.qml" line="-7189"/>
+        <location filename="../qml/TimelinePane.qml" line="-7190"/>
         <location line="+5"/>
-        <location line="+7856"/>
+        <location line="+7857"/>
         <source>Room</source>
         <translation>Pokój</translation>
     </message>
@@ -48625,7 +48625,7 @@ Proponowani odbiorcy
         <translation>Wybierz %1</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7388"/>
+        <location filename="../qml/TimelinePane.qml" line="-7389"/>
         <source>Seen by 1 person</source>
         <translation>Widziane przez 1 osobę</translation>
     </message>
@@ -48671,7 +48671,7 @@ Proponowani odbiorcy
         <translation>Pokój publiczny</translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+134"/>
         <source>Start a voice call</source>
         <translation>Rozpocznij połączenie głosowe</translation>
     </message>
@@ -48875,7 +48875,7 @@ Proponowani odbiorcy
         <translation>Odrzuć</translation>
     </message>
     <message>
-        <location line="-1048"/>
+        <location line="-1049"/>
         <source>Pane %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48885,7 +48885,7 @@ Proponowani odbiorcy
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+362"/>
+        <location line="+363"/>
         <source>Summarize unread… (experimental)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -51243,7 +51243,7 @@ Proponowani odbiorcy
 <context>
     <name>WorkspacePanes</name>
     <message>
-        <location filename="../qml/WorkspacePanes.qml" line="+173"/>
+        <location filename="../qml/WorkspacePanes.qml" line="+180"/>
         <source>Resize panes</source>
         <translation type="unfinished"></translation>
     </message>
