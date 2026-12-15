@@ -460,7 +460,7 @@ that predates the fix was NOT retested and is expected to stay refused.
 - The legacy lane's crossed offers, TURN, and real devices stay as
   `docs/live-validation.md` lists them.
 
-## 2026-10-20 — OPEN (GitHub #30/#48): a plain message Element shows is absent from the room
+## 2026-10-20 — FIXED (GitHub #30/#48): a plain message Element shows is absent from the room
 
 The report: an `m.text` (no thread, no edit) missing between two rows that
 are shown, still missing after 0.10.1 and after restarts. Every
@@ -502,6 +502,8 @@ what QML paints. Ids are hashed; no body or sender.
 LIGHTNING_TIMELINE_TRACE=1 lightning-matrix --log-file=/tmp/timeline.log
 grep -E 'timeline-trace|room_list mode' /tmp/timeline.log
 ```
+
+**Fixed:** matrix-sdk 0.20 still drops `prev_batch` on such responses, so opening a room now verifies the shown window against `/messages` and, on finding a hole, clears that room's cache and back-paginates a continuous window back in (test `a_message_skipped_by_a_nonlimited_sync_is_healed_when_the_room_opens`).
 
 ## 2026-10-20 — Live accounts Phase 1 (Labs): ported onto `main`, gate OFF, NOT TESTED live
 
