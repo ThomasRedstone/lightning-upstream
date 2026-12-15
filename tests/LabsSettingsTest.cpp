@@ -363,6 +363,29 @@ private Q_SLOTS:
         QVERIFY(s.lastOpenedRoom(uidN(2)).isEmpty());
     }
 
+    void switchingRoomsDoesNotRewriteTheSettingsFilePerSwitch()
+    {
+        CountingSecretStore store;
+        SettingsManager s;
+        s.setSecretStore(&store);
+        save(s, uidN(1));
+        s.flushPendingWrites();
+        const QString path = QSettings().fileName();
+        const QByteArray before = fileBytes(path);
+        QVERIFY(!before.isEmpty());
+        for (int i = 0; i < 200; ++i) {
+            const QString room = QStringLiteral("!room%1:x").arg(i % 2);
+            s.setLastOpenedRoom(uidN(1), room);
+            s.setLastOpenedRoomInScope(uidN(1), QStringLiteral("!team:x"), room);
+        }
+        QCOMPARE(s.lastOpenedRoom(uidN(1)), QStringLiteral("!room1:x"));
+        QCOMPARE(s.lastOpenedRoomInScope(uidN(1), QStringLiteral("!team:x")),
+                 QStringLiteral("!room1:x"));
+        QCOMPARE(fileBytes(path), before);
+        s.flushPendingWrites();
+        QVERIFY(fileBytes(path).contains("room1"));
+    }
+
     void workspaceJsonIsPerAccountOptInAndGoesWithTheRecord()
     {
         CountingSecretStore store;

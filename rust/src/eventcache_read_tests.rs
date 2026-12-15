@@ -1,7 +1,9 @@
 use super::*;
 use crate::ectrace::{Counted, Snapshot, Stats};
 use crate::pagewalk::{walk_backwards, PageTrace, WalkBudget};
-use matrix_sdk::ruma::{api::client::sync::sync_events::msc4186 as v5, room_id, serde::Raw};
+use matrix_sdk::ruma::{
+    api::client::sync::sync_events::msc4186 as v5, event_id, room_id, serde::Raw,
+};
 use matrix_sdk::test_utils::mocks::{MatrixMockServer, RoomMessagesResponseTemplate};
 use matrix_sdk_base::RequestedRequiredStates;
 use matrix_sdk_ui::timeline::{Timeline, TimelineBuilder, TimelineFocus};
@@ -690,4 +692,70 @@ fn the_pagination_trace_is_opt_in() {
             String::from_utf8_lossy(&output.stderr)
         );
     }
+}
+
+#[test]
+fn sending_one_message_touches_the_event_cache_store_few_times() {
+    use matrix_sdk::ruma::events::room::message::RoomMessageEventContent;
+
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let dir = scratch("send-ops");
+    let stats = Arc::new(Stats::default());
+    let (_server, client) = runtime.block_on(async {
+        let server = MatrixMockServer::new().await;
+        let client = counted_client(&server, &dir, Arc::clone(&stats)).await;
+        sync_history(&client).await;
+        server.mock_room_send().ok(event_id!("$sent0")).mount().await;
+        (server, client)
+    });
+    let timeline = runtime.block_on(live_timeline(&client));
+    let (_items, _stream) = runtime.block_on(timeline.subscribe());
+    let before = runtime.block_on(async {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        stats.snapshot()
+    });
+    runtime.block_on(async {
+        timeline
+            .send(RoomMessageEventContent::text_plain("hello").into())
+            .await
+            .expect("the send is queued");
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let echoed = timeline
+                .items()
+                .await
+                .iter()
+                .any(|item| item.as_event().is_some_and(|event| event.is_local_echo()));
+            if echoed {
+                break;
+            }
+            assert!(Instant::now() < deadline, "the local echo never appeared");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    });
+    let delta = stats.snapshot().since(&before);
+    let _ = std::fs::remove_dir_all(&dir);
+    let writes = delta.calls(crate::ectrace::Op::Updates)
+        + delta.calls(crate::ectrace::Op::SaveEvent)
+        + delta.calls(crate::ectrace::Op::Lock);
+    let read_rows: u64 = [
+        crate::ectrace::Op::FindEvent,
+        crate::ectrace::Op::FindRelations,
+        crate::ectrace::Op::RoomEvents,
+        crate::ectrace::Op::LastChunk,
+        crate::ectrace::Op::PreviousChunk,
+        crate::ectrace::Op::AllChunks,
+        crate::ectrace::Op::ChunksMetadata,
+        crate::ectrace::Op::Duplicates,
+    ]
+    .iter()
+    .map(|op| delta.rows(*op))
+    .sum();
+    assert!(writes <= 6, "one send wrote the event cache {writes} times: {}", delta.summary());
+    assert!(
+        read_rows <= 50,
+        "one send read {read_rows} event cache rows: {}",
+        delta.summary()
+    );
 }

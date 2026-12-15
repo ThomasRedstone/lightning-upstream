@@ -968,7 +968,6 @@ void SettingsManager::setLastOpenedRoom(const QString &userId,
         m_store->remove(key);
     else
         m_store->setValue(key, roomId);
-    m_store->sync();
 }
 
 QString SettingsManager::pollCloseSchedule(const QString &userId) const
@@ -1109,7 +1108,6 @@ void SettingsManager::setLastOpenedRoomInScope(const QString &userId,
         m_store->remove(key);
     else
         m_store->setValue(key, rooms);
-    m_store->sync();
 }
 
 QVariantMap SettingsManager::accountRecord(const QString &userId) const
