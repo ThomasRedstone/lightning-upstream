@@ -122,7 +122,9 @@ fn client_builder(route: &RouteConfig) -> Result<reqwest::ClientBuilder, &'stati
         // An explicit proxy also turns off the environment's
         // HTTP_PROXY/ALL_PROXY/NO_PROXY handling, so no host is exempted
         // behind the user's back.
-        .proxy(proxy))
+        .proxy(proxy)
+        // No idle pooling: the proxy must see (and may refuse) every request.
+        .pool_max_idle_per_host(0))
 }
 
 pub(crate) fn http_client(route: &RouteConfig) -> Result<reqwest::Client, &'static str> {
@@ -1053,5 +1055,260 @@ mod tests {
         );
         unsafe { crate::mx_rust_destroy(dead_handle) };
         let _ = std::fs::remove_dir_all(&dir3);
+    }
+
+    #[test]
+    fn password_login_reaches_a_single_request_proxy() {
+        use std::ffi::{CStr, CString};
+        use std::io::{BufRead, BufReader, Read, Write};
+        use std::sync::Arc;
+
+        fn hs_serve(stream: std::net::TcpStream, seen: Arc<Mutex<Vec<String>>>) {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+            let Ok(mut writer) = stream.try_clone() else { return };
+            let mut reader = BufReader::new(stream);
+            loop {
+                let mut first = String::new();
+                match reader.read_line(&mut first) {
+                    Ok(0) | Err(_) => return,
+                    _ => {}
+                }
+                if first.trim().is_empty() {
+                    continue;
+                }
+                let request_line = first.trim_end().to_owned();
+                seen.lock().unwrap().push(request_line.clone());
+                let mut content_length = 0usize;
+                let mut chunked = false;
+                loop {
+                    let mut header = String::new();
+                    match reader.read_line(&mut header) {
+                        Ok(0) | Err(_) => return,
+                        _ => {}
+                    }
+                    let lower = header.trim_end().to_ascii_lowercase();
+                    if lower.is_empty() {
+                        break;
+                    }
+                    if let Some(value) = lower.strip_prefix("content-length:") {
+                        content_length = value.trim().parse().unwrap_or(0);
+                    }
+                    if lower.starts_with("transfer-encoding:") && lower.contains("chunked") {
+                        chunked = true;
+                    }
+                }
+                if chunked {
+                    loop {
+                        let mut size_line = String::new();
+                        if reader.read_line(&mut size_line).is_err() {
+                            return;
+                        }
+                        let size = usize::from_str_radix(
+                            size_line.trim().split(';').next().unwrap_or("0"),
+                            16,
+                        )
+                        .unwrap_or(0);
+                        if size == 0 {
+                            loop {
+                                let mut trailer = String::new();
+                                match reader.read_line(&mut trailer) {
+                                    Ok(0) | Err(_) => return,
+                                    _ => {}
+                                }
+                                if trailer.trim().is_empty() {
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                        let mut sink = vec![0u8; size + 2];
+                        if reader.read_exact(&mut sink).is_err() {
+                            return;
+                        }
+                    }
+                } else if content_length > 0 {
+                    let mut sink = vec![0u8; content_length];
+                    if reader.read_exact(&mut sink).is_err() {
+                        return;
+                    }
+                }
+                let target = request_line.split_whitespace().nth(1).unwrap_or("");
+                let (status, body) = if target.contains("/.well-known/matrix/client") {
+                    ("404 Not Found", "{\"errcode\":\"M_NOT_FOUND\",\"error\":\"no well-known\"}")
+                } else if target.contains("/_matrix/client/versions") {
+                    ("200 OK", "{\"versions\":[\"v1.12\"],\"unstable_features\":{}}")
+                } else if target.contains("/_matrix/client/v3/login") {
+                    (
+                        "200 OK",
+                        "{\"access_token\":\"syt_test\",\"device_id\":\"TESTDEV\",\
+                         \"user_id\":\"@alice:example.org\",\"refresh_token\":\"ref_test\"}",
+                    )
+                } else {
+                    ("200 OK", "{}")
+                };
+                let response = format!(
+                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\n\r\n{body}",
+                    body.len()
+                );
+                if writer.write_all(response.as_bytes()).is_err() {
+                    return;
+                }
+                let _ = writer.flush();
+            }
+        }
+
+        fn proxy_serve(
+            mut client: std::net::TcpStream,
+            hs_port: u16,
+            seen: Arc<Mutex<Vec<String>>>,
+        ) {
+            let _ = client.set_read_timeout(Some(Duration::from_secs(15)));
+            let mut data = Vec::new();
+            let mut chunk = [0u8; 4096];
+            let header_end = loop {
+                match client.read(&mut chunk) {
+                    Ok(0) | Err(_) => return,
+                    Ok(n) => data.extend_from_slice(&chunk[..n]),
+                }
+                if let Some(pos) = data.windows(4).position(|w| w == b"\r\n\r\n") {
+                    break pos + 4;
+                }
+                if data.len() > 65536 {
+                    return;
+                }
+            };
+            let head = String::from_utf8_lossy(&data[..header_end]).into_owned();
+            let line = head.lines().next().unwrap_or("").to_owned();
+            seen.lock().unwrap().push(line.clone());
+            let mut parts = line.split_whitespace();
+            let method = parts.next().unwrap_or("").to_owned();
+            let target = parts.next().unwrap_or("").to_owned();
+            if method == "POST" && target.contains("/login") {
+                let text = "rate limited";
+                let _ = client.write_all(
+                    format!(
+                        "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 2\r\n\
+                         Content-Length: {}\r\nConnection: close\r\n\r\n{text}",
+                        text.len()
+                    )
+                    .as_bytes(),
+                );
+                return;
+            }
+            let origin = match target.find("://") {
+                Some(scheme) => match target[scheme + 3..].find('/') {
+                    Some(at) => target[scheme + 3 + at..].to_owned(),
+                    None => "/".to_owned(),
+                },
+                None => target.clone(),
+            };
+            let Ok(mut up) = std::net::TcpStream::connect(("127.0.0.1", hs_port)) else {
+                return;
+            };
+            let rest: Vec<&str> = head.lines().skip(1).collect();
+            let new_head = format!("{method} {origin} HTTP/1.1\r\n{}\r\n\r\n", rest.join("\r\n"));
+            if up.write_all(new_head.as_bytes()).is_err()
+                || up.write_all(&data[header_end..]).is_err()
+            {
+                return;
+            }
+            let Ok(mut c2) = client.try_clone() else { return };
+            let Ok(mut u2) = up.try_clone() else { return };
+            std::thread::spawn(move || {
+                let _ = std::io::copy(&mut c2, &mut u2);
+                let _ = u2.shutdown(std::net::Shutdown::Write);
+            });
+            let _ = std::io::copy(&mut up, &mut client);
+        }
+
+        let hs_seen = Arc::new(Mutex::new(Vec::<String>::new()));
+        let hs_listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let hs_port = hs_listener.local_addr().unwrap().port();
+        {
+            let seen = Arc::clone(&hs_seen);
+            std::thread::spawn(move || {
+                for stream in hs_listener.incoming() {
+                    let Ok(stream) = stream else { continue };
+                    let seen = Arc::clone(&seen);
+                    std::thread::spawn(move || hs_serve(stream, seen));
+                }
+            });
+        }
+        let proxy_seen = Arc::new(Mutex::new(Vec::<String>::new()));
+        let proxy_listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let proxy_port = proxy_listener.local_addr().unwrap().port();
+        {
+            let seen = Arc::clone(&proxy_seen);
+            std::thread::spawn(move || {
+                for stream in proxy_listener.incoming() {
+                    let Ok(stream) = stream else { continue };
+                    let seen = Arc::clone(&seen);
+                    std::thread::spawn(move || proxy_serve(stream, hs_port, seen));
+                }
+            });
+        }
+
+        fn take_ffi(ptr: *mut std::ffi::c_char) -> String {
+            if ptr.is_null() {
+                return String::new();
+            }
+            let text = unsafe { CStr::from_ptr(ptr) }.to_string_lossy().into_owned();
+            unsafe { crate::mx_rust_free_cstring(ptr) };
+            text
+        }
+
+        let dir = std::env::temp_dir().join(format!("route-test-single-proxy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = CString::new(dir.to_string_lossy().as_ref()).unwrap();
+        let handle = unsafe { crate::mx_rust_create(store.as_ptr()) };
+        assert!(!handle.is_null(), "bridge handle");
+        let route = CString::new(format!(
+            r#"{{"state":"configured","kind":"http","host":"127.0.0.1","port":{proxy_port}}}"#
+        ))
+        .unwrap();
+        let set_result = take_ffi(unsafe { crate::mx_rust_set_network_route(handle, route.as_ptr()) });
+        assert!(set_result.is_empty(), "set_network_route: {set_result}");
+        let homeserver = CString::new(format!("http://127.0.0.1:{hs_port}")).unwrap();
+        let user = CString::new("@alice:example.org").unwrap();
+        let pass = CString::new("test-password").unwrap();
+        let device = CString::new("").unwrap();
+        let dispatch = take_ffi(unsafe {
+            crate::mx_rust_login(handle, homeserver.as_ptr(), user.as_ptr(), pass.as_ptr(), device.as_ptr())
+        });
+        assert!(dispatch.is_empty(), "login dispatch: {dispatch}");
+        let deadline = std::time::Instant::now() + Duration::from_secs(45);
+        let mut outcome = None;
+        while std::time::Instant::now() < deadline {
+            let raw = take_ffi(unsafe { crate::mx_rust_poll_event(handle) });
+            if !raw.trim().is_empty() {
+                if let Ok(event) = serde_json::from_str::<Value>(&raw) {
+                    if event["type"] == "login_ok" || event["type"] == "login_failed" {
+                        outcome = Some(event);
+                        break;
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        unsafe { crate::mx_rust_destroy(handle) };
+        let _ = std::fs::remove_dir_all(&dir);
+        let outcome = outcome.expect("a login outcome within the deadline");
+        let proxy_log = proxy_seen.lock().unwrap().clone();
+        let hs_log = hs_seen.lock().unwrap().clone();
+        assert!(
+            proxy_log.iter().any(|l| l.starts_with("POST ") && l.contains("/_matrix/client/v3/login")),
+            "the login POST must arrive at the proxy as its own request\nproxy saw: {proxy_log:?}\nhomeserver saw: {hs_log:?}\noutcome: {outcome}"
+        );
+        assert!(
+            !hs_log.iter().any(|l| l.contains("/_matrix/client/v3/login")),
+            "the login POST must not reach the homeserver except through the proxy\nhomeserver saw: {hs_log:?}\noutcome: {outcome}"
+        );
+        assert_eq!(outcome["type"], "login_failed", "a 429 at /login fails the sign-in: {outcome}");
+        assert_eq!(
+            outcome["reason"], "http_429_rate_limited",
+            "a bare 429 names the rate limit: {outcome}"
+        );
     }
 }
