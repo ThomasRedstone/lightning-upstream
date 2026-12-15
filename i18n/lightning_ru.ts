@@ -1606,7 +1606,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12698"/>
+        <location filename="../src/app/AppController.cpp" line="+12699"/>
         <source>Room invitation</source>
         <translation>Приглашение в комнату</translation>
     </message>
@@ -1730,7 +1730,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Входящий вызов</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-9546"/>
+        <location filename="../src/app/AppController.cpp" line="-9547"/>
         <source>The sign-out was cancelled because the account changed. Nothing was reset.</source>
         <translation>Выход отменён, потому что учётная запись изменилась. Ничего не сброшено.</translation>
     </message>
@@ -1782,13 +1782,13 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7797"/>
+        <location line="+7798"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>Нет подключения</translation>
     </message>
     <message>
-        <location line="-9156"/>
+        <location line="-9157"/>
         <source>Connecting…</source>
         <translation>Подключение…</translation>
     </message>
@@ -1859,27 +1859,27 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6152"/>
+        <location line="+6153"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning не смог прочитать выбранный файл.</translation>
     </message>
     <message>
-        <location line="-6158"/>
+        <location line="-6159"/>
         <location line="+23"/>
-        <location line="+6150"/>
+        <location line="+6151"/>
         <source>A room-key import is already in progress.</source>
         <translation>Импорт ключей комнат уже выполняется.</translation>
     </message>
     <message>
-        <location line="-6170"/>
-        <location line="+6171"/>
+        <location line="-6171"/>
+        <location line="+6172"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>Вход не выполнен.</translation>
     </message>
     <message>
-        <location line="-7531"/>
+        <location line="-7532"/>
         <source>Room-key import failed.</source>
         <translation>Не удалось импортировать ключи комнат.</translation>
     </message>
@@ -1949,7 +1949,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Изображение слишком большое — не более %1×%1.</translation>
     </message>
     <message>
-        <location line="+818"/>
+        <location line="+819"/>
         <source>Enter a size limit from 1 to 2000 MB.</source>
         <translation>Введите ограничение размера от 1 до 2000 МБ.</translation>
     </message>
@@ -1965,7 +1965,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Используйте реальные даты в формате YYYY-MM-DD; дата «С» не должна быть позже даты «По».</translation>
     </message>
     <message>
-        <location line="-8649"/>
+        <location line="-8650"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
@@ -2146,14 +2146,14 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+8"/>
-        <location line="+2626"/>
+        <location line="+2627"/>
         <location line="+41"/>
         <location line="+201"/>
         <source>This build has no Rust SDK backend.</source>
         <translation>В этой сборке нет бэкенда Rust SDK.</translation>
     </message>
     <message>
-        <location line="-2564"/>
+        <location line="-2565"/>
         <source>That message is no longer available; showing the latest messages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2214,7 +2214,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Не удалось сохранить значок.</translation>
     </message>
     <message>
-        <location line="+474"/>
+        <location line="+475"/>
         <source>You are no longer in that room, so it cannot be opened.</source>
         <translation>Вы больше не в этой комнате, поэтому её нельзя открыть.</translation>
     </message>
@@ -2225,8 +2225,8 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Комната не открыта.</translation>
     </message>
     <message>
-        <location line="-1034"/>
-        <location line="+988"/>
+        <location line="-1035"/>
+        <location line="+989"/>
         <location line="+66"/>
         <source>Choose a file on this computer.</source>
         <translation>Выберите файл на этом компьютере.</translation>
@@ -2413,8 +2413,8 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>Отображаемые имена ограничены %1 символами.</translation>
     </message>
     <message>
-        <location line="-7338"/>
-        <location line="+7506"/>
+        <location line="-7339"/>
+        <location line="+7507"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
@@ -4004,7 +4004,7 @@ EXIF orientation: %4</source>
 <context>
     <name>AuthManager</name>
     <message>
-        <location filename="../src/auth/AuthManager.cpp" line="+441"/>
+        <location filename="../src/auth/AuthManager.cpp" line="+459"/>
         <source>This build cannot perform browser sign-in.</source>
         <translation>Эта сборка не может выполнить вход через браузер.</translation>
     </message>
@@ -4019,7 +4019,7 @@ EXIF orientation: %4</source>
         <translation>Сервер ещё не ответил на отмену входа. Повторите попытку через минуту.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
         <translation>Ожидание ответа сервера прекращено. Если вход всё же завершится, учётная запись может открыться сама.</translation>
     </message>
@@ -16178,12 +16178,12 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+1212"/>
+        <location line="+1239"/>
         <source>Open %1</source>
         <translation>Открыть %1</translation>
     </message>
     <message>
-        <location line="-1097"/>
+        <location line="-1124"/>
         <source>Fix this account</source>
         <translation>Исправить эту учётную запись</translation>
     </message>
@@ -16194,12 +16194,12 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+430"/>
+        <location line="+444"/>
         <source>Sign in</source>
         <translation>Войти</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-432"/>
         <source>Mock backend — any credentials work</source>
         <translation>Тестовый бэкенд — подойдут любые учётные данные</translation>
     </message>
@@ -16225,7 +16225,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>Показать пароль</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+59"/>
         <source>Connecting…</source>
         <translation>Подключение…</translation>
     </message>
@@ -16277,7 +16277,7 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="-207"/>
-        <location line="+216"/>
+        <location line="+229"/>
         <location line="+561"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
@@ -16288,12 +16288,12 @@ Signing out and signing in again is the only fix.</source>
         <translation>Отменить вход через браузер</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-183"/>
         <source>Or</source>
         <translation>Или</translation>
     </message>
     <message>
-        <location line="-468"/>
+        <location line="-482"/>
         <location line="+25"/>
         <source>Server</source>
         <extracomment>Label above the field for the Matrix server the account is on, e.g. matrix.org.</extracomment>
@@ -16359,19 +16359,19 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="-267"/>
         <location line="+288"/>
-        <location line="+820"/>
+        <location line="+847"/>
         <location line="+9"/>
         <source>Try again</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location line="-780"/>
-        <location line="+288"/>
+        <location line="-807"/>
+        <location line="+302"/>
         <source>Opens %1&apos;s sign-in page in your browser.</source>
         <translation>Открывает страницу входа %1 в браузере.</translation>
     </message>
     <message>
-        <location line="-258"/>
+        <location line="-272"/>
         <location line="+15"/>
         <source>Username</source>
         <translation>Имя пользователя</translation>
@@ -16384,18 +16384,18 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="-55"/>
-        <location line="+259"/>
+        <location line="+273"/>
         <location line="+8"/>
         <source>Continue with %1</source>
         <translation>Продолжить с %1</translation>
     </message>
     <message>
-        <location line="-266"/>
+        <location line="-280"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location line="+433"/>
+        <location line="+460"/>
         <location line="+2"/>
         <location line="+2"/>
         <source>This local session doesn&apos;t match this account</source>
@@ -16458,7 +16458,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>Создать учётную запись</translation>
     </message>
     <message>
-        <location line="-843"/>
+        <location line="-870"/>
         <source>Open offline archive…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16513,7 +16513,13 @@ Signing out and signing in again is the only fix.</source>
         <translation>Войти с паролем</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="+111"/>
+        <location line="+253"/>
+        <source>The server is limiting sign-ins; retrying in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-215"/>
         <source>Cancel sign-in</source>
         <translation>Отменить вход</translation>
     </message>
@@ -16529,7 +16535,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>Войти через браузер</translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+229"/>
         <source>Opens %1&apos;s sign-up page in your browser.</source>
         <translation>Открывает страницу регистрации %1 в браузере.</translation>
     </message>
@@ -16639,9 +16645,9 @@ Signing out and signing in again is the only fix.</source>
         <translation>Lightning не смог полностью очистить локальные файлы этой учётной записи. Убедитесь, что у Lightning есть права на изменение папки данных, затем повторите попытку.</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-511"/>
         <location line="+165"/>
-        <location line="+338"/>
+        <location line="+351"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
@@ -30877,7 +30883,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
 <context>
     <name>RustSdkMatrixClient</name>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+697"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+708"/>
         <source>Lightning could not create its local storage directory for this account. Check filesystem permissions and free space.</source>
         <translation>Lightning не смог создать локальный каталог хранения для этой учётной записи. Проверьте права доступа к файловой системе и свободное место.</translation>
     </message>
@@ -30889,7 +30895,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="-247"/>
-        <location line="+1020"/>
+        <location line="+1030"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>Имя локального хранилища этой учётной записи конфликтует с другой учётной записью, уже сохранённой на этом устройстве. Сначала удалите её, если хотите войти с этой.</translation>
     </message>
@@ -30899,50 +30905,50 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Не удалось отложить в сторону непригодное локальное хранилище этой учётной записи. Проверьте права доступа к файловой системе и повторите попытку.</translation>
     </message>
     <message>
-        <location line="-1115"/>
+        <location line="-1125"/>
         <location line="+149"/>
-        <location line="+152"/>
-        <location line="+967"/>
+        <location line="+158"/>
+        <location line="+971"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>Не удалось инициализировать бэкенд Rust SDK.</translation>
     </message>
     <message>
-        <location line="-1211"/>
-        <location line="+153"/>
+        <location line="-1221"/>
+        <location line="+159"/>
         <source>A homeserver is required.</source>
         <translation>Требуется домашний сервер.</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+153"/>
+        <location line="-143"/>
+        <location line="+159"/>
         <source>Lightning could not open a local port to receive the sign-in response. Check whether a firewall is blocking loopback connections.</source>
         <translation>Lightning не смог открыть локальный порт для получения ответа на вход. Проверьте, не блокирует ли брандмауэр петлевые подключения.</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+154"/>
-        <location line="+162"/>
-        <location line="+50"/>
+        <location line="-141"/>
+        <location line="+160"/>
+        <location line="+167"/>
+        <location line="+49"/>
         <source>The sign-in could not be completed.</source>
         <translation>Не удалось завершить вход.</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+38"/>
+        <location line="-363"/>
+        <location line="+44"/>
         <location line="+116"/>
         <location line="+41"/>
         <source>Sign-in was cancelled.</source>
         <translation>Вход отменён.</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-200"/>
         <source>The server refused the sign-in request.</source>
         <translation>Сервер отклонил запрос на вход.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>The sign-in timed out. Please try again.</source>
         <translation>Время ожидания входа истекло. Повторите попытку.</translation>
     </message>
@@ -30993,6 +30999,11 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+18"/>
+        <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
+        <translation type="unfinished">Ожидание ответа сервера прекращено. Если вход всё же завершится, учётная запись может открыться сама.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Wrong username or password.</source>
         <translation>Неверное имя пользователя или пароль.</translation>
     </message>
@@ -31022,8 +31033,8 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Не удаётся связаться с сервером. Проверьте подключение и повторите попытку.</translation>
     </message>
     <message>
-        <location line="-64"/>
-        <location line="+85"/>
+        <location line="-69"/>
+        <location line="+90"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>Не удаётся подключиться к серверу Matrix по этому адресу. Проверьте адрес и соединение и повторите попытку.</translation>
     </message>
@@ -31043,7 +31054,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Не удалось войти. Проверьте введённые данные и адрес сервера и повторите попытку.</translation>
     </message>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-607"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-613"/>
         <source>Enter a server, for example matrix.org.</source>
         <translation>Введите сервер, например matrix.org.</translation>
     </message>
@@ -31053,7 +31064,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Это не адрес сервера. Введите адрес вида matrix.org.</translation>
     </message>
     <message>
-        <location line="+1043"/>
+        <location line="+1053"/>
         <source>This sign-in belongs to another copy of Lightning on this computer. Sign in again.</source>
         <translation>Этот вход принадлежит другой копии Lightning на этом компьютере. Войдите заново.</translation>
     </message>
@@ -31134,7 +31145,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6798"/>
+        <location line="+6804"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -31143,15 +31154,15 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Вход не выполнен.</translation>
     </message>
     <message>
-        <location line="-7301"/>
+        <location line="-7307"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7096"/>
+        <location line="+7102"/>
         <source>Unknown room: %1</source>
         <translation>Неизвестная комната: %1</translation>
     </message>
     <message>
-        <location line="-7303"/>
+        <location line="-7309"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31159,13 +31170,13 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4208"/>
+        <location line="+4214"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>Стикер не удалось отправить.</translation>
     </message>
     <message>
-        <location line="-2549"/>
+        <location line="-2555"/>
         <source>Lightning cannot send that yet.</source>
         <translation>Lightning пока не может это отправить.</translation>
     </message>
@@ -31206,7 +31217,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>В ответе Rust SDK на вход не было идентификатора пользователя.</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Rust SDK login failed.</source>
         <translation>Не удалось войти через Rust SDK.</translation>
     </message>
@@ -31268,7 +31279,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Не удалось выполнить действие с опросом.</translation>
     </message>
     <message>
-        <location line="-8756"/>
+        <location line="-8772"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>Данные этой учётной записи всё ещё используются фоновым сеансом. Подождите немного и повторите попытку.</translation>
     </message>
@@ -31308,7 +31319,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Введите пароль.</translation>
     </message>
     <message>
-        <location line="+7537"/>
+        <location line="+7553"/>
         <source>Message could not be sent. You can retry from the message&apos;s Retry action.</source>
         <translation>Не удалось отправить сообщение. Можно повторить через действие «Повторить» у сообщения.</translation>
     </message>

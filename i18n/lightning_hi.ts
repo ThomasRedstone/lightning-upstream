@@ -1595,7 +1595,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12698"/>
+        <location filename="../src/app/AppController.cpp" line="+12699"/>
         <source>Room invitation</source>
         <translation>रूम का आमंत्रण</translation>
     </message>
@@ -1718,7 +1718,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>आने वाली कॉल</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-9546"/>
+        <location filename="../src/app/AppController.cpp" line="-9547"/>
         <source>The sign-out was cancelled because the account changed. Nothing was reset.</source>
         <translation>खाता बदलने के कारण साइन-आउट रद्द कर दिया गया। कुछ भी रीसेट नहीं हुआ।</translation>
     </message>
@@ -1770,13 +1770,13 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7797"/>
+        <location line="+7798"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>कनेक्ट नहीं है</translation>
     </message>
     <message>
-        <location line="-9156"/>
+        <location line="-9157"/>
         <source>Connecting…</source>
         <translation>कनेक्ट हो रहा है…</translation>
     </message>
@@ -1847,27 +1847,27 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6152"/>
+        <location line="+6153"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning चुनी गई फ़ाइल पढ़ नहीं सका।</translation>
     </message>
     <message>
-        <location line="-6158"/>
+        <location line="-6159"/>
         <location line="+23"/>
-        <location line="+6150"/>
+        <location line="+6151"/>
         <source>A room-key import is already in progress.</source>
         <translation>रूम-कुंजी आयात पहले से चल रहा है।</translation>
     </message>
     <message>
-        <location line="-6170"/>
-        <location line="+6171"/>
+        <location line="-6171"/>
+        <location line="+6172"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>साइन इन नहीं है।</translation>
     </message>
     <message>
-        <location line="-7531"/>
+        <location line="-7532"/>
         <source>Room-key import failed.</source>
         <translation>रूम-कुंजी आयात विफल रहा।</translation>
     </message>
@@ -1937,7 +1937,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>छवि बहुत बड़ी है — अधिकतम %1×%1।</translation>
     </message>
     <message>
-        <location line="+818"/>
+        <location line="+819"/>
         <source>Enter a size limit from 1 to 2000 MB.</source>
         <translation>1 से 2000 MB के बीच आकार सीमा दर्ज करें।</translation>
     </message>
@@ -1953,7 +1953,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>YYYY-MM-DD प्रारूप में वास्तविक तिथियाँ दें, जहाँ “से” तिथि “तक” तिथि के बाद की न हो।</translation>
     </message>
     <message>
-        <location line="-8649"/>
+        <location line="-8650"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
@@ -2134,14 +2134,14 @@ It does not touch your encryption keys, your sign-in or any message on the serve
     </message>
     <message>
         <location line="+8"/>
-        <location line="+2626"/>
+        <location line="+2627"/>
         <location line="+41"/>
         <location line="+201"/>
         <source>This build has no Rust SDK backend.</source>
         <translation>इस बिल्ड में Rust SDK बैकएंड नहीं है।</translation>
     </message>
     <message>
-        <location line="-2564"/>
+        <location line="-2565"/>
         <source>That message is no longer available; showing the latest messages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2202,7 +2202,7 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>आइकन सहेजा नहीं जा सका।</translation>
     </message>
     <message>
-        <location line="+474"/>
+        <location line="+475"/>
         <source>You are no longer in that room, so it cannot be opened.</source>
         <translation>आप अब उस रूम में नहीं हैं, इसलिए उसे खोला नहीं जा सकता।</translation>
     </message>
@@ -2213,8 +2213,8 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>कोई रूम खुला नहीं है।</translation>
     </message>
     <message>
-        <location line="-1034"/>
-        <location line="+988"/>
+        <location line="-1035"/>
+        <location line="+989"/>
         <location line="+66"/>
         <source>Choose a file on this computer.</source>
         <translation>इस कंप्यूटर पर कोई फ़ाइल चुनें।</translation>
@@ -2401,8 +2401,8 @@ It does not touch your encryption keys, your sign-in or any message on the serve
         <translation>प्रदर्शित नाम अधिकतम %1 वर्णों का हो सकता है।</translation>
     </message>
     <message>
-        <location line="-7338"/>
-        <location line="+7506"/>
+        <location line="-7339"/>
+        <location line="+7507"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
@@ -3991,7 +3991,7 @@ EXIF ओरिएंटेशन: %4</translation>
 <context>
     <name>AuthManager</name>
     <message>
-        <location filename="../src/auth/AuthManager.cpp" line="+441"/>
+        <location filename="../src/auth/AuthManager.cpp" line="+459"/>
         <source>This build cannot perform browser sign-in.</source>
         <translation>यह बिल्ड ब्राउज़र से साइन इन नहीं कर सकता।</translation>
     </message>
@@ -4006,7 +4006,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>सर्वर ने रद्द किए गए साइन-इन का अभी जवाब नहीं दिया है। थोड़ी देर बाद फिर कोशिश करें।</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
         <translation>सर्वर का इंतज़ार बंद कर दिया गया। यदि वह फिर भी यह साइन-इन पूरा कर देता है, तो खाता अपने-आप खुल सकता है।</translation>
     </message>
@@ -16120,12 +16120,12 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+1212"/>
+        <location line="+1239"/>
         <source>Open %1</source>
         <translation>%1 खोलें</translation>
     </message>
     <message>
-        <location line="-1097"/>
+        <location line="-1124"/>
         <source>Fix this account</source>
         <translation>इस खाते को ठीक करें</translation>
     </message>
@@ -16136,12 +16136,12 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+430"/>
+        <location line="+444"/>
         <source>Sign in</source>
         <translation>साइन इन करें</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-432"/>
         <source>Mock backend — any credentials work</source>
         <translation>मॉक बैकएंड — कोई भी क्रेडेंशियल चलेंगे</translation>
     </message>
@@ -16167,7 +16167,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>पासवर्ड दिखाएं</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+59"/>
         <source>Connecting…</source>
         <translation>कनेक्ट हो रहा है…</translation>
     </message>
@@ -16219,7 +16219,7 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="-207"/>
-        <location line="+216"/>
+        <location line="+229"/>
         <location line="+561"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
@@ -16230,12 +16230,12 @@ Signing out and signing in again is the only fix.</source>
         <translation>ब्राउज़र से साइन इन रद्द करें</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-183"/>
         <source>Or</source>
         <translation>या</translation>
     </message>
     <message>
-        <location line="-468"/>
+        <location line="-482"/>
         <location line="+25"/>
         <source>Server</source>
         <extracomment>Label above the field for the Matrix server the account is on, e.g. matrix.org.</extracomment>
@@ -16301,19 +16301,19 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="-267"/>
         <location line="+288"/>
-        <location line="+820"/>
+        <location line="+847"/>
         <location line="+9"/>
         <source>Try again</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location line="-780"/>
-        <location line="+288"/>
+        <location line="-807"/>
+        <location line="+302"/>
         <source>Opens %1&apos;s sign-in page in your browser.</source>
         <translation>%1 का साइन-इन पेज आपके ब्राउज़र में खोलता है।</translation>
     </message>
     <message>
-        <location line="-258"/>
+        <location line="-272"/>
         <location line="+15"/>
         <source>Username</source>
         <translation>यूज़रनेम</translation>
@@ -16326,18 +16326,18 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="-55"/>
-        <location line="+259"/>
+        <location line="+273"/>
         <location line="+8"/>
         <source>Continue with %1</source>
         <translation>%1 के साथ जारी रखें</translation>
     </message>
     <message>
-        <location line="-266"/>
+        <location line="-280"/>
         <source>Continue</source>
         <translation>जारी रखें</translation>
     </message>
     <message>
-        <location line="+433"/>
+        <location line="+460"/>
         <location line="+2"/>
         <location line="+2"/>
         <source>This local session doesn&apos;t match this account</source>
@@ -16400,7 +16400,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>खाता बनाएँ</translation>
     </message>
     <message>
-        <location line="-843"/>
+        <location line="-870"/>
         <source>Open offline archive…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16455,7 +16455,13 @@ Signing out and signing in again is the only fix.</source>
         <translation>पासवर्ड से साइन इन करें</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="+111"/>
+        <location line="+253"/>
+        <source>The server is limiting sign-ins; retrying in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-215"/>
         <source>Cancel sign-in</source>
         <translation>साइन-इन रद्द करें</translation>
     </message>
@@ -16471,7 +16477,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>इसके बजाय अपने ब्राउज़र से साइन इन करें</translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+229"/>
         <source>Opens %1&apos;s sign-up page in your browser.</source>
         <translation>%1 का साइन-अप पेज आपके ब्राउज़र में खोलता है।</translation>
     </message>
@@ -16581,9 +16587,9 @@ Signing out and signing in again is the only fix.</source>
         <translation>Lightning इस खाते की लोकल फ़ाइलें पूरी तरह साफ़ नहीं कर सका। जांचें कि Lightning को अपने डेटा फ़ोल्डर में बदलाव की अनुमति है, फिर दोबारा कोशिश करें।</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-511"/>
         <location line="+165"/>
-        <location line="+338"/>
+        <location line="+351"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
@@ -30745,7 +30751,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
 <context>
     <name>RustSdkMatrixClient</name>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+697"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="+708"/>
         <source>Lightning could not create its local storage directory for this account. Check filesystem permissions and free space.</source>
         <translation>Lightning इस खाते के लिए अपनी स्थानीय स्टोरेज डायरेक्टरी नहीं बना सका। फ़ाइल सिस्टम की अनुमतियाँ और खाली जगह जाँचें।</translation>
     </message>
@@ -30757,7 +30763,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="-247"/>
-        <location line="+1020"/>
+        <location line="+1030"/>
         <source>This account&apos;s local storage name collides with a different account already saved on this device. Remove that account first if you want to sign in with this one.</source>
         <translation>इस खाते की स्थानीय स्टोरेज का नाम इस डिवाइस पर पहले से सहेजे गए किसी दूसरे खाते से टकरा रहा है। इसी खाते से साइन इन करना है तो पहले वह खाता हटाएँ।</translation>
     </message>
@@ -30767,50 +30773,50 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>इस खाते के अनुपयोगी स्थानीय स्टोर को अलग नहीं किया जा सका। फ़ाइल सिस्टम की अनुमतियाँ जाँचें और फिर कोशिश करें।</translation>
     </message>
     <message>
-        <location line="-1115"/>
+        <location line="-1125"/>
         <location line="+149"/>
-        <location line="+152"/>
-        <location line="+967"/>
+        <location line="+158"/>
+        <location line="+971"/>
         <location line="+84"/>
         <source>Rust SDK backend could not be initialized.</source>
         <translation>Rust SDK बैकएंड शुरू नहीं किया जा सका।</translation>
     </message>
     <message>
-        <location line="-1211"/>
-        <location line="+153"/>
+        <location line="-1221"/>
+        <location line="+159"/>
         <source>A homeserver is required.</source>
         <translation>होमसर्वर ज़रूरी है।</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+153"/>
+        <location line="-143"/>
+        <location line="+159"/>
         <source>Lightning could not open a local port to receive the sign-in response. Check whether a firewall is blocking loopback connections.</source>
         <translation>साइन-इन का जवाब लेने के लिए Lightning कोई स्थानीय पोर्ट नहीं खोल सका। जाँचें कि कहीं कोई फ़ायरवॉल लूपबैक कनेक्शन तो नहीं रोक रहा।</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+154"/>
-        <location line="+162"/>
-        <location line="+50"/>
+        <location line="-141"/>
+        <location line="+160"/>
+        <location line="+167"/>
+        <location line="+49"/>
         <source>The sign-in could not be completed.</source>
         <translation>साइन-इन पूरा नहीं हो सका।</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+38"/>
+        <location line="-363"/>
+        <location line="+44"/>
         <location line="+116"/>
         <location line="+41"/>
         <source>Sign-in was cancelled.</source>
         <translation>साइन-इन रद्द कर दिया गया।</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-200"/>
         <source>The server refused the sign-in request.</source>
         <translation>सर्वर ने साइन-इन का अनुरोध अस्वीकार कर दिया।</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>The sign-in timed out. Please try again.</source>
         <translation>साइन-इन का समय समाप्त हो गया। कृपया फिर कोशिश करें।</translation>
     </message>
@@ -30861,6 +30867,11 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+18"/>
+        <source>Stopped waiting for the server. If it still completes this sign-in, the account may open on its own.</source>
+        <translation type="unfinished">सर्वर का इंतज़ार बंद कर दिया गया। यदि वह फिर भी यह साइन-इन पूरा कर देता है, तो खाता अपने-आप खुल सकता है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Wrong username or password.</source>
         <translation>गलत यूज़रनेम या पासवर्ड।</translation>
     </message>
@@ -30890,8 +30901,8 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>सर्वर तक पहुँचा नहीं जा सकता। अपना कनेक्शन जाँचें और फिर कोशिश करें।</translation>
     </message>
     <message>
-        <location line="-64"/>
-        <location line="+85"/>
+        <location line="-69"/>
+        <location line="+90"/>
         <source>Can&apos;t reach a Matrix server at that address. Check the address and your connection, and try again.</source>
         <translation>उस पते पर कोई Matrix सर्वर नहीं मिल रहा। पता और अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें।</translation>
     </message>
@@ -30911,7 +30922,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>साइन-इन विफल रहा। अपना विवरण और सर्वर का पता जाँचें, फिर दोबारा कोशिश करें।</translation>
     </message>
     <message>
-        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-607"/>
+        <location filename="../src/matrix/RustSdkMatrixClient.cpp" line="-613"/>
         <source>Enter a server, for example matrix.org.</source>
         <translation>कोई सर्वर दर्ज करें, उदाहरण के लिए matrix.org।</translation>
     </message>
@@ -30921,7 +30932,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>यह सर्वर का पता नहीं है। matrix.org जैसा कोई पता दर्ज करें।</translation>
     </message>
     <message>
-        <location line="+1043"/>
+        <location line="+1053"/>
         <source>This sign-in belongs to another copy of Lightning on this computer. Sign in again.</source>
         <translation>यह साइन-इन इस कंप्यूटर पर Lightning की किसी दूसरी कॉपी का है। फिर से साइन इन करें।</translation>
     </message>
@@ -31002,7 +31013,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6798"/>
+        <location line="+6804"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -31011,15 +31022,15 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>साइन इन नहीं हैं।</translation>
     </message>
     <message>
-        <location line="-7301"/>
+        <location line="-7307"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7096"/>
+        <location line="+7102"/>
         <source>Unknown room: %1</source>
         <translation>अज्ञात रूम: %1</translation>
     </message>
     <message>
-        <location line="-7303"/>
+        <location line="-7309"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31027,13 +31038,13 @@ These links remain in room state. Open the successor from the room&apos;s replac
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4208"/>
+        <location line="+4214"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>स्टीकर नहीं भेजा जा सका.</translation>
     </message>
     <message>
-        <location line="-2549"/>
+        <location line="-2555"/>
         <source>Lightning cannot send that yet.</source>
         <translation>Lightning अभी वह भेज नहीं सकता।</translation>
     </message>
@@ -31074,7 +31085,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>Rust SDK के लॉगिन जवाब में यूज़र आईडी नहीं थी।</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Rust SDK login failed.</source>
         <translation>Rust SDK लॉगिन विफल रहा।</translation>
     </message>
@@ -31136,7 +31147,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>पोल की कार्रवाई पूरी नहीं हो सकी।</translation>
     </message>
     <message>
-        <location line="-8756"/>
+        <location line="-8772"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>इस खाते का डेटा अभी किसी बैकग्राउंड सेशन में उपयोग में है। थोड़ी देर रुककर दोबारा कोशिश करें।</translation>
     </message>
@@ -31176,7 +31187,7 @@ These links remain in room state. Open the successor from the room&apos;s replac
         <translation>अपना पासवर्ड दर्ज करें।</translation>
     </message>
     <message>
-        <location line="+7537"/>
+        <location line="+7553"/>
         <source>Message could not be sent. You can retry from the message&apos;s Retry action.</source>
         <translation>संदेश भेजा नहीं जा सका। आप संदेश के “फिर कोशिश करें” विकल्प से दोबारा भेज सकते हैं।</translation>
     </message>
