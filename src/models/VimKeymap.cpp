@@ -352,7 +352,7 @@ VimKeymap::Result VimKeymap::handle(int key, Qt::KeyboardModifiers modifiers,
 
     if (text.size() == 1 && text.at(0).isPrint()) {
         QChar c = text.at(0);
-        if (QChar::isLetter(c) && QChar::script(c) != QChar::Script_Latin
+        if (c.isLetter() && c.script() != QChar::Script_Latin
             && key >= Qt::Key_Exclam && key <= Qt::Key_AsciiTilde) {
             c = QChar(ushort(key));
             if (c.isLetter())
