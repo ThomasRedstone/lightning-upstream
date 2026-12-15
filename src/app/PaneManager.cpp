@@ -374,7 +374,7 @@ void PaneManager::evaluateAvailability(Entry &entry)
         && info.membership == RoomInfo::Joined
         && (m_client->connectionState() == MatrixClient::Offline
             || m_offlineCachedRooms.contains(room));
-    if (offlineCached)
+    if (offlineCached && !m_client->initialSyncDone())
         m_offlineCachedRooms.insert(room);
     if (!m_client || (!m_client->initialSyncDone() && !offlineCached)) {
         entry.pane->setAvailability(ConversationPane::Loading);
@@ -945,6 +945,7 @@ QString PaneManager::paneLimitReason() const
 
 void PaneManager::clearForAccountSwitch()
 {
+    m_offlineCachedRooms.clear();
     m_suppressRefresh = true;
     ConversationPane *oldFocused = focusedPane();
     for (Entry &entry : m_entries) {

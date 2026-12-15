@@ -479,6 +479,7 @@ public:
     // Test seam: the same tracker bookkeeping as the public view calls, without
     // a live Rust handle or FFI dispatch.
     bool openRoomViewForTest(const QString &roomId);
+    void setOpenRoomTimelineForTest(bool on) { m_openRoomTimelineForTest = on; }
     void closeRoomViewForTest(const QString &roomId);
     bool openThreadViewForTest(const QString &roomId, const QString &rootEventId);
     void closeThreadViewForTest(const QString &roomId, const QString &rootEventId);
@@ -1597,6 +1598,7 @@ private:
     // explicit verification start so a stale context is refused.
     quint64 m_rustLifecycle = 0;
     bool m_restoredOffline = false;
+    bool m_openRoomTimelineForTest = false;
     QString m_mediaKeyOutcome;
     bool m_storeProtectionRequested = false;
     bool m_storeMaintenance = false;

@@ -9749,6 +9749,7 @@ void AppController::openRoom(const QString &roomId)
     ConversationPane *pane = focusedPane();
     if (m_backend == RustBackend && !roomId.isEmpty()
         && pane && pane->roomId() == roomId && pane->isVisible()
+        && pane->threadRootId().isEmpty()
         && pane->availability() == ConversationPane::Available) {
         if (auto *rust = qobject_cast<RustSdkMatrixClient *>(m_client.get());
             rust && !rust->openRoomViews().contains(roomId)) {
