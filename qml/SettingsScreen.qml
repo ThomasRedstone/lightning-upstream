@@ -10595,6 +10595,7 @@ Item {
                                 }
                                 AppComboBox {
                                     storm: true
+                                    id: eventCacheRetentionCombo
                                     objectName: "eventCacheRetentionCombo"
                                     Layout.fillWidth: true
                                     textRole: "label"

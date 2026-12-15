@@ -76,7 +76,9 @@ async fn trim_with(
         return report;
     }
     let cutoff = now_ms.saturating_sub(u64::from(days) * DAY_MS);
-    let protected = timelines.protected_event_cache_room_ids();
+    let Some(protected) = timelines.protected_event_cache_room_ids() else {
+        return TrimReport::default();
+    };
     let store = client.state_store();
     // Rooms opened before this cap existed have no record: they date from the
     // first sweep, so history of unknown age gets the full window once.
@@ -113,8 +115,10 @@ async fn trim_with(
         };
         if opened_ms <= cutoff {
             // Re-check so a room opened while this sweep runs is kept.
-            if timelines.protected_event_cache_room_ids().contains(id) {
-                continue;
+            match timelines.protected_event_cache_room_ids() {
+                Some(ids) if ids.contains(id) => continue,
+                Some(_) => {}
+                None => return TrimReport::default(),
             }
             let cleared = match client.event_cache() {
                 Some(cache) => cache.clear_room(room_id).await.is_ok(),
@@ -291,11 +295,13 @@ mod tests {
         let stale: OwnedRoomId = room_id!("!stale:localhost").to_owned();
         let fresh: OwnedRoomId = room_id!("!fresh:localhost").to_owned();
         let open: OwnedRoomId = room_id!("!open:localhost").to_owned();
+        let threaded: OwnedRoomId = room_id!("!threaded:localhost").to_owned();
 
         seed_events(&client, &stale, 400, 1200).await;
         seed_events(&client, &fresh, 5, 32).await;
         seed_events(&client, &open, 5, 32).await;
-        for room in [&stale, &fresh, &open] {
+        seed_events(&client, &threaded, 5, 32).await;
+        for room in [&stale, &fresh, &open, &threaded] {
             server.sync_joined_room(&client, &**room).await;
         }
 
@@ -306,6 +312,7 @@ mod tests {
             (&stale, now_ms - 31 * day_ms),
             (&fresh, now_ms - day_ms),
             (&open, now_ms - 31 * day_ms),
+            (&threaded, now_ms - 31 * day_ms),
         ] {
             store
                 .set_custom_value(
@@ -320,6 +327,7 @@ mod tests {
             VecDeque::<String>::new(),
         ))));
         timelines.set_active_room_for_test(open.as_str());
+        timelines.set_active_thread_for_test(threaded.as_str(), "$root:localhost");
 
         let before = crate::aboutinfo::event_cache_disk_bytes(&dir);
         let report = trim_with(&client, &timelines, now_ms, DEFAULT_RETENTION_DAYS).await;
@@ -331,11 +339,58 @@ mod tests {
         assert_eq!(cached_count(&client, &stale).await, 0, "stale rows remain");
         assert!(cached_count(&client, &fresh).await > 0, "recent room was cleared");
         assert!(cached_count(&client, &open).await > 0, "open room was cleared");
+        assert!(
+            cached_count(&client, &threaded).await > 0,
+            "stale room with an open thread panel was cleared"
+        );
         assert!(before > 100_000, "seeded store unexpectedly small: {before}");
         assert!(
             after < before,
             "store did not shrink after clear+vacuum: before={before} after={after}"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn trim_aborts_without_clearing_when_a_registry_lock_is_poisoned() {
+        let server = MatrixMockServer::new().await;
+        let client = server
+            .client_builder()
+            .logged_in_with_token(
+                "token".into(),
+                "@me:localhost".parse::<OwnedUserId>().unwrap(),
+                matrix_sdk::ruma::owned_device_id!("DEVICE"),
+            )
+            .build()
+            .await;
+        let stale: OwnedRoomId = room_id!("!stale:localhost").to_owned();
+        seed_events(&client, &stale, 3, 32).await;
+        server.sync_joined_room(&client, &stale).await;
+        let day_ms = 24 * 60 * 60 * 1000u64;
+        let now_ms = 1_800_000_000_000u64;
+        client
+            .state_store()
+            .set_custom_value(
+                &last_opened_key(stale.as_str()),
+                (now_ms - 31 * day_ms).to_string().into_bytes(),
+            )
+            .await
+            .expect("seed last-opened");
+
+        let timelines = Arc::new(TimelineRegistry::new(Arc::new(Mutex::new(
+            VecDeque::<String>::new(),
+        ))));
+        timelines.poison_views_for_test();
+
+        let report = trim_with(&client, &timelines, now_ms, DEFAULT_RETENTION_DAYS).await;
+        assert_eq!(
+            report,
+            super::TrimReport::default(),
+            "an unreadable registry must abort the sweep: {report:?}"
+        );
+        assert!(
+            cached_count(&client, &stale).await > 0,
+            "a room was cleared while protection was unknown"
+        );
     }
 }

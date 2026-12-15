@@ -2492,6 +2492,8 @@ void SettingsSessionTest::theEventCacheRetentionComboLivesOutsideLabs()
     const qsizetype combo = qml.indexOf(
         QLatin1String("objectName: \"eventCacheRetentionCombo\""));
     QVERIFY2(combo >= 0, "the event cache retention combo is missing");
+    QVERIFY2(qml.contains(QLatin1String("id: eventCacheRetentionCombo")),
+             "the retention combo has no id for its settings connection");
     QVERIFY(qml.contains(QLatin1String(
         "app.settings.eventCacheRetentionDays = currentValue")));
     QVERIFY(qml.contains(QLatin1String(

@@ -1180,6 +1180,21 @@ impl TimelineRegistry {
     }
 
     #[cfg(test)]
+    pub(crate) fn set_active_thread_for_test(&self, room_id: &str, root_event_id: &str) {
+        self.reserve_thread_view(room_id, root_event_id).unwrap();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn poison_views_for_test(self: &Arc<Self>) {
+        let registry = Arc::clone(self);
+        let _ = std::thread::spawn(move || {
+            let _guard = registry.views.lock().unwrap();
+            panic!("poison views lock");
+        })
+        .join();
+    }
+
+    #[cfg(test)]
     pub(crate) fn set_active_timeline_for_test(&self, room_id: &str, timeline: Arc<Timeline>) {
         self.set_active_room_for_test(room_id);
         if let Some(view) = self.views.lock().unwrap().get_mut(room_id) {
@@ -1240,26 +1255,27 @@ impl TimelineRegistry {
     }
 
     /// Rooms whose event cache a retention sweep must not clear: every open
-    /// room view, thread view, thread list and context target.
-    pub(crate) fn protected_event_cache_room_ids(&self) -> std::collections::HashSet<String> {
+    /// room view, thread view, thread list and context target. `None` when a
+    /// lock cannot be read: the sweep must fail closed rather than guess.
+    pub(crate) fn protected_event_cache_room_ids(
+        &self,
+    ) -> Option<std::collections::HashSet<String>> {
         let mut ids = std::collections::HashSet::new();
-        if let Ok(views) = self.views.lock() {
-            ids.extend(views.keys().cloned());
+        ids.extend(self.views.lock().ok()?.keys().cloned());
+        ids.extend(
+            self.thread_views
+                .lock()
+                .ok()?
+                .keys()
+                .map(|(room, _)| room.clone()),
+        );
+        if let Some(list) = self.active_thread_list.lock().ok()?.as_ref() {
+            ids.insert(list.room_id.clone());
         }
-        if let Ok(threads) = self.thread_views.lock() {
-            ids.extend(threads.keys().map(|(room, _)| room.clone()));
+        if let Some(ctx) = self.active_context.lock().ok()?.as_ref() {
+            ids.insert(ctx.room_id.clone());
         }
-        if let Ok(guard) = self.active_thread_list.lock() {
-            if let Some(list) = guard.as_ref() {
-                ids.insert(list.room_id.clone());
-            }
-        }
-        if let Ok(guard) = self.active_context.lock() {
-            if let Some(ctx) = guard.as_ref() {
-                ids.insert(ctx.room_id.clone());
-            }
-        }
-        ids
+        Some(ids)
     }
 
     pub(crate) fn any_view_open(&self) -> bool {
