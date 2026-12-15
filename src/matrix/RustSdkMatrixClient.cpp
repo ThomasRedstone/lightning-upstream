@@ -5489,7 +5489,8 @@ bool RustSdkMatrixClient::threadViewEventCurrent(const QString &timelineId,
 
 void RustSdkMatrixClient::openRoomTimeline(const QString &roomId)
 {
-    if (!m_loggedIn || !m_rustHandle || roomId.isEmpty())
+    if (!m_loggedIn || roomId.isEmpty()
+        || (!m_rustHandle && !m_openRoomTimelineForTest))
         return;
     clearThreadTimelineState();
     clearContextTimelineState();
@@ -5512,8 +5513,9 @@ void RustSdkMatrixClient::openRoomTimeline(const QString &roomId)
     qCInfo(lcRust) << "timeline open room="
                    << matrix::e2ee::redactId(roomId);
     const QByteArray roomBytes = roomId.toUtf8();
-    const QString result = takeRustString(
-        mx_rust_timeline_open(m_rustHandle, roomBytes.constData()));
+    const QString result = m_rustHandle
+        ? takeRustString(mx_rust_timeline_open(m_rustHandle, roomBytes.constData()))
+        : QString{};
     if (!result.isEmpty()) {
         m_timelineTrackers.remove(roomId);
         if (m_threadListRoom == roomId) {

@@ -9740,19 +9740,16 @@ void AppController::routeNotificationOpen(const QString &roomId,
 
 void AppController::openRoom(const QString &roomId)
 {
-    // Do not reopen the room that is already open: that restarts the SDK
-    // subscription and forces a full timeline reset. Explicit refresh goes
-    // through reloadCurrentRoomTimeline().
-    const bool alreadyOpen = (m_currentRoomId == roomId)
-        || (!m_currentRoomId.isEmpty() && m_panes
-            && m_panes->paneForRoom(roomId));
+    // An already-open backend view is not reopened below (that would restart
+    // the SDK subscription); a pane restored before its view opened still gets one.
     setCurrentRoomId(roomId);
     if (m_currentScreen == SettingsScreen)
         setCurrentScreen(MainScreen);
 #ifdef ENABLE_RUST_SDK_BACKEND
     ConversationPane *pane = focusedPane();
-    if (m_backend == RustBackend && !roomId.isEmpty() && !alreadyOpen
+    if (m_backend == RustBackend && !roomId.isEmpty()
         && pane && pane->roomId() == roomId && pane->isVisible()
+        && pane->threadRootId().isEmpty()
         && pane->availability() == ConversationPane::Available) {
         if (auto *rust = qobject_cast<RustSdkMatrixClient *>(m_client.get());
             rust && !rust->openRoomViews().contains(roomId)) {
@@ -9762,8 +9759,6 @@ void AppController::openRoom(const QString &roomId)
                 rust->openRoomTimeline(roomId);
         }
     }
-#else
-    Q_UNUSED(alreadyOpen);
 #endif
 }
 
