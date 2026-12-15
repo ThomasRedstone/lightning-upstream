@@ -314,6 +314,10 @@ Rectangle {
             IconButton {
                 id: silenceButton
                 objectName: "incomingCallPromptSilence"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: joinButton
+                KeyNavigation.backtab: dismissButton
                 visible: root.silenceOffered
                 storm: true
                 size: "sm"
@@ -377,6 +381,10 @@ Rectangle {
             AppButton {
                 id: joinButton
                 objectName: "incomingCallPromptJoin"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: acceptButton
+                KeyNavigation.backtab: silenceButton
                 visible: root.canJoinRtc
                 storm: true
                 kind: "primary"
@@ -387,6 +395,10 @@ Rectangle {
             AppButton {
                 id: acceptButton
                 objectName: "incomingCallPromptAccept"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: acceptAudioButton
+                KeyNavigation.backtab: joinButton
                 visible: root.legacyAcceptOffered
                 storm: true
                 kind: "primary"
@@ -402,6 +414,10 @@ Rectangle {
             AppButton {
                 id: acceptAudioButton
                 objectName: "incomingCallPromptAcceptAudio"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: declineButton
+                KeyNavigation.backtab: acceptButton
                 visible: root.legacyAcceptOffered && app.calls.videoCall
                 storm: true
                 Layout.fillWidth: true
@@ -416,6 +432,10 @@ Rectangle {
             AppButton {
                 id: declineButton
                 objectName: "incomingCallPromptDecline"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: hangupButton
+                KeyNavigation.backtab: acceptAudioButton
                 visible: root.ringing
                 storm: true
                 kind: "danger"
@@ -426,6 +446,10 @@ Rectangle {
             AppButton {
                 id: hangupButton
                 objectName: "incomingCallPromptHangup"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: dismissButton
+                KeyNavigation.backtab: declineButton
                 visible: root.inCall
                 storm: true
                 kind: "danger"
@@ -436,6 +460,10 @@ Rectangle {
             AppButton {
                 id: dismissButton
                 objectName: "incomingCallPromptDismiss"
+                Keys.onTabPressed: (event) => { event.accepted = root.stepPromptFocus(1) }
+                Keys.onBacktabPressed: (event) => { event.accepted = root.stepPromptFocus(-1) }
+                KeyNavigation.tab: silenceButton
+                KeyNavigation.backtab: hangupButton
                 visible: root.ringing
                 storm: true
                 Layout.fillWidth: true
