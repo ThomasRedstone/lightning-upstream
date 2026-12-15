@@ -757,8 +757,15 @@ QtObject {
         QTest::qWait(250);
         setAppState(Qt::ApplicationInactive);
         QTRY_VERIFY_WITH_TIMEOUT(controller.animationsSuspended(), kTimeoutMs);
+        auto *guiApp = qobject_cast<QGuiApplication *>(
+            QCoreApplication::instance());
+        QVERIFY(guiApp);
+        guiApp->blockSignals(true);
+        const auto unblockSignals = qScopeGuard([guiApp] {
+            guiApp->blockSignals(false);
+        });
         QGuiApplicationPrivate::setApplicationState(Qt::ApplicationActive,
-                                                     false);
+                                                     true);
         const QMetaObject *signalMeta = nullptr;
         int activeSignal = -1;
         for (const QMetaObject *mo = d.window->metaObject(); mo && !signalMeta;
@@ -781,6 +788,7 @@ QtObject {
         QCOMPARE(activeSpy.count(), 1);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.animationsSuspended(),
                                  kTimeoutMs);
+        guiApp->blockSignals(false);
         setAppState(Qt::ApplicationActive);
         QTest::mouseMove(d.window.get(), centre.toPoint());
         QTRY_VERIFY_WITH_TIMEOUT(movie->property("playing").toBool(),
