@@ -40709,7 +40709,7 @@ Escape y algunas teclas que usa el propio Lightning están reservadas. Una tecla
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>Diálogos</translation>
     </message>

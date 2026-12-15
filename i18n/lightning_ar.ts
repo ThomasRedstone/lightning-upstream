@@ -41353,7 +41353,7 @@ Escape وبعض المفاتيح التي يستخدمها Lightning بنفسه 
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>مربعات الحوار</translation>
     </message>

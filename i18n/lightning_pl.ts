@@ -40874,7 +40874,7 @@ Escape i kilka klawiszy używanych przez Lightning są zarezerwowane. Klawisz, k
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+506"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+542"/>
         <source>Application</source>
         <translation>Aplikacja</translation>
     </message>

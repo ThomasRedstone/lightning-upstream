@@ -40548,7 +40548,7 @@ Esc 以及 Lightning 自身使用的少数按键为保留键。另一个操作�
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>对话框</translation>
     </message>
