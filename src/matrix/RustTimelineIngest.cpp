@@ -96,8 +96,7 @@ int rowOfAnyEvent(const QList<TimelineEvent> &mirror, const QString &eventId)
     return -1;
 }
 
-// Folds a diff item into the row the mirror already holds for its event, so a
-// second delivery of the same event updates in place instead of duplicating.
+// Folds a diff item into the row already mirrored for its event.
 bool foldIntoMirror(QList<TimelineEvent> &mirror, const TimelineEvent &item,
                     int *changedIndex)
 {

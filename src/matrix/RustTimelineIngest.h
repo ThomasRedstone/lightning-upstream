@@ -29,8 +29,7 @@ struct DiffOutcome {
     int index = -1;
     int length = -1;
     QList<TimelineEvent> items;
-    // Updates folded into rows the mirror already held, beyond the row
-    // kind/index/items already reports; handlers emit each as a row change.
+    // Folded row updates not already reported by kind/index/items.
     QList<QPair<int, TimelineEvent>> foldedChanges;
 
     bool liveRemoteInsert = false;
@@ -72,16 +71,11 @@ enum class SyncAppendResult {
     SkippedOld,
 };
 
-// Mirrors a sync-routed event into `mirror` exactly once: a remote eventId
-// already present is a Duplicate, a pending own echo of the same send is
-// replaced in place, anything else lands before trailing virtual rows.
+// Sync-routed events mirror exactly once: duplicate, echo replacement, or insert before trailing virtuals.
 SyncAppendResult appendSyncEvent(QList<TimelineEvent> &mirror,
                                  const TimelineEvent &event, int *index);
 
-// appendSyncEvent for the open room's sync route: duplicates and pending-echo
-// replacements resolve first, and a new event lands only when it is not older
-// than a remote row already mirrored (older rows belong to timeline diffs,
-// which place them positionally).
+// Open-room sync route: duplicate/echo resolve first; new rows land only at the tail.
 SyncAppendResult appendSyncEventAtTail(QList<TimelineEvent> &mirror,
                                        const TimelineEvent &event, int *index);
 

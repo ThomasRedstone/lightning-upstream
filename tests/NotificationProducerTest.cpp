@@ -247,8 +247,54 @@ private slots:
         client.handleRustEventForTest(envelope(
             QStringLiteral("timeline_event"),
             message(QStringLiteral("$plain"), QStringLiteral("plain"))));
+        QCOMPARE(sink.appended.size(), 1);
+        QCOMPARE(sink.appended.first().eventId, QStringLiteral("$plain"));
         QCOMPARE(sink.observed.size(), 1);
-        QVERIFY(sink.appended.isEmpty());
+        int plainRows = 0;
+        for (const auto &row : client.timeline(kRoom)) {
+            if (row.eventId == QStringLiteral("$plain"))
+                ++plainRows;
+        }
+        QCOMPARE(plainRows, 1);
+#endif
+    }
+
+    void aSyncedPeerMessageAndItsTimelineDiffReachTheMirrorExactlyOnce()
+    {
+#ifndef ENABLE_RUST_SDK_BACKEND
+        QSKIP("needs the Rust backend");
+#else
+        Sink sink;
+        SettingsManager settings;
+        RustSdkMatrixClient client(&settings);
+        watch(client, sink);
+        listRoom(client, 0);
+        openRoom(client, QJsonArray{ item(QStringLiteral("i0"),
+                                          QStringLiteral("$seed"),
+                                          QStringLiteral("seed")) });
+
+        client.handleRustEventForTest(envelope(
+            QStringLiteral("timeline_event"),
+            message(QStringLiteral("$peer"), QStringLiteral("from bob"))));
+        QCOMPARE(sink.appended.size(), 1);
+        QCOMPARE(sink.appended.first().eventId, QStringLiteral("$peer"));
+
+        const auto peerRows = [&client]() {
+            int n = 0;
+            for (const auto &row : client.timeline(kRoom)) {
+                if (row.eventId == QStringLiteral("$peer"))
+                    ++n;
+            }
+            return n;
+        };
+        QCOMPARE(peerRows(), 1);
+
+        client.handleRustEventForTest(diff(
+            QStringLiteral("push_back"), -1,
+            item(QStringLiteral("i1"), QStringLiteral("$peer"),
+                 QStringLiteral("from bob"))));
+        QCOMPARE(sink.appended.size(), 1);
+        QCOMPARE(peerRows(), 1);
 #endif
     }
 
