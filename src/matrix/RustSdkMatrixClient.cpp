@@ -104,6 +104,17 @@ QString takeRustString(char *raw)
     return out;
 }
 
+bool isOpenableSignInUrl(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("https"))
+        return !url.host().isEmpty();
+    if (url.scheme() != QLatin1String("http"))
+        return false;
+    const QString host = url.host().toLower();
+    return host == QLatin1String("127.0.0.1") || host == QLatin1String("localhost")
+        || host == QLatin1String("::1") || host == QLatin1String("[::1]");
+}
+
 QPair<quint64, quint64> identityWarningBinding(void *handle,
                                                const QString &roomId)
 {
@@ -2376,8 +2387,7 @@ void RustSdkMatrixClient::drainAuthEvents()
             if (url.isEmpty())
                 continue;
             const QUrl launch(url);
-            if (launch.scheme() != QLatin1String("https")
-                || launch.host().isEmpty()) {
+            if (!isOpenableSignInUrl(launch)) {
                 qCWarning(lcRust) << "refusing a non-https sign-in URL from "
                                      "homeserver discovery";
                 Q_EMIT browserLaunchFailed();
@@ -2432,8 +2442,7 @@ void RustSdkMatrixClient::drainAuthEvents()
             if (url.isEmpty())
                 continue;
             const QUrl launch(url);
-            if (launch.scheme() != QLatin1String("https")
-                || launch.host().isEmpty()) {
+            if (!isOpenableSignInUrl(launch)) {
                 qCWarning(lcRust) << "refusing a non-https sign-in URL from "
                                      "homeserver discovery";
                 Q_EMIT browserLaunchFailed();
