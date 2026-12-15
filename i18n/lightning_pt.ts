@@ -8138,18 +8138,18 @@ Orientação EXIF: %4</translation>
     </message>
     <message>
         <location line="+293"/>
-        <location line="+919"/>
+        <location line="+921"/>
         <source>[encrypted message - E2EE not implemented yet]</source>
         <translation>[mensagem encriptada — a encriptação ponta a ponta ainda não está implementada]</translation>
     </message>
     <message>
-        <location line="-901"/>
-        <location line="+923"/>
+        <location line="-903"/>
+        <location line="+927"/>
         <source>[encrypted media - E2EE not implemented yet]</source>
         <translation>[multimédia encriptada — a encriptação ponta a ponta ainda não está implementada]</translation>
     </message>
     <message>
-        <location line="-635"/>
+        <location line="-637"/>
         <source>Send failed: %1</source>
         <translation>Falha no envio: %1</translation>
     </message>
@@ -12200,7 +12200,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../src/models/TimelineModel.cpp" line="+4030"/>
+        <location filename="../src/models/TimelineModel.cpp" line="+4034"/>
         <source>Voice message</source>
         <translation>Mensagem de voz</translation>
     </message>
@@ -12882,7 +12882,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
 <context>
     <name>ForwardController</name>
     <message>
-        <location filename="../src/app/ForwardController.cpp" line="+179"/>
+        <location filename="../src/app/ForwardController.cpp" line="+180"/>
         <source>Photo</source>
         <translation>Fotografia</translation>
     </message>
@@ -14383,7 +14383,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+530"/>
         <source>Copy image</source>
         <translation>Copiar a imagem</translation>
     </message>
@@ -14451,7 +14451,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../qml/MessageDelegate.qml" line="+7001"/>
+        <location filename="../qml/MessageDelegate.qml" line="+7005"/>
         <source>Image %1 of %2</source>
         <translation>Imagem %1 de %2</translation>
     </message>
@@ -18872,7 +18872,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
 <context>
     <name>MessageDelegate</name>
     <message>
-        <location filename="../qml/MessageDelegate.qml" line="-5149"/>
+        <location filename="../qml/MessageDelegate.qml" line="-5152"/>
         <source>Today</source>
         <translation>Hoje</translation>
     </message>
@@ -18920,14 +18920,14 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     </message>
     <message>
         <location line="+108"/>
-        <location line="+1138"/>
+        <location line="+1141"/>
         <location line="+1640"/>
         <location line="+1649"/>
         <source>Reply</source>
         <translation>Responder</translation>
     </message>
     <message>
-        <location line="-4411"/>
+        <location line="-4414"/>
         <source>(original message not loaded)</source>
         <translation>(mensagem original não carregada)</translation>
     </message>
@@ -18977,17 +18977,17 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Definições de segurança</translation>
     </message>
     <message>
-        <location line="-2314"/>
+        <location line="-2315"/>
         <source>Link</source>
         <translation>Ligação</translation>
     </message>
     <message>
-        <location line="+3361"/>
+        <location line="+3365"/>
         <source>Open this thread</source>
         <translation>Abrir este tópico</translation>
     </message>
     <message>
-        <location line="-977"/>
+        <location line="-980"/>
         <source>Show the link preview again</source>
         <translation>Mostrar a visualização do link novamente</translation>
     </message>
@@ -19012,7 +19012,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>%1 • a enviar…</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+61"/>
         <source>edited — show edit history</source>
         <translation>editada — mostrar o histórico de edições</translation>
     </message>
@@ -19020,12 +19020,12 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <location line="+15"/>
         <location line="+3225"/>
         <location line="+1324"/>
-        <location line="+1390"/>
+        <location line="+1391"/>
         <source>Retry</source>
         <translation>Tentar novamente</translation>
     </message>
     <message>
-        <location line="-5877"/>
+        <location line="-5878"/>
         <location line="+1648"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
@@ -19150,7 +19150,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Responder num tópico</translation>
     </message>
     <message>
-        <location line="-5419"/>
+        <location line="-5423"/>
         <source>Watch together</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19243,18 +19243,18 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     <message>
         <location line="+126"/>
         <location line="+30"/>
-        <location line="+2914"/>
+        <location line="+2918"/>
         <source>Review identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2135"/>
+        <location line="-2139"/>
         <location line="+10"/>
         <source>Copied</source>
         <translation type="unfinished">Copiado</translation>
     </message>
     <message>
-        <location line="+1195"/>
+        <location line="+1196"/>
         <source>Your message, replied to by %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19314,6 +19314,11 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>%1 • not sent: unsupported encryption in this room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+2"/>
         <source>%1 • not sent: an unknown error occurred</source>
         <translation type="unfinished"></translation>
@@ -19354,12 +19359,12 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     </message>
     <message>
         <location line="+238"/>
-        <location line="+5409"/>
+        <location line="+5410"/>
         <source>Replies (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-5397"/>
+        <location line="-5398"/>
         <location line="+1213"/>
         <source>View replies</source>
         <translation type="unfinished"></translation>
@@ -19696,7 +19701,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Tipo de letra</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <location line="+1"/>
         <source>Cancel download</source>
         <translation>Cancelar transferência</translation>
@@ -19747,13 +19752,13 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Nenhuma posição recebida ainda.</translation>
     </message>
     <message>
-        <location line="-5029"/>
+        <location line="-5030"/>
         <location line="+1680"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location line="-4670"/>
+        <location line="-4674"/>
         <source>%1 B</source>
         <translation>%1 B</translation>
     </message>
@@ -19787,22 +19792,22 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     <message>
         <location line="-728"/>
         <location line="+726"/>
-        <location line="+4679"/>
+        <location line="+4683"/>
         <location line="+479"/>
         <location line="+805"/>
         <source>GIF</source>
         <translation>GIF</translation>
     </message>
     <message>
-        <location line="-6689"/>
+        <location line="-6693"/>
         <location line="+53"/>
         <location line="+672"/>
-        <location line="+5583"/>
+        <location line="+5587"/>
         <source>Image</source>
         <translation>Imagem</translation>
     </message>
     <message>
-        <location line="-6306"/>
+        <location line="-6310"/>
         <source>Attachment</source>
         <translation>Anexo</translation>
     </message>
@@ -19823,7 +19828,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         </translation>
     </message>
     <message>
-        <location line="+436"/>
+        <location line="+437"/>
         <source>A reply in a thread is waiting for keys</source>
         <translation>Uma resposta num tópico está à espera de chaves</translation>
     </message>
@@ -19833,13 +19838,13 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Abrir tópico</translation>
     </message>
     <message>
-        <location line="+2259"/>
+        <location line="+2262"/>
         <source>Back to the room</source>
         <translation>Voltar à sala</translation>
     </message>
     <message>
-        <location line="-3886"/>
-        <location line="+3918"/>
+        <location line="-3890"/>
+        <location line="+3922"/>
         <source>in thread</source>
         <translation>no tópico</translation>
     </message>
@@ -19849,7 +19854,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>tópico</translation>
     </message>
     <message>
-        <location line="-1474"/>
+        <location line="-1477"/>
         <source>Message deleted</source>
         <translation>Mensagem eliminada</translation>
     </message>
@@ -19864,8 +19869,8 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>%1 • não enviada: o servidor recusou-a</translation>
     </message>
     <message>
-        <location line="-2983"/>
-        <location line="+3006"/>
+        <location line="-2984"/>
+        <location line="+3010"/>
         <source>(edited)</source>
         <translation>(editada)</translation>
     </message>
@@ -20009,12 +20014,12 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Alvo da resposta</translation>
     </message>
     <message>
-        <location line="-2827"/>
+        <location line="-2830"/>
         <source>Show preview</source>
         <translation>Mostrar a pré-visualização</translation>
     </message>
     <message>
-        <location line="+2665"/>
+        <location line="+2668"/>
         <source>Remove edits?</source>
         <translation>Remover as edições?</translation>
     </message>
@@ -20100,19 +20105,19 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
     <message>
         <location line="+645"/>
         <location line="+1058"/>
-        <location line="+306"/>
+        <location line="+307"/>
         <source>Download %1</source>
         <translation>Transferir %1</translation>
     </message>
     <message>
-        <location line="-1362"/>
+        <location line="-1363"/>
         <location line="+1058"/>
-        <location line="+309"/>
+        <location line="+310"/>
         <source>Download</source>
         <translation>Transferir</translation>
     </message>
     <message>
-        <location line="-891"/>
+        <location line="-892"/>
         <source>Media server unreachable — retrying in %1 min</source>
         <translation>Servidor de multimédia inacessível — a tentar novamente em %1 min</translation>
     </message>
@@ -20128,10 +20133,10 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>O autocolante não carregou — clique para tentar novamente</translation>
     </message>
     <message>
-        <location line="-7110"/>
+        <location line="-7114"/>
         <location line="+57"/>
         <location line="+675"/>
-        <location line="+5581"/>
+        <location line="+5585"/>
         <location line="+1076"/>
         <location line="+93"/>
         <source>Video</source>
@@ -20144,12 +20149,12 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>vídeo</translation>
     </message>
     <message>
-        <location line="-7493"/>
+        <location line="-7497"/>
         <location line="+728"/>
-        <location line="+5685"/>
+        <location line="+5689"/>
         <location line="+1279"/>
         <location line="+2"/>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>File</source>
         <translation>Ficheiro</translation>
     </message>
@@ -20174,8 +20179,8 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Falha ao guardar</translation>
     </message>
     <message>
-        <location line="-1306"/>
-        <location line="+1364"/>
+        <location line="-1307"/>
+        <location line="+1365"/>
         <source>file</source>
         <translation>ficheiro</translation>
     </message>
@@ -45929,7 +45934,7 @@ Público proposto
 <context>
     <name>SvgRaster</name>
     <message>
-        <location filename="../src/media/SvgRaster.h" line="+443"/>
+        <location filename="../src/media/SvgRaster.h" line="+444"/>
         <source>That SVG has no size. Add a width and height or a viewBox and try again.</source>
         <translation>Esse SVG não tem tamanho. Adicione uma largura e uma altura ou uma viewBox e tente novamente.</translation>
     </message>
@@ -48137,7 +48142,7 @@ Público proposto
 <context>
     <name>TimelineModel</name>
     <message>
-        <location filename="../src/models/TimelineModel.cpp" line="-2458"/>
+        <location filename="../src/models/TimelineModel.cpp" line="-2460"/>
         <source>%1 changed their display name from “%2” to “%3” and changed their avatar.</source>
         <translation>%1 mudou o nome de exibição de «%2» para «%3» e mudou o avatar.</translation>
     </message>
@@ -48202,7 +48207,7 @@ Público proposto
         <translation>%1 pessoas estão a escrever…</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>hidden spoiler</source>
         <translation type="unfinished"></translation>
     </message>
