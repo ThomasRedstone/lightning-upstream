@@ -130,7 +130,6 @@ Video jitterbuffers now floor the first NACK and the retry interval at 100 ms an
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
 - When an H.264 share stops, the SFU's blank frames are logged as decrypt failures (`bad-iv-length`, tailBase62); the server-frame detector covers audio, not H.264 video.
 - Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
-- The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
 - A fresh test DM's room-list preview read "Unable to decrypt" for a call event.
 - The per-user MSI registers its Add/Remove entry under HKLM.
 - The AppImage bundles only libgstvpx: `LIGHTNING_SHARE_ENCODER=hardware` cannot pick nvh264enc/VA there.
@@ -4683,3 +4682,7 @@ it. FIXED is a source fact: unless an entry says otherwise, **Live: NOT TESTED**
   tone rig, so the cause is inferred from the fix. The same commit closed the two
   older follow-ups (a refused `join()` during a call now keeps that call;
   `m_deliveredKeyIndex` resets per call). Live: NOT TESTED.
+- **FIXED — the sender's own room-list preview of a captioned image showed the
+  filename.** Per MSC2530 a body differing from the filename is the caption;
+  `EventPreview::summaryToken` now previews it for image/video/audio/file, as
+  the Rust latest-event preview already did. Live: NOT TESTED.

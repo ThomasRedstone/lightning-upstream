@@ -16903,6 +16903,7 @@ fn hide_spoiler_caption(event: &mut serde_json::Value, raw_json: &str) {
     event["body"] = "".into();
     event["formatted_body"] = "".into();
     event["new_body"] = "".into();
+    event["media_spoiler"] = true.into();
 }
 
 fn trace_remote_edit(stage: &str, event_id: &str, target: &str, encrypted: bool) {
@@ -23644,6 +23645,7 @@ mod tests {
         );
         assert_eq!(image["body"], "");
         assert_eq!(image["new_body"], "");
+        assert_eq!(image["media_spoiler"], true);
     }
 
     #[test]
@@ -24935,6 +24937,33 @@ mod latest_event_preview_tests {
                 "m.room.message",
             );
             assert_eq!(latest_event_preview_text(&value), "a caption", "{kind}");
+        }
+    }
+
+    #[test]
+    fn a_captioned_media_previews_its_caption_not_its_filename() {
+        for (msgtype, filename) in [
+            ("m.image", "photo.png"),
+            ("m.video", "clip.mp4"),
+            ("m.audio", "song.ogg"),
+            ("m.file", "report.pdf"),
+        ] {
+            let captioned = remote(
+                json!({
+                    "msgtype": msgtype, "body": "a caption", "filename": filename,
+                    "url": "mxc://example.org/i",
+                }),
+                "m.room.message",
+            );
+            assert_eq!(latest_event_preview_text(&captioned), "a caption", "{msgtype}");
+            let uncaptioned = remote(
+                json!({
+                    "msgtype": msgtype, "body": filename,
+                    "url": "mxc://example.org/i",
+                }),
+                "m.room.message",
+            );
+            assert_eq!(latest_event_preview_text(&uncaptioned), filename, "{msgtype}");
         }
     }
 
