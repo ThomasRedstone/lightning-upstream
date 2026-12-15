@@ -7035,11 +7035,12 @@ private slots:
         QSignalSpy finished(unlock, &StoreUnlockController::finished);
         const auto waitFinished = [&finished, unlock]() {
             const int before = finished.count();
+            // The real age codec derives keys with scrypt; allow for a slow runner.
             return QTest::qWaitFor(
                        [&finished, unlock, before] {
                            return finished.count() > before && !unlock->busy();
                        },
-                       8000);
+                       180000);
         };
         QVERIFY(unlock->enroll(passphrase, passphrase));
         QVERIFY(waitFinished());
