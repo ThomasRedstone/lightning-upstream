@@ -32,7 +32,7 @@ use matrix_sdk::{
                     UnstablePollStartEventContent,
                 },
             },
-            receipt::Receipt,
+            receipt::{Receipt, ReceiptThread},
             rtc::notification::CallIntent,
             room::{
                 message::{
@@ -2303,19 +2303,37 @@ impl TimelineRegistry {
         let receipt_type = thread_receipt_type(privacy);
         let events = Arc::clone(&self.events);
         runtime.spawn(async move {
-            let event = match timeline.mark_as_read(receipt_type).await {
-                Ok(_) => json!({
+            // Explicit Thread(root): the wire shape must not depend on SDK focus inference.
+            let sent = match (
+                OwnedEventId::try_from(root_event_id.as_str()),
+                timeline.latest_event_id().await,
+            ) {
+                (Ok(root), Some(latest)) => timeline
+                    .room()
+                    .send_single_receipt(
+                        receipt_type,
+                        ReceiptThread::Thread(root),
+                        latest,
+                    )
+                    .await
+                    .is_ok(),
+                (Ok(_), None) => true,
+                _ => false,
+            };
+            let event = if sent {
+                json!({
                     "type": "thread_read_marker_advanced",
                     "room_id": room_id,
                     "thread_root_id": root_event_id,
                     "op_id": op_id,
-                }),
-                Err(_) => json!({
+                })
+            } else {
+                json!({
                     "type": "thread_mark_read_failed",
                     "room_id": room_id,
                     "thread_root_id": root_event_id,
                     "op_id": op_id,
-                }),
+                })
             };
             enqueue(&events, event);
         });
