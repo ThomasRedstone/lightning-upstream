@@ -474,8 +474,12 @@ ColumnLayout {
                         font.pixelSize: AppTheme.textBody
                         font.weight: AppTheme.weightStrong
                         elide: Label.ElideRight
+                        Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.maximumWidth: sectionHeader.width * 0.5
+                        Layout.preferredWidth: Math.min(implicitWidth,
+                                                        sectionHeader.width * 0.5)
+                        Layout.maximumWidth: Math.min(implicitWidth,
+                                                      sectionHeader.width * 0.5)
                     }
                     Label {
                         text: qsTranslate("TimelinePane", "%n room(s)",
@@ -486,7 +490,9 @@ ColumnLayout {
                         font.family: AppTheme.uiFont
                         font.pixelSize: AppTheme.textMeta
                         elide: Label.ElideRight
+                        Layout.fillWidth: true
                         Layout.minimumWidth: 0
+                        Layout.maximumWidth: implicitWidth
                     }
                     SuggestedChip {
                         visible: !sectionItem.isRoot
@@ -692,8 +698,12 @@ ColumnLayout {
                                                          ? AppTheme.weightBold
                                                          : AppTheme.weightMedium
                                             elide: Label.ElideRight
+                                            Layout.fillWidth: true
                                             Layout.minimumWidth: 0
-                                            Layout.maximumWidth: row.width * 0.55
+                                            Layout.preferredWidth: Math.min(implicitWidth,
+                                                                            row.width * 0.55)
+                                            Layout.maximumWidth: Math.min(implicitWidth,
+                                                                          row.width * 0.55)
                                         }
                                         SuggestedChip {
                                             visible: row.modelData.suggested === true
@@ -720,8 +730,12 @@ ColumnLayout {
                                             font.family: AppTheme.uiFont
                                             font.pixelSize: AppTheme.textMeta
                                             elide: Label.ElideRight
+                                            Layout.fillWidth: true
                                             Layout.minimumWidth: 0
-                                            Layout.maximumWidth: row.width * 0.3
+                                            Layout.preferredWidth: Math.min(implicitWidth,
+                                                                            row.width * 0.3)
+                                            Layout.maximumWidth: Math.min(implicitWidth,
+                                                                          row.width * 0.3)
                                         }
                                         Item { Layout.fillWidth: true }
                                     }

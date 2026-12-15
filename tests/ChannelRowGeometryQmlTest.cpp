@@ -1701,10 +1701,10 @@ true));
                     || r.left() < columnLeft - 0.5
                     || r.right() > columnRight + 0.5)
                     failures << QStringLiteral(
-                                    "window %1 column %2: %3 spans x %4..%5, "
-                                    "the column is %6..%7")
+                                    "window %1 column %2: %3 in %4 spans x %5..%6, "
+                                    "the column is %7..%8")
                                     .arg(c.first).arg(c.second)
-                                    .arg(box->objectName())
+                                    .arg(box->objectName()).arg(owner->objectName())
                                     .arg(r.left()).arg(r.right())
                                     .arg(columnLeft).arg(columnRight);
             };
