@@ -4406,8 +4406,10 @@ Rectangle {
                     if (roomId === "" || roomId === pane.roomId)
                         return
                     scrollSettleTimer.stop()
-                    if (root.threadInMainView || !pane.timeline
-                            || pane.timeline.roomId !== roomId)
+                    if (!app.loggedIn || root.threadInMainView || !pane.timeline
+                            || pane.timeline.roomId !== roomId
+                            || !presentationReady || restoreHoldsGate
+                            || navigationPendingId !== "")
                         return
                     var snapshot = roomPositionSnapshot(roomId)
                     if (!snapshot)
