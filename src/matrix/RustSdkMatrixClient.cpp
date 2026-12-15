@@ -104,6 +104,17 @@ QString takeRustString(char *raw)
     return out;
 }
 
+bool isOpenableSignInUrl(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("https"))
+        return !url.host().isEmpty();
+    if (url.scheme() != QLatin1String("http"))
+        return false;
+    const QString host = url.host().toLower();
+    return host == QLatin1String("127.0.0.1") || host == QLatin1String("localhost")
+        || host == QLatin1String("::1") || host == QLatin1String("[::1]");
+}
+
 QPair<quint64, quint64> identityWarningBinding(void *handle,
                                                const QString &roomId)
 {
@@ -2188,6 +2199,12 @@ void RustSdkMatrixClient::startOAuthAttempt(const QString &homeserver,
     }
 }
 
+void RustSdkMatrixClient::cancelPasswordLogin()
+{
+    if (m_rustHandle)
+        takeRustString(mx_rust_cancel_login(m_rustHandle));
+}
+
 void RustSdkMatrixClient::cancelOAuthLogin()
 {
     if (!m_oauthInFlight)
@@ -2415,8 +2432,7 @@ void RustSdkMatrixClient::drainAuthEvents()
             if (url.isEmpty())
                 continue;
             const QUrl launch(url);
-            if (launch.scheme() != QLatin1String("https")
-                || launch.host().isEmpty()) {
+            if (!isOpenableSignInUrl(launch)) {
                 qCWarning(lcRust) << "refusing a non-https sign-in URL from "
                                      "homeserver discovery";
                 Q_EMIT browserLaunchFailed();
@@ -2447,6 +2463,12 @@ void RustSdkMatrixClient::drainAuthEvents()
             continue;
         }
 
+        if (type == QLatin1String("oauth_rate_limited")) {
+            Q_EMIT loginRateLimited(static_cast<qint64>(
+                event.value(QStringLiteral("retry_after_ms")).toDouble(0)));
+            continue;
+        }
+
         if (type == QLatin1String("oauth_failed")) {
             qCWarning(lcRust) << "browser sign-in failed flow=oauth stage="
                               << event.value(QStringLiteral("stage")).toString()
@@ -2471,8 +2493,7 @@ void RustSdkMatrixClient::drainAuthEvents()
             if (url.isEmpty())
                 continue;
             const QUrl launch(url);
-            if (launch.scheme() != QLatin1String("https")
-                || launch.host().isEmpty()) {
+            if (!isOpenableSignInUrl(launch)) {
                 qCWarning(lcRust) << "refusing a non-https sign-in URL from "
                                      "homeserver discovery";
                 Q_EMIT browserLaunchFailed();
@@ -8374,6 +8395,12 @@ void RustSdkMatrixClient::handleRustEvent(const QJsonObject &event,
             Q_EMIT loginSucceeded(m_userId);
         else
             Q_EMIT loginFailed(tr("Rust SDK login response did not include a user id."));
+        return;
+    }
+
+    if (type == QLatin1String("login_rate_limited")) {
+        Q_EMIT loginRateLimited(static_cast<qint64>(
+            event.value(QStringLiteral("retry_after_ms")).toDouble(0)));
         return;
     }
 

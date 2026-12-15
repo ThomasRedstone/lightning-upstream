@@ -108,12 +108,19 @@ char *mx_rust_set_session_file(void *client, const char *session_file_path);
 
 /* device_id "" asks the server for a new device; otherwise the sign-in
  * resumes that device, whose store this client must already hold (used only
- * after the SDK reported a soft logout for it). */
+ * after the SDK reported a soft logout for it). A 429 makes it emit
+ * {"type":"login_rate_limited","retry_after_ms":N}, wait, and retry (3
+ * attempts total); the OAuth token exchange emits oauth_rate_limited the
+ * same way. */
 char *mx_rust_login(void *client,
                     const char *homeserver,
                     const char *user,
                     const char *password,
                     const char *device_id);
+/* Cancels the in-flight password sign-in on this handle, including a
+ * rate-limit wait between retries. The sign-in then ends with login_failed
+ * (reason "cancelled"). "" on success; "error: ..." otherwise. */
+char *mx_rust_cancel_login(void *client);
 char *mx_rust_restore_from_file(void *client,
                                 const char *homeserver,
                                 const char *expected_user_id);

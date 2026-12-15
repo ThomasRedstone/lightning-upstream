@@ -129,11 +129,14 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 
 - The exact LiveKit blank payloads (VP8 8x8 keyframe; H.264 2x2 SPS/PPS/IDR in depayloaded Annex-B, trailer clamped by `rtph264depay` into a pseudo-NAL) plus the armed room trailer are classified server-injected and dropped; near-miss frames still fail decryption. Unit-tested in call-frame-cryptor and sfu-media-engine. Live re-test owed (real-server H.264 share stop).
 
+## 2026-12-15 — FIXED (ds-login-429-wording): a rate-limited sign-in says when it retries
+
+A 429 with `retry_after_ms` on password login or the OAuth token exchange now shows "The server is limiting sign-ins; retrying in N s" with a live countdown and Cancel, waits the server's hint, and retries (also through the configured proxy); Cancel stops the wait for good.
+
 ## 2026-11-21 — OPEN from the 0.10.7 package and real-server tests
 
 - Resend requests are sent with no loss: a received share logs `rtx` climbing with `rtxOk=0` and duplicates arriving (Linux and Windows receivers), ~30/s. Likely the pinned 40 ms retry firing on late-but-not-lost packets. Upstream NACK load and a misleading "Resend requests" count; not a media fault.
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
-- Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
 - The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
 - The per-user MSI registers its Add/Remove entry under HKLM.
 - The AppImage bundles only libgstvpx: `LIGHTNING_SHARE_ENCODER=hardware` cannot pick nvh264enc/VA there.
