@@ -1299,12 +1299,23 @@ AppController::AppController(Backend backend, bool screenshotDemo,
         if (!userId.isEmpty() && m_settings->resolveSavedIdentity(userId, &identity)
             && !identity.accountRoot.isEmpty() && !homeserver.isEmpty()
             && !deviceId.isEmpty()) {
+            // A vault enrolled before a divergent store slug was recorded
+            // sits under the canonical root, bound to the canonical slug.
+            const QString vaultName = QStringLiteral("passphrase-vault.age");
+            QString vaultRoot = identity.accountRoot;
+            QString vaultRecordId = identity.effectiveStoreSlug();
+            const QString canonicalRoot =
+                matrix::app_data::accountRoot(identity.userId);
+            if (!canonicalRoot.isEmpty() && canonicalRoot != vaultRoot
+                && !QFile::exists(QDir(vaultRoot).filePath(vaultName))
+                && QFile::exists(QDir(canonicalRoot).filePath(vaultName))) {
+                vaultRoot = canonicalRoot;
+                vaultRecordId = identity.slug;
+            }
             PassphraseVaultCodec::Account account{
-                identity.effectiveStoreSlug(), homeserver, userId, deviceId,
-                userId};
+                vaultRecordId, homeserver, userId, deviceId, userId};
             auto store = std::make_unique<PassphraseSecretStore>(
-                QDir(identity.accountRoot).filePath(QStringLiteral("passphrase-vault.age")),
-                account);
+                QDir(vaultRoot).filePath(vaultName), account);
             backend = std::make_unique<PassphraseStoreUnlockBackend>(
                 std::move(store), createPassphraseVaultCodec());
         }

@@ -7000,6 +7000,89 @@ private slots:
         QTRY_VERIFY(!toggle->property("enabled").toBool());
         QTRY_VERIFY(unavailable->isVisible());
     }
+
+    void enrolledVaultIsFoundAfterADivergentStoreSlugIsRecorded()
+    {
+        auto *settings = m_controller->settings();
+        const QString alice = QStringLiteral("@alice:mock.local");
+        const QString passphrase =
+            QStringLiteral("correct horse battery staple");
+        QVERIFY(settings->saveSession(
+            QStringLiteral("https://mock.local"), alice,
+            QStringLiteral("ALICEDEVICE"),
+            QStringLiteral("alice-fixture-token")));
+        settings->setStoreSlugFor(alice, QString());
+        matrix::app_data::AccountIdentity identity;
+        QVERIFY(settings->resolveSavedIdentity(alice, &identity));
+        const QString vaultPath =
+            QDir(identity.accountRoot).filePath(QStringLiteral("passphrase-vault.age"));
+        QVERIFY(QDir().mkpath(identity.accountRoot));
+        QFile::remove(vaultPath);
+        const auto restore = qScopeGuard([&] {
+            QFile::remove(vaultPath);
+            settings->setStoreSlugFor(alice, QString());
+            settings->setActiveAccountUserId(alice);
+            QCoreApplication::processEvents();
+        });
+
+        settings->setActiveAccountUserId(QString());
+        settings->setActiveAccountUserId(alice);
+        QCoreApplication::processEvents();
+        auto *unlock = m_controller->storeUnlock();
+        QVERIFY(unlock->available());
+        QVERIFY(!unlock->vaultExists());
+
+        QSignalSpy finished(unlock, &StoreUnlockController::finished);
+        const auto waitFinished = [&finished, unlock]() {
+            const int before = finished.count();
+            return QTest::qWaitFor(
+                       [&finished, unlock, before] {
+                           return finished.count() > before && !unlock->busy();
+                       },
+                       8000);
+        };
+        QVERIFY(unlock->enroll(passphrase, passphrase));
+        QVERIFY(waitFinished());
+        QVERIFY2(unlock->resultOk(), qPrintable(unlock->resultMessage()));
+        QVERIFY(unlock->vaultExists());
+        QVERIFY(unlock->unlocked());
+        QVERIFY(QFile::exists(vaultPath));
+        QFile enrolled(vaultPath);
+        QVERIFY(enrolled.open(QIODevice::ReadOnly));
+        const QByteArray enrolledBytes = enrolled.readAll();
+        enrolled.close();
+        QVERIFY(!enrolledBytes.isEmpty());
+
+        settings->setStoreSlugFor(alice,
+                                  QStringLiteral("alice_127.0.0.1_18008"));
+        matrix::app_data::AccountIdentity divergent;
+        QVERIFY(settings->resolveSavedIdentity(alice, &divergent));
+        QCOMPARE(divergent.effectiveStoreSlug(),
+                 QStringLiteral("alice_127.0.0.1_18008"));
+
+        settings->setActiveAccountUserId(QString());
+        settings->setActiveAccountUserId(alice);
+        QCoreApplication::processEvents();
+        QVERIFY(unlock->available());
+        QVERIFY2(unlock->vaultExists(),
+                 "vault enrolled under the canonical root was not detected");
+        QVERIFY(!unlock->unlocked());
+
+        QVERIFY(unlock->unlock(QStringLiteral("wrong passphrase entirely")));
+        QVERIFY(waitFinished());
+        QVERIFY(!unlock->resultOk());
+        QVERIFY(!unlock->unlocked());
+        QVERIFY(unlock->vaultExists());
+        QFile afterWrong(vaultPath);
+        QVERIFY(afterWrong.open(QIODevice::ReadOnly));
+        QCOMPARE(afterWrong.readAll(), enrolledBytes);
+
+        QVERIFY(unlock->unlock(passphrase));
+        QVERIFY(waitFinished());
+        QVERIFY2(unlock->resultOk(), qPrintable(unlock->resultMessage()));
+        QVERIFY(unlock->unlocked());
+        QVERIFY(unlock->vaultExists());
+    }
 #endif
 };
 
