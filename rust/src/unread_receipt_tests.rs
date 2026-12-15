@@ -273,6 +273,33 @@ async fn wait_for_queued(bridge: &Bridge, kind: &str) -> serde_json::Value {
     panic!("no {kind} event was queued");
 }
 
+async fn wait_thread_item(bridge: &Bridge, root: &str, event_id: &str) {
+    let state = unsafe { &*(bridge.handle() as *const crate::RustClient) };
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let ready = match state.timelines.thread_timeline_for("!unread:localhost", root) {
+            Some((timeline, _, _)) => timeline.items().await.iter().any(|item| {
+                item.as_event()
+                    .and_then(|event| event.event_id())
+                    .is_some_and(|id| id.to_string() == event_id)
+            }),
+            None => false,
+        };
+        if ready {
+            return;
+        }
+        assert!(Instant::now() < deadline, "thread timeline never showed {event_id}");
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+}
+
+fn thread_reply(id: &str, sender: &str, ts: u64) -> serde_json::Value {
+    json!({"type":"m.room.message","event_id":id,"sender":sender,
+        "origin_server_ts":ts,"content":{"msgtype":"m.text","body":id,
+        "m.relates_to":{"rel_type":"m.thread","event_id":"$root",
+            "is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}}})
+}
+
 async fn latest_visible(client: &Client) -> Option<String> {
     let room = client.get_room(room_id!("!unread:localhost")).unwrap();
     let timeline = TimelineBuilder::new(&room)
@@ -497,4 +524,64 @@ async fn thread_mark_read_sends_a_threaded_receipt_at_the_latest_reply() {
         assert!(req.contains("\"thread_id\"") && req.contains("$root"),
                 "receipt must carry thread_id == root: {req}");
     }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn thread_mark_read_never_targets_our_own_latest_reply() {
+    let (srv, client) = client().await;
+    sync(&client, &srv,
+         vec![msg("$root", 1), thread_reply("$reply", ALICE, 2), thread_reply("$mine", ME, 3)],
+         None, "1").await;
+    wait_for_newest_cached(&client, "$mine").await;
+    let bridge = bridge(&client);
+    let room = CString::new("!unread:localhost").unwrap();
+    let root = CString::new("$root").unwrap();
+    let opened = unsafe {
+        crate::mx_rust_thread_view_open(bridge.handle(), room.as_ptr(), root.as_ptr())
+    };
+    assert_eq!(take_string(opened), "");
+    wait_thread_item(&bridge, "$root", "$mine").await;
+    let result = unsafe {
+        crate::mx_rust_thread_mark_read(bridge.handle(), room.as_ptr(), root.as_ptr(), 78)
+    };
+    assert_eq!(take_string(result), "");
+    let advanced = wait_for_queued(&bridge, "thread_read_marker_advanced").await;
+    assert_eq!(advanced["op_id"], 78);
+
+    let reqs = srv.receipt_reqs.lock().unwrap().clone();
+    for req in &reqs {
+        assert!(!req.contains("/receipt/m.read/%24mine") && !req.contains("/receipt/m.read/$mine"),
+                "receipt must not target our own event: {req}");
+        if req.contains("/receipt/") {
+            assert!(req.contains("\"thread_id\"") && req.contains("$root"),
+                    "receipt must stay threaded: {req}");
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn thread_mark_read_sends_nothing_when_the_thread_is_already_read() {
+    let (srv, client) = client().await;
+    sync(&client, &srv, vec![msg("$root", 1), thread_reply("$reply", ALICE, 2)],
+         Some(receipt("$reply", Some("$root"))), "1").await;
+    wait_for_newest_cached(&client, "$reply").await;
+    let bridge = bridge(&client);
+    let room = CString::new("!unread:localhost").unwrap();
+    let root = CString::new("$root").unwrap();
+    let opened = unsafe {
+        crate::mx_rust_thread_view_open(bridge.handle(), room.as_ptr(), root.as_ptr())
+    };
+    assert_eq!(take_string(opened), "");
+    wait_thread_item(&bridge, "$root", "$reply").await;
+    let result = unsafe {
+        crate::mx_rust_thread_mark_read(bridge.handle(), room.as_ptr(), root.as_ptr(), 79)
+    };
+    assert_eq!(take_string(result), "");
+    let advanced = wait_for_queued(&bridge, "thread_read_marker_advanced").await;
+    assert_eq!(advanced["op_id"], 79);
+
+    let reqs = srv.receipt_reqs.lock().unwrap().clone();
+    let receipt_reqs: Vec<&String> = reqs.iter().filter(|req| req.contains("/receipt/")).collect();
+    assert!(receipt_reqs.is_empty(),
+            "an already-covered threaded receipt must not be resent: {receipt_reqs:?}");
 }
