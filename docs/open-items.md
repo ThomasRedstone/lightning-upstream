@@ -362,17 +362,11 @@ implement the filter would answer with an empty set.
 - A-obs: "rtp stats: no audio leaving ... outbound=0" every 5 s after the first
   mute and unmute while audio flows. Not located in the code or reproduced; the
   only producer is `GstCallMediaBackend::handleStats`.
-- B09: the track menu now lists each heading above its tracks (verified
-  live). A pick does not stick, and it is NOT a Qt Multimedia limit: a plain
-  `MediaPlayer` on the same file keeps `activeAudioTrack` after a pick while
-  playing and while paused (measured 2026-11-01, six steps in a standalone
-  QML run). On the real card the property reads the new value straight after
-  the write and the menu then shows the old track with NO player source
-  change in that case (a source change only appears when the 6 s clip ends:
-  `handleEndOfMedia` then `resetPlayback`, which is intended). What restores
-  the default is undetermined. MITIGATED in `06ac6bf1`, which re-applies the
-  pick when the player reverts it; root cause not found, mitigation not
-  live-verified.
+- B09 FIXED: nothing restored the default in the player — the FFmpeg
+  backend emits no `activeTracksChanged`, so the tick stayed stale, and the
+  pick lived on the card and was wiped on close (`949dd082`); the budget
+  re-apply from `06ac6bf1` is removed, the card applies the remembered pick
+  when the tracks load.
 
 ## 2026-11-01 — KNOWN LIMIT: DMs created before 0.10.3 keep stock call power levels
 
