@@ -429,8 +429,13 @@ void PaneManager::rebuildVisibility()
         const bool wanted = m_mainScreenShown && entry.rendered && entry.pane
             && !entry.pane->roomId().isEmpty()
             && entry.pane->availability() == ConversationPane::Available;
+        const bool retainable = entry.rendered && entry.pane
+            && !entry.pane->roomId().isEmpty()
+            && entry.pane->availability() == ConversationPane::Available;
         if (wanted && !entry.visible)
             showEntry(entry);
+        else if (entry.retained && !retainable)
+            hideEntry(entry);
         else if (!wanted && entry.visible) {
             if (!m_mainScreenShown && entry.rendered && entry.pane
                 && !entry.pane->roomId().isEmpty()
