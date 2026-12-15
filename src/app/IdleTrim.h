@@ -75,6 +75,7 @@ public:
     explicit IdleTrim(QObject *parent = nullptr) : QObject(parent)
     {
         m_timer.setSingleShot(true);
+        m_timer.setTimerType(Qt::PreciseTimer);
         QObject::connect(&m_timer, &QTimer::timeout, this, [this] { onTimeout(); });
         m_sinceInput.start();
 #if defined(LIGHTNING_IDLE_TRIM)
