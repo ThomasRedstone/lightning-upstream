@@ -124,6 +124,31 @@ private Q_SLOTS:
         QCOMPARE(oneLineSummary(e), QStringLiteral("Sticker"));
     }
 
+    void aCaptionedMediaPreviewsItsCaptionNotItsFilename()
+    {
+        const struct {
+            TimelineEvent::Type type;
+            QString filename;
+        } cases[] = {
+            { TimelineEvent::Image, QStringLiteral("photo.png") },
+            { TimelineEvent::Video, QStringLiteral("clip.mp4") },
+            { TimelineEvent::Audio, QStringLiteral("song.ogg") },
+            { TimelineEvent::File, QStringLiteral("report.pdf") },
+        };
+        for (const auto &c : cases) {
+            TimelineEvent e;
+            e.type = c.type;
+            e.body = QStringLiteral("my caption");
+            e.mediaFilename = c.filename;
+            QCOMPARE(oneLineSummary(e), QStringLiteral("my caption"));
+
+            e.body = c.filename;
+            QVERIFY2(oneLineSummary(e).contains(c.filename),
+                     qPrintable(QStringLiteral("uncaptioned %1 lost its name")
+                                    .arg(c.filename)));
+        }
+    }
+
     void galleriesSummarizeAsWhatTheyHold()
     {
         TimelineEvent e;

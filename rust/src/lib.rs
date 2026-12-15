@@ -24939,6 +24939,33 @@ mod latest_event_preview_tests {
     }
 
     #[test]
+    fn a_captioned_media_previews_its_caption_not_its_filename() {
+        for (msgtype, filename) in [
+            ("m.image", "photo.png"),
+            ("m.video", "clip.mp4"),
+            ("m.audio", "song.ogg"),
+            ("m.file", "report.pdf"),
+        ] {
+            let captioned = remote(
+                json!({
+                    "msgtype": msgtype, "body": "a caption", "filename": filename,
+                    "url": "mxc://example.org/i",
+                }),
+                "m.room.message",
+            );
+            assert_eq!(latest_event_preview_text(&captioned), "a caption", "{msgtype}");
+            let uncaptioned = remote(
+                json!({
+                    "msgtype": msgtype, "body": filename,
+                    "url": "mxc://example.org/i",
+                }),
+                "m.room.message",
+            );
+            assert_eq!(latest_event_preview_text(&uncaptioned), filename, "{msgtype}");
+        }
+    }
+
+    #[test]
     fn a_voice_message_previews_as_a_voice_message() {
         let voice = remote(
             json!({

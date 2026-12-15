@@ -159,7 +159,14 @@ private slots:
             rowFor(client, sink, QStringLiteral("file"),
                    QStringLiteral("here you go"),
                    QStringLiteral("report.pdf"), QStringLiteral("$f1"));
-        QVERIFY(matrix::preview::oneLineSummary(file).contains(
+        QCOMPARE(matrix::preview::oneLineSummary(file),
+                 QStringLiteral("here you go"));
+
+        const TimelineEvent plainFile =
+            rowFor(client, sink, QStringLiteral("file"),
+                   QStringLiteral("report.pdf"),
+                   QStringLiteral("report.pdf"), QStringLiteral("$f2"));
+        QVERIFY(matrix::preview::oneLineSummary(plainFile).contains(
             QStringLiteral("report.pdf")));
 
         const TimelineEvent place =
