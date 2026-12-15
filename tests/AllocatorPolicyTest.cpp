@@ -224,7 +224,32 @@ private slots:
 #if defined(LIGHTNING_IDLE_TRIM)
         lightning::IdleTrim trim;
         trim.requestPromptTrim();
-        QVERIFY(trim.checkArmed());
+        const qint64 remaining = trim.checkRemainingMs();
+        QVERIFY2(remaining > 0 && remaining <= 1000,
+                 qPrintable(QStringLiteral("remaining=%1").arg(remaining)));
+#else
+        QSKIP("glibc only");
+#endif
+    }
+
+    void aPromptTrimWaitsOutACallAndFiresAfterItEnds()
+    {
+#if defined(LIGHTNING_IDLE_TRIM)
+        struct Probe : lightning::IdleTrim
+        {
+            using lightning::IdleTrim::onTimeout;
+        } trim;
+        lightning::CallAllocatorHold hold;
+        hold.engage();
+        trim.requestPromptTrim();
+        trim.onTimeout();
+        const qint64 duringCall = trim.checkRemainingMs();
+        QVERIFY2(duringCall > 0 && duringCall <= 1000,
+                 qPrintable(QStringLiteral("duringCall=%1").arg(duringCall)));
+        hold.release();
+        trim.onTimeout();
+        QVERIFY2(trim.checkRemainingMs() > 1000,
+                 "the prompt fired, so the normal gap re-arm took over");
 #else
         QSKIP("glibc only");
 #endif

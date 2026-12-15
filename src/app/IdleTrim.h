@@ -114,6 +114,7 @@ public:
     }
 
     bool checkArmed() const { return m_timer.isActive(); }
+    qint64 checkRemainingMs() const { return m_timer.remainingTime(); }
 
     static qint64 freeArenaBytes()
     {
@@ -158,14 +159,15 @@ protected:
         s.freeArenaBytes = std::numeric_limits<qint64>::max();
         const qint64 last = lastTrimAtMs().load();
         s.msSinceLastTrim = last < 0 ? -1 : nowMs() - last;
-        const bool prompt = m_promptPending;
-        m_promptPending = false;
         qint64 wait = kIdleTrimMinGapMs;
-        if (shouldPromptTrim(prompt, s.activeCalls))
+        if (shouldPromptTrim(m_promptPending, s.activeCalls)) {
+            m_promptPending = false;
             runTrim();
-        else if (shouldIdleTrim(s))
+        } else if (shouldIdleTrim(s)) {
             runTrim();
-        else if (const qint64 w = idleTrimWaitMs(s); w >= 0)
+        } else if (m_promptPending) {
+            wait = 1000;
+        } else if (const qint64 w = idleTrimWaitMs(s); w >= 0)
             wait = qMax<qint64>(w, 1000);
         m_timer.start(static_cast<int>(wait));
 #endif

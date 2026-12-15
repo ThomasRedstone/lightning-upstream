@@ -156,6 +156,12 @@ void MultiViewClientTest::reloadRetiresOnlyTheOtherViews()
              "the retained view keeps its subscription binding");
     QVERIFY2(reload.contains(QStringLiteral("Q_EMIT roomViewClosed(roomId)")),
              "a failed reload also retires the reloaded view");
+    const qsizetype eraseAt = reload.indexOf(
+        QStringLiteral("m_timelineTrackers.remove(oldRoom)"));
+    const qsizetype retireAt = reload.indexOf(
+        QStringLiteral("retireRoomTimelineMirror(oldRoom)"));
+    QVERIFY2(eraseAt >= 0 && retireAt > eraseAt,
+             "the other views' mirrors retire after their trackers go");
 }
 
 void MultiViewClientTest::reloadAndReuseReachTheIdentityRegistry()
