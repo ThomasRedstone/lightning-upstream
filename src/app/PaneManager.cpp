@@ -449,6 +449,10 @@ void PaneManager::rebuildVisibility()
                     entry.pane->readReceipts()->flushFullyReadMarker();
                     entry.pane->readReceipts()->setTimelineVisible(false);
                 }
+                if (entry.pane->thread() && entry.pane->thread()->active()) {
+                    entry.pane->thread()->close();
+                    entry.pane->advanceThreadComposerGeneration();
+                }
             } else
                 hideEntry(entry);
         }

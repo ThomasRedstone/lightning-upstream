@@ -1265,6 +1265,35 @@ private Q_SLOTS:
         QCOMPARE(pane->thread()->rootEventId(), root);
     }
 
+    void settingsHideClosesNonPrimaryPaneThread()
+    {
+        AppController app(AppController::MockBackend, false, inMemoryKeyring());
+        QVERIFY(signIn(app, kAlice));
+        app.setCurrentRoomId(kRoomA);
+        app.workspaces()->openInNewPane(kRoomB);
+        QTRY_COMPARE_WITH_TIMEOUT(app.panes()->rowCount(), 2, 3000);
+        auto *mock = app.findChild<MockMatrixClient *>();
+        QVERIFY(mock);
+        const QString root = firstThreadRoot(mock, kRoomB);
+        QVERIFY(!root.isEmpty());
+        ConversationPane *paneB = app.panes()->paneForRoom(kRoomB);
+        QVERIFY(paneB);
+        const QString threadId = MatrixClient::threadTimelineId(kRoomB, root);
+        QVERIFY(app.workspaces()->setThreadPanel(paneB->paneId(), root, true));
+        QTRY_COMPARE_WITH_TIMEOUT(paneB->thread()->rootEventId(), root, 3000);
+        QVERIFY(paneB->thread()->active());
+        QVERIFY(mock->openThreadViewsForTest().contains(threadId));
+
+        app.showSettings();
+        QVERIFY(!paneB->thread()->active());
+        QVERIFY(!mock->openThreadViewsForTest().contains(threadId));
+
+        QVERIFY(app.showMain());
+        QTRY_VERIFY_WITH_TIMEOUT(paneB->thread()->active(), 3000);
+        QCOMPARE(paneB->thread()->rootEventId(), root);
+        QVERIFY(mock->openThreadViewsForTest().contains(threadId));
+    }
+
     void membershipLossWhileSettingsShownStillClosesTimeline()
     {
         AppController app(AppController::MockBackend, false, inMemoryKeyring());
