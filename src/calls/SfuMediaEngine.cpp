@@ -6617,13 +6617,11 @@ SfuMediaEngine::JitterbufferChoice SfuMediaEngine::receiveJitterbuffer(
 {
     if (kind == QLatin1String("audio"))
         return {false, -1};
-    // LiveKit resends nothing within 100 ms (or two RTTs) of the original
-    // send, so a video jitterbuffer must wait past that plus the resend's RTT.
-    // The automatic retry interval follows a measured RTT, which late
-    // originals at join push to ~300 ms: one NACK per gap, inside that gate.
+    // LiveKit answers no resend within 100 ms of the send: floor the first
+    // NACK and the retry interval there, then let the measured RTT stretch them.
     if (kind == QLatin1String("video"))
-        return {true, kVideoJitterbufferMs, kVideoRtxRetryTimeoutMs,
-                kVideoRtxMaxRetries};
+        return {true, kVideoJitterbufferMs, -1, kVideoRtxMinDelayMs,
+                kVideoRtxMinRetryTimeoutMs, kVideoRtxMaxRetries};
     // An unsignalled ssrc: asking costs nothing, but its latency stays, since
     // it may be a voice.
     return {true, -1};
@@ -6659,12 +6657,13 @@ void SfuMediaEngine::onNewJitterbuffer(GstElement *rtpbin,
         && g_object_class_find_property(klass, "rtx-retry-timeout"))
         g_object_set(jitterbuffer, "rtx-retry-timeout", choice.retryTimeoutMs,
                      nullptr);
-    // Its automatic floor is the frame interval, which on a slow share would
-    // stretch the retries back past the retry period.
-    if (choice.retryTimeoutMs > 0
+    if (choice.minDelayMs > 0
+        && g_object_class_find_property(klass, "rtx-min-delay"))
+        g_object_set(jitterbuffer, "rtx-min-delay", choice.minDelayMs, nullptr);
+    if (choice.minRetryTimeoutMs > 0
         && g_object_class_find_property(klass, "rtx-min-retry-timeout"))
-        g_object_set(jitterbuffer, "rtx-min-retry-timeout", choice.retryTimeoutMs,
-                     nullptr);
+        g_object_set(jitterbuffer, "rtx-min-retry-timeout",
+                     choice.minRetryTimeoutMs, nullptr);
     if (choice.maxRetries > 0
         && g_object_class_find_property(klass, "rtx-max-retries"))
         g_object_set(jitterbuffer, "rtx-max-retries", choice.maxRetries, nullptr);
@@ -6673,6 +6672,8 @@ void SfuMediaEngine::onNewJitterbuffer(GstElement *rtpbin,
                        << "retransmission=" << choice.retransmit
                        << "latencyMs=" << choice.latencyMs
                        << "rtxRetryTimeoutMs=" << choice.retryTimeoutMs
+                       << "rtxMinDelayMs=" << choice.minDelayMs
+                       << "rtxMinRetryTimeoutMs=" << choice.minRetryTimeoutMs
                        << "rtxMaxRetries=" << choice.maxRetries;
 }
 
