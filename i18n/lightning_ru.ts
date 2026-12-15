@@ -40891,7 +40891,7 @@ Escape и несколько клавиш, которые использует �
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>Диалоги</translation>
     </message>

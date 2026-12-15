@@ -40730,7 +40730,7 @@ Les touches de mise en forme des messages ne s&apos;appliquent que lorsque la zo
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>Boîtes de dialogue</translation>
     </message>

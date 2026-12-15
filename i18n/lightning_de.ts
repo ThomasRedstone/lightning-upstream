@@ -40730,7 +40730,7 @@ Escape und einige Tasten, die Lightning selbst verwendet, sind reserviert. Eine 
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>Dialoge</translation>
     </message>

@@ -4717,6 +4717,119 @@ async fn await_event_cache_shrink(
     Some((before, false))
 }
 
+const HOLE_CHECK_PAGES: u32 = 3;
+const HOLE_CHECK_PAGE_SIZE: u32 = 50;
+const HOLE_REFILL_ATTEMPTS: u32 = 24;
+
+/// A shown window with a hole in it: the server lists a filter-shown event
+/// between two shown items that the event cache does not hold at all.
+async fn timeline_has_hole(room: &matrix_sdk::Room, shown: &[String]) -> bool {
+    use std::future::IntoFuture as _;
+    if shown.len() < 2 {
+        return false;
+    }
+    let Some(oldest) = shown.first() else { return false };
+    let shown_set: HashSet<String> = shown.iter().cloned().collect();
+    let rules = room.clone_info().room_version_rules_or_default();
+    let mut newest_first: Vec<crate::missingtrace::ServerEvent> = Vec::new();
+    let mut from: Option<String> = None;
+    let mut reached_oldest = false;
+    for _ in 0..HOLE_CHECK_PAGES {
+        let mut request = matrix_sdk::ruma::api::client::message::get_message_events::v3::Request::backward(room.room_id().to_owned());
+        request.from = from.clone();
+        request.limit = HOLE_CHECK_PAGE_SIZE.into();
+        let send = room
+            .client()
+            .send(request)
+            .with_request_config(
+                matrix_sdk::config::RequestConfig::new()
+                    .disable_retry()
+                    .timeout(std::time::Duration::from_secs(10)),
+            )
+            .into_future();
+        let Ok(response) = tokio::time::timeout(std::time::Duration::from_secs(10), send).await else {
+            return false;
+        };
+        let Ok(response) = response else { return false };
+        for raw in &response.chunk {
+            if let Some(event) = crate::missingtrace::event_from_json(raw.json(), &rules) {
+                if &event.event_id == oldest {
+                    reached_oldest = true;
+                }
+                newest_first.push(event);
+            }
+        }
+        match response.end {
+            Some(end) if !reached_oldest && !response.chunk.is_empty() => from = Some(end),
+            _ => break,
+        }
+    }
+    let Ok((cache, _handles)) = crate::sdk_room_cache(room).await else { return false };
+    for index in crate::missingtrace::sandwiched_missing(&newest_first, &shown_set) {
+        let server = &newest_first[index];
+        if crate::missingtrace::classify(server, None)
+            != crate::missingtrace::Missing::NotInRoomChunk
+        {
+            continue;
+        }
+        let Ok(id) = EventId::parse(&server.event_id) else { continue };
+        if cache.find_event(&id).await.ok().flatten().is_none() {
+            return true;
+        }
+    }
+    false
+}
+
+/// Heal a holed cache by clearing the room and back-paginating a continuous
+/// window back from the server, until the oldest previously shown event is
+/// back in the timeline (or its start is reached).
+async fn heal_open_room_hole(
+    registry: Arc<TimelineRegistry>,
+    room: matrix_sdk::Room,
+    room_id: String,
+    room_gen: u64,
+    lifecycle: u64,
+    timeline: Arc<Timeline>,
+    shown_oldest: String,
+    events: EventQueue,
+) {
+    let current = || registry.view_current(&room_id, room_gen, lifecycle);
+    if !current() {
+        return;
+    }
+    let client = room.client();
+    let Some(cache) = client.event_cache() else { return };
+    if cache.clear_room(room.room_id()).await.is_err() {
+        return;
+    }
+    enqueue(&events, json!({
+        "type": "rust_trace",
+        "line": format!(
+            "timeline-trace room={} hole healed by refetch",
+            crate::redact_matrix_id(&room_id)
+        ),
+    }));
+    for _ in 0..HOLE_REFILL_ATTEMPTS {
+        if !current() {
+            return;
+        }
+        match timeline.paginate_backwards(PAGINATION_BATCH).await {
+            Ok(true) => break,
+            Ok(false) => {}
+            Err(_) => return,
+        }
+        let items = timeline.items().await;
+        if items.iter().any(|item| {
+            item.as_event()
+                .and_then(|event| event.event_id())
+                .map(|id| id.to_string())
+                == Some(shown_oldest.clone())
+        }) {
+            break;
+        }
+    }
+}
+
 async fn open_room_task(
     registry: Arc<TimelineRegistry>,
     client: Client,
@@ -4803,6 +4916,28 @@ async fn open_room_task(
             events.clone(),
             move || trace_registry.view_current(&trace_room, room_gen, lifecycle),
         ));
+    }
+
+    {
+        let heal_registry = Arc::clone(&registry);
+        let heal_room = room.clone();
+        let heal_timeline = Arc::clone(&timeline);
+        let heal_events = events.clone();
+        let heal_room_id = room_id.clone();
+        let shown: Vec<String> = items
+            .iter()
+            .filter_map(|item| item.as_event()?.event_id().map(|id| id.to_string()))
+            .collect();
+        tokio::spawn(async move {
+            if timeline_has_hole(&heal_room, &shown).await {
+                let Some(oldest) = shown.first().cloned() else { return };
+                heal_open_room_hole(
+                    heal_registry, heal_room, heal_room_id, room_gen, lifecycle,
+                    heal_timeline, oldest, heal_events,
+                )
+                .await;
+            }
+        });
     }
 
     if std::env::var_os("LIGHTNING_SEND_TRACE").is_some() {

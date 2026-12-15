@@ -820,3 +820,107 @@ fn sending_one_message_touches_the_event_cache_store_few_times() {
         "one send grew this test's store dir by {dir_growth} bytes"
     );
 }
+
+async fn sync_window(
+    client: &Client,
+    events: Vec<serde_json::Value>,
+    pos: &str,
+    limited: bool,
+    prev_batch: Option<&str>,
+) {
+    let mut response = v5::Response::new(pos.to_owned());
+    let mut entry = v5::response::Room::default();
+    entry.timeline = events
+        .into_iter()
+        .map(|v| Raw::from_json_string(v.to_string()).unwrap())
+        .collect();
+    entry.limited = limited;
+    entry.prev_batch = prev_batch.map(str::to_owned);
+    response.rooms.insert(room_id!("!reads:localhost").to_owned(), entry);
+    client
+        .process_sliding_sync_test_helper(&response, &RequestedRequiredStates::default())
+        .await
+        .unwrap();
+}
+
+// The cache holds $m1/$m2, then a non-limited response lands $m4 over the
+// undelivered $m3, so the SDK drops that response's prev_batch and leaves a
+// hole with no gap to paginate from. Opening the room must heal it.
+#[test]
+fn a_message_skipped_by_a_nonlimited_sync_is_healed_when_the_room_opens() {
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let dir = scratch("hole");
+    let stats = Arc::new(Stats::default());
+    let alice = "@alice:localhost";
+    let (_server, client) = runtime.block_on(async {
+        let server = MatrixMockServer::new().await;
+        let client = counted_client(&server, &dir, Arc::clone(&stats)).await;
+        sync_window(
+            &client,
+            vec![message("$m1", alice, 1_000), message("$m2", alice, 2_000)],
+            "s1",
+            false,
+            Some("p0"),
+        )
+        .await;
+        sync_window(&client, vec![message("$m4", alice, 4_000)], "s2", false, Some("p2"))
+            .await;
+        let room = client.get_room(room_id!("!reads:localhost")).unwrap();
+        let (cache, _handles) = crate::sdk_room_cache(&room).await.unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while cache.find_event(&EventId::parse("$m4").unwrap()).await.unwrap().is_none() {
+            assert!(Instant::now() < deadline, "$m4 never reached the cache");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert!(
+            cache.find_event(&EventId::parse("$m3").unwrap()).await.unwrap().is_none(),
+            "the hole must start empty"
+        );
+        server
+            .mock_room_messages()
+            .ok(messages_page(
+                vec![
+                    message("$m4", alice, 4_000),
+                    message("$m3", alice, 3_000),
+                    message("$m2", alice, 2_000),
+                    message("$m1", alice, 1_000),
+                ],
+                None,
+            ))
+            .mount()
+            .await;
+        (server, client)
+    });
+    let events: EventQueue = Arc::new(Mutex::new(VecDeque::new()));
+    let registry = Arc::new(TimelineRegistry::new(Arc::clone(&events)));
+    registry.open_room(&runtime, client, ROOM.to_owned());
+    let healed = runtime.block_on(async {
+        wait_for(&events, "timeline_reset").await;
+        let timeline = {
+            let views = registry.views.lock().unwrap();
+            views
+                .get(ROOM)
+                .and_then(|view| view.timeline.clone())
+                .expect("the open timeline")
+        };
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            let ids: Vec<String> = timeline
+                .items()
+                .await
+                .iter()
+                .filter_map(|item| item.as_event()?.event_id().map(|id| id.to_string()))
+                .collect();
+            if ids.iter().any(|id| id == "$m3") {
+                return ids;
+            }
+            assert!(Instant::now() < deadline, "the skipped message never appeared: {ids:?}");
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        healed.contains(&"$m1".to_owned()) && healed.contains(&"$m4".to_owned()),
+        "the healed window lost its edges: {healed:?}"
+    );
+}

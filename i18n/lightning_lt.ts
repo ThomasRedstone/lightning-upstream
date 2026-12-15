@@ -40891,7 +40891,7 @@ Escape ir keli klavi≈°ai, kuriuos naudoja pati Lightning, yra rezervuoti. Klavi≈
 <context>
     <name>ShortcutRegistry</name>
     <message>
-        <location filename="../src/app/ShortcutRegistry.cpp" line="+515"/>
+        <location filename="../src/app/ShortcutRegistry.cpp" line="+551"/>
         <source>Dialogs</source>
         <translation>Dialogai</translation>
     </message>

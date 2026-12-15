@@ -4186,9 +4186,18 @@ true,-1, fds[0]);
         QCOMPARE(disagreements, 0);
     }
 
+    void ourPayloaderEmitsTheDescriptorLibwebrtcExpects_data()
+    {
+        QTest::addColumn<int>("seed");
+        QTest::newRow("random seed") << -1;
+        QTest::newRow("wrap at 32767") << 0x7ffe;
+    }
+
     void ourPayloaderEmitsTheDescriptorLibwebrtcExpects()
     {
+        QFETCH(int, seed);
         lightning::rtp::registerVp8Payloader();
+        lightning::rtp::setNextVp8PictureIdForTest(seed);
         const QString desc =
             QStringLiteral("videotestsrc num-buffers=6 is-live=false "
                            "! video/x-raw,width=320,height=240,framerate=15/1 "
@@ -4202,8 +4211,10 @@ true,-1, fds[0]);
         if (error) {
             const QString why = QString::fromUtf8(error->message);
             g_error_free(error);
+            lightning::rtp::setNextVp8PictureIdForTest(-1);
             QSKIP(qPrintable(QStringLiteral("no vp8 encoder: %1").arg(why)));
         }
+        lightning::rtp::setNextVp8PictureIdForTest(-1);
         QVERIFY(pipeline);
         gst_element_set_state(pipeline, GST_STATE_PLAYING);
         GstElement *sink = gst_bin_get_by_name(GST_BIN(pipeline), "pkts");
@@ -4213,6 +4224,7 @@ true,-1, fds[0]);
         int starts = 0;
         int markers = 0;
         QSet<int> pictureIds;
+        QList<int> framePictureIds;
         QList<quint32> frameTimestamps;
         quint32 lastTimestamp = 0;
         bool haveTimestamp = false;
@@ -4233,9 +4245,11 @@ true,-1, fds[0]);
                 QVERIFY2((p[0] & 0x80) != 0, "the X (extended) bit is not set");
                 QVERIFY2((p[1] & 0x80) != 0, "the I (picture id) bit is not set");
                 QVERIFY2((p[2] & 0x80) != 0, "the picture id is not 15-bit (M)");
-                pictureIds.insert(((p[2] & 0x7f) << 8) | p[3]);
+                const int pictureId = ((p[2] & 0x7f) << 8) | p[3];
+                pictureIds.insert(pictureId);
                 if ((p[0] & 0x10) != 0) {
                     ++starts;
+                    framePictureIds.append(pictureId);
                     frameTimestamps.append(gst_rtp_buffer_get_timestamp(&rtp));
                 }
                 const quint32 ts = gst_rtp_buffer_get_timestamp(&rtp);
@@ -4257,8 +4271,20 @@ true,-1, fds[0]);
         QVERIFY2(packets >= 6, qPrintable(QStringLiteral(
                      "only %1 packets were produced").arg(packets)));
         QCOMPARE(starts, markers);
-        QVERIFY2(!pictureIds.contains(0),
-                 "the picture id sequence started at 0");
+        QVERIFY2(framePictureIds.size() >= 3,
+                 "too few frames to judge the picture ids");
+        if (seed >= 0) {
+            QCOMPARE(framePictureIds.at(0), seed);
+            QCOMPARE(framePictureIds.at(1), 0x7fff);
+            QCOMPARE(framePictureIds.at(2), 0);
+        } else {
+            QVERIFY2(framePictureIds.at(0) != 0,
+                     "the picture id sequence started at 0");
+        }
+        for (int i = 1; i < framePictureIds.size(); ++i) {
+            QCOMPARE(framePictureIds.at(i),
+                     (framePictureIds.at(i - 1) + 1) & 0x7fff);
+        }
         QVERIFY2(pictureIds.size() == starts,
                  qPrintable(QStringLiteral("%1 frames carried %2 distinct "
                                            "picture ids")
