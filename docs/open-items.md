@@ -133,11 +133,13 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 
 A 429 with `retry_after_ms` on password login or the OAuth token exchange now shows "The server is limiting sign-ins; retrying in N s" with a live countdown and Cancel, waits the server's hint, and retries (also through the configured proxy); Cancel stops the wait for good.
 
+## 2026-12-15 — FIXED: resend requests on a received share with no loss
+
+Video jitterbuffers now floor the first NACK and the retry interval at 100 ms and otherwise follow the measured RTT; a packet 60 ms late draws no request, a lost one still does.
+
 ## 2026-11-21 — OPEN from the 0.10.7 package and real-server tests
 
-- Resend requests are sent with no loss: a received share logs `rtx` climbing with `rtxOk=0` and duplicates arriving (Linux and Windows receivers), ~30/s. Likely the pinned 40 ms retry firing on late-but-not-lost packets. Upstream NACK load and a misleading "Resend requests" count; not a media fault.
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
-- The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
 - The per-user MSI registers its Add/Remove entry under HKLM.
 - The AppImage bundles only libgstvpx: `LIGHTNING_SHARE_ENCODER=hardware` cannot pick nvh264enc/VA there.
 - Toast click routing on Windows not re-tested (the rig runner runs elevated); last live PASS 2026-09-12.
@@ -4685,3 +4687,7 @@ it. FIXED is a source fact: unless an entry says otherwise, **Live: NOT TESTED**
   tone rig, so the cause is inferred from the fix. The same commit closed the two
   older follow-ups (a refused `join()` during a call now keeps that call;
   `m_deliveredKeyIndex` resets per call). Live: NOT TESTED.
+- **FIXED — the sender's own room-list preview of a captioned image showed the
+  filename.** Per MSC2530 a body differing from the filename is the caption;
+  `EventPreview::summaryToken` now previews it for image/video/audio/file, as
+  the Rust latest-event preview already did. Live: NOT TESTED.

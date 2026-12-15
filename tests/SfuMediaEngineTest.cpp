@@ -9431,19 +9431,29 @@ true);
         const auto video = SfuMediaEngine::receiveJitterbuffer(QStringLiteral("video"));
         QVERIFY(video.retransmit);
         QVERIFY(video.latencyMs > 100 + 100);
-        // LiveKit ignores a NACK within 100 ms of the send: retries must
-        // keep coming, several of them past that, inside the latency.
-        QVERIFY(video.retryTimeoutMs > 0 && video.retryTimeoutMs < 100);
+        // LiveKit ignores a NACK within 100 ms of the send: the first NACK
+        // and each retry wait at least that long, then follow the measured
+        // RTT instead of a pinned interval.
+        QCOMPARE(video.retryTimeoutMs, -1);
+        QCOMPARE(video.minDelayMs, SfuMediaEngine::kVideoRtxMinDelayMs);
+        QCOMPARE(video.minRetryTimeoutMs,
+                 SfuMediaEngine::kVideoRtxMinRetryTimeoutMs);
+        QVERIFY(video.minDelayMs >= 100);
+        QVERIFY(video.minRetryTimeoutMs >= 100);
+        QVERIFY(video.minDelayMs < video.latencyMs);
         QVERIFY(video.maxRetries > 0);
-        QVERIFY(video.retryTimeoutMs * video.maxRetries > 100 + 100);
-        QVERIFY(video.retryTimeoutMs * video.maxRetries < video.latencyMs);
         const auto audio = SfuMediaEngine::receiveJitterbuffer(QStringLiteral("audio"));
         QVERIFY(!audio.retransmit);
         QCOMPARE(audio.latencyMs, -1);
         QCOMPARE(audio.retryTimeoutMs, -1);
+        QCOMPARE(audio.minDelayMs, -1);
+        QCOMPARE(audio.minRetryTimeoutMs, -1);
         const auto unknown = SfuMediaEngine::receiveJitterbuffer(QString());
         QVERIFY(unknown.retransmit);
         QCOMPARE(unknown.latencyMs, -1);
+        QCOMPARE(unknown.retryTimeoutMs, -1);
+        QCOMPARE(unknown.minDelayMs, -1);
+        QCOMPARE(unknown.minRetryTimeoutMs, -1);
     }
 
     void aVideoJitterbufferRetransmitsWhenAnAudioSectionFollowsIt()
@@ -9459,13 +9469,14 @@ true);
         QVERIFY(!answerTo(engine, videoThenAudioOffer()).isEmpty());
         GstElement *rtpbin = gst_bin_get_by_name(GST_BIN(engine.m_subscriber.webrtc), "rtpbin");
         QVERIFY(rtpbin);
-        struct Want { guint ssrc; bool retransmit; guint latency; gint retryTimeout; gint maxRetries; };
-        const gint videoRetry = SfuMediaEngine::kVideoRtxRetryTimeoutMs;
+        struct Want { guint ssrc; bool retransmit; guint latency; gint retryTimeout; guint minDelay; gint minRetryTimeout; gint maxRetries; };
+        const gint videoMinDelay = SfuMediaEngine::kVideoRtxMinDelayMs;
+        const gint videoMinRetry = SfuMediaEngine::kVideoRtxMinRetryTimeoutMs;
         const gint videoMax = SfuMediaEngine::kVideoRtxMaxRetries;
-        const QList<Want> wants{{2000, true, SfuMediaEngine::kVideoJitterbufferMs, videoRetry, videoMax},
-                                {3000, true, SfuMediaEngine::kVideoJitterbufferMs, videoRetry, videoMax},
-                                {1000, false, 100, -1, -1}, {4000, false, 100, -1, -1},
-                                {7777, true, 100, -1, -1}};
+        const QList<Want> wants{{2000, true, SfuMediaEngine::kVideoJitterbufferMs, -1, videoMinDelay, videoMinRetry, videoMax},
+                                {3000, true, SfuMediaEngine::kVideoJitterbufferMs, -1, videoMinDelay, videoMinRetry, videoMax},
+                                {1000, false, 100, -1, 0, -1, -1}, {4000, false, 100, -1, 0, -1, -1},
+                                {7777, true, 100, -1, 0, -1, -1}};
         for (const Want &want : wants) {
             GstElement *jitterbuffer = gst_element_factory_make("rtpjitterbuffer", nullptr);
             QVERIFY(jitterbuffer);
@@ -9477,19 +9488,129 @@ true);
             gint retryTimeout = 0;
             gint maxRetries = 0;
             gint minRetryTimeout = 0;
+            guint minDelay = 0;
             g_object_get(jitterbuffer, "do-retransmission", &retransmit,
                          "latency", &latency, "rtx-retry-timeout", &retryTimeout,
+                         "rtx-min-delay", &minDelay,
                          "rtx-min-retry-timeout", &minRetryTimeout,
                          "rtx-max-retries", &maxRetries, nullptr);
             gst_object_unref(jitterbuffer);
-            QVERIFY2(minRetryTimeout == want.retryTimeout, qPrintable(QString::number(want.ssrc)));
+            QVERIFY2(minRetryTimeout == want.minRetryTimeout, qPrintable(QString::number(want.ssrc)));
             QVERIFY2(retryTimeout == want.retryTimeout, qPrintable(QString::number(want.ssrc)));
+            QVERIFY2(minDelay == want.minDelay, qPrintable(QString::number(want.ssrc)));
             QVERIFY2(maxRetries == want.maxRetries, qPrintable(QString::number(want.ssrc)));
             QVERIFY2(bool(retransmit) == want.retransmit, qPrintable(QString::number(want.ssrc)));
             QVERIFY2(latency == want.latency, qPrintable(QString::number(want.ssrc)));
         }
         gst_object_unref(rtpbin);
         engine.stop();
+    }
+
+    void aLatePacketDrawsNoResendButALostOneDoes_data()
+    {
+        QTest::addColumn<bool>("lost");
+        QTest::newRow("reordered") << false;
+        QTest::newRow("lost") << true;
+    }
+
+    void aLatePacketDrawsNoResendButALostOneDoes()
+    {
+        QFETCH(bool, lost);
+        if (!gst_init_check(nullptr, nullptr, nullptr))
+            QSKIP("no GStreamer");
+        const auto restore = qScopeGuard(
+            [] { qunsetenv("LIGHTNING_RECEIVE_VIDEO_CODEC"); });
+        qputenv("LIGHTNING_RECEIVE_VIDEO_CODEC", "vp8");
+        SfuMediaEngine engine;
+        engine.setTestSourceMode(true);
+        engine.start();
+        QVERIFY(!answerTo(engine, videoThenAudioOffer()).isEmpty());
+        GstElement *rtpbin = gst_bin_get_by_name(GST_BIN(engine.m_subscriber.webrtc), "rtpbin");
+        QVERIFY(rtpbin);
+        GstElement *jitterbuffer = gst_element_factory_make("rtpjitterbuffer", nullptr);
+        QVERIFY(jitterbuffer);
+        gst_object_ref_sink(jitterbuffer);
+        g_signal_emit_by_name(rtpbin, "new-jitterbuffer", jitterbuffer, 0u, 2000u);
+        gst_object_unref(rtpbin);
+
+        GstElement *pipeline = gst_pipeline_new(nullptr);
+        GstElement *src = gst_element_factory_make("appsrc", nullptr);
+        GstElement *sink = gst_element_factory_make("fakesink", nullptr);
+        QVERIFY(pipeline && src && sink);
+        g_object_set(sink, "sync", FALSE, "async", FALSE, nullptr);
+        GstCaps *caps = gst_caps_from_string(
+            "application/x-rtp,media=video,encoding-name=VP8,clock-rate=90000,"
+            "payload=96");
+        g_object_set(src, "format", GST_FORMAT_TIME, "is-live", TRUE,
+                     "caps", caps, nullptr);
+        gst_caps_unref(caps);
+        gst_bin_add_many(GST_BIN(pipeline), src, jitterbuffer, sink, nullptr);
+        gst_object_unref(jitterbuffer);
+        QVERIFY(gst_element_link_many(src, jitterbuffer, sink, nullptr));
+
+        const auto rtxCount = [&jitterbuffer] {
+            GstStructure *stats = nullptr;
+            guint64 count = 0;
+            g_object_get(jitterbuffer, "stats", &stats, nullptr);
+            if (stats) {
+                gst_structure_get_uint64(stats, "rtx-count", &count);
+                gst_structure_free(stats);
+            }
+            return count;
+        };
+
+        QVERIFY(gst_element_set_state(pipeline, GST_STATE_PLAYING)
+                != GST_STATE_CHANGE_FAILURE);
+
+        const auto push = [&src](guint16 seq, guint32 timestamp) {
+            GstBuffer *packet = gst_rtp_buffer_new_allocate(8, 0, 0);
+            GstRTPBuffer rtp = GST_RTP_BUFFER_INIT;
+            if (!gst_rtp_buffer_map(packet, GST_MAP_WRITE, &rtp)) {
+                gst_buffer_unref(packet);
+                return;
+            }
+            gst_rtp_buffer_set_payload_type(&rtp, 96);
+            gst_rtp_buffer_set_seq(&rtp, seq);
+            gst_rtp_buffer_set_timestamp(&rtp, timestamp);
+            gst_rtp_buffer_set_ssrc(&rtp, 2000);
+            memset(gst_rtp_buffer_get_payload(&rtp), 0, 8);
+            gst_rtp_buffer_unmap(&rtp);
+            gst_app_src_push_buffer(GST_APP_SRC(src), packet);
+        };
+
+        // Seq 102 is 60 ms late in the reordered run, absent in the lost one.
+        push(100, 0);
+        QTest::qWait(20);
+        push(101, 1800);
+        QTest::qWait(20);
+        push(103, 5400);
+        QTest::qWait(20);
+        push(104, 7200);
+        QTest::qWait(20);
+        push(105, 9000);
+        if (!lost) {
+            QTest::qWait(20);
+            push(102, 3600);
+        }
+        for (guint16 seq = 106; seq <= 112; ++seq) {
+            QTest::qWait(20);
+            push(seq, 1800u * (seq - 100));
+        }
+
+        if (lost) {
+            const bool asked = QTest::qWaitFor([&] { return rtxCount() > 0; }, 3000);
+            const quint64 requests = rtxCount();
+            gst_element_set_state(pipeline, GST_STATE_NULL);
+            gst_object_unref(pipeline);
+            engine.stop();
+            QVERIFY2(asked && requests > 0, "a lost packet drew no resend request");
+            return;
+        }
+        const quint64 requests = rtxCount();
+        gst_element_set_state(pipeline, GST_STATE_NULL);
+        gst_object_unref(pipeline);
+        engine.stop();
+        QCOMPARE(requests, quint64(0));
     }
 
     void aPublishedCameraOffersRetransmission()

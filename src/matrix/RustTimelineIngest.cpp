@@ -148,8 +148,16 @@ TimelineEvent syncEventFromPayload(const QJsonObject &obj, const QString &roomId
     const TimelineEvent::Type type =
         rowTypeForMsgtype(obj.value(QStringLiteral("msgtype")).toString());
     e.type = type == TimelineEvent::Unknown ? TimelineEvent::TextMessage : type;
-    e.mediaFilename =
-        boundedFilename(obj.value(QStringLiteral("media_filename")).toString());
+    const QString rawFilename =
+        obj.value(QStringLiteral("media_filename")).toString();
+    e.mediaFilename = boundedFilename(rawFilename);
+    if (e.mediaFilename.size() != rawFilename.size()
+        && e.body.trimmed().compare(rawFilename.trimmed(), Qt::CaseInsensitive) == 0)
+        e.body = e.mediaFilename;
+    e.mediaSpoiler = obj.value(QStringLiteral("media_spoiler")).toBool(false);
+    if (e.mediaSpoiler)
+        e.mediaSpoilerReason =
+            obj.value(QStringLiteral("media_spoiler_reason")).toString();
     e.mediaIsVoice = obj.value(QStringLiteral("media_voice")).toBool(false);
     if (e.type == TimelineEvent::Poll)
         e.pollQuestion = obj.value(QStringLiteral("poll_question")).toString();
