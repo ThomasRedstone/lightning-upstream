@@ -5063,7 +5063,7 @@ EXIF orientation: %4</source>
 <context>
     <name>CallDeviceController</name>
     <message>
-        <location filename="../src/calls/CallDeviceController.cpp" line="+391"/>
+        <location filename="../src/calls/CallDeviceController.cpp" line="+530"/>
         <source>Your desktop picks the camera, and access was denied. Your camera is off.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5116,7 +5116,7 @@ EXIF orientation: %4</source>
 <context>
     <name>CallDeviceMenu</name>
     <message>
-        <location filename="../qml/CallDeviceMenu.qml" line="+75"/>
+        <location filename="../qml/CallDeviceMenu.qml" line="+103"/>
         <source>Output device</source>
         <translation>Устройство вывода</translation>
     </message>
@@ -5131,18 +5131,18 @@ EXIF orientation: %4</source>
         <translation>Микрофон</translation>
     </message>
     <message>
-        <location line="-41"/>
-        <location line="+46"/>
+        <location line="-69"/>
+        <location line="+74"/>
         <source>System default</source>
         <translation>Системная по умолчанию</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-68"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+72"/>
         <location line="+25"/>
         <source>(in use)</source>
         <translation type="unfinished"></translation>
@@ -5178,7 +5178,7 @@ EXIF orientation: %4</source>
         <translation>Использовать только этот микрофон в этом сеансе</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Waiting for your chosen microphone. Choose another input to speak.</source>
         <translation>Ожидание выбранного микрофона. Чтобы говорить, выберите другой вход.</translation>
     </message>
@@ -5188,7 +5188,7 @@ EXIF orientation: %4</source>
         <translation>Выбранный вами микрофон не подключен</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Your chosen microphone could not be opened. Choose another input to speak.</source>
         <translation>Не удалось открыть выбранный микрофон. Чтобы говорить, выберите другой вход.</translation>
     </message>
@@ -5198,7 +5198,7 @@ EXIF orientation: %4</source>
         <translation>Не удалось открыть выбранный микрофон. В звонке используется системный по умолчанию.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Your chosen camera isn&apos;t connected</source>
         <translation>Выбранная камера не подключена</translation>
     </message>
@@ -5208,7 +5208,7 @@ EXIF orientation: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+31"/>
         <source>Input level</source>
         <translation>Уровень входного сигнала</translation>
     </message>
@@ -5302,28 +5302,33 @@ EXIF orientation: %4</source>
 <context>
     <name>CallDeviceSettings</name>
     <message>
-        <location filename="../qml/CallDeviceSettings.qml" line="+82"/>
+        <location filename="../qml/CallDeviceSettings.qml" line="+83"/>
         <source>Chosen camera not connected</source>
         <translation>Выбранная камера не подключена</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Chosen microphone not connected</source>
         <translation>Выбранный микрофон не подключён</translation>
     </message>
     <message>
-        <location line="-63"/>
-        <location line="+66"/>
+        <location line="-66"/>
+        <location line="+69"/>
         <source>System default</source>
         <translation>Системная по умолчанию</translation>
     </message>
     <message>
-        <location line="-60"/>
+        <location line="-63"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+59"/>
+        <source>Chosen output not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>(default)</source>
         <translation>(по умолчанию)</translation>
     </message>
@@ -5460,7 +5465,7 @@ EXIF orientation: %4</source>
         <translation>Устройство вывода</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Your chosen output device isn&apos;t connected. Calls use the system default until it&apos;s back.</source>
         <translation type="unfinished"></translation>
     </message>

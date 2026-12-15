@@ -5040,7 +5040,7 @@ EXIF ओरिएंटेशन: %4</translation>
 <context>
     <name>CallDeviceController</name>
     <message>
-        <location filename="../src/calls/CallDeviceController.cpp" line="+391"/>
+        <location filename="../src/calls/CallDeviceController.cpp" line="+530"/>
         <source>Your desktop picks the camera, and access was denied. Your camera is off.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5093,7 +5093,7 @@ EXIF ओरिएंटेशन: %4</translation>
 <context>
     <name>CallDeviceMenu</name>
     <message>
-        <location filename="../qml/CallDeviceMenu.qml" line="+75"/>
+        <location filename="../qml/CallDeviceMenu.qml" line="+103"/>
         <source>Output device</source>
         <translation>आउटपुट डिवाइस</translation>
     </message>
@@ -5108,18 +5108,18 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>माइक्रोफ़ोन</translation>
     </message>
     <message>
-        <location line="-41"/>
-        <location line="+46"/>
+        <location line="-69"/>
+        <location line="+74"/>
         <source>System default</source>
         <translation>सिस्टम डिफ़ॉल्ट</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-68"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+72"/>
         <location line="+25"/>
         <source>(in use)</source>
         <translation type="unfinished"></translation>
@@ -5155,7 +5155,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>इस सत्र के लिए केवल इसी माइक्रोफ़ोन का उपयोग करें</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Waiting for your chosen microphone. Choose another input to speak.</source>
         <translation>आपके चुने गए माइक्रोफ़ोन की प्रतीक्षा की जा रही है। बोलने के लिए कोई दूसरा इनपुट चुनें।</translation>
     </message>
@@ -5165,7 +5165,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>आपका चुना हुआ माइक्रोफ़ोन कनेक्ट नहीं है</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Your chosen microphone could not be opened. Choose another input to speak.</source>
         <translation>आपका चुना गया माइक्रोफ़ोन खोला नहीं जा सका। बोलने के लिए कोई दूसरा इनपुट चुनें।</translation>
     </message>
@@ -5175,7 +5175,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>आपका चुना हुआ माइक्रोफ़ोन नहीं खुल सका। कॉल सिस्टम का डिफ़ॉल्ट उपयोग कर रही है।</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Your chosen camera isn&apos;t connected</source>
         <translation>आपका चुना हुआ कैमरा कनेक्ट नहीं है</translation>
     </message>
@@ -5185,7 +5185,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+31"/>
         <source>Input level</source>
         <translation>इनपुट स्तर</translation>
     </message>
@@ -5279,28 +5279,33 @@ EXIF ओरिएंटेशन: %4</translation>
 <context>
     <name>CallDeviceSettings</name>
     <message>
-        <location filename="../qml/CallDeviceSettings.qml" line="+82"/>
+        <location filename="../qml/CallDeviceSettings.qml" line="+83"/>
         <source>Chosen camera not connected</source>
         <translation>चुना हुआ कैमरा कनेक्ट नहीं है</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Chosen microphone not connected</source>
         <translation>चुना गया माइक्रोफ़ोन कनेक्ट नहीं है</translation>
     </message>
     <message>
-        <location line="-63"/>
-        <location line="+66"/>
+        <location line="-66"/>
+        <location line="+69"/>
         <source>System default</source>
         <translation>सिस्टम डिफ़ॉल्ट</translation>
     </message>
     <message>
-        <location line="-60"/>
+        <location line="-63"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+59"/>
+        <source>Chosen output not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>(default)</source>
         <translation>(डिफ़ॉल्ट)</translation>
     </message>
@@ -5437,7 +5442,7 @@ EXIF ओरिएंटेशन: %4</translation>
         <translation>आउटपुट डिवाइस</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Your chosen output device isn&apos;t connected. Calls use the system default until it&apos;s back.</source>
         <translation type="unfinished"></translation>
     </message>
