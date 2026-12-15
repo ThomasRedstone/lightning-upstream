@@ -5040,7 +5040,7 @@ Orientation EXIF : %4</translation>
 <context>
     <name>CallDeviceController</name>
     <message>
-        <location filename="../src/calls/CallDeviceController.cpp" line="+391"/>
+        <location filename="../src/calls/CallDeviceController.cpp" line="+530"/>
         <source>Your desktop picks the camera, and access was denied. Your camera is off.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5093,7 +5093,7 @@ Orientation EXIF : %4</translation>
 <context>
     <name>CallDeviceMenu</name>
     <message>
-        <location filename="../qml/CallDeviceMenu.qml" line="+75"/>
+        <location filename="../qml/CallDeviceMenu.qml" line="+103"/>
         <source>Output device</source>
         <translation>Périphérique de sortie</translation>
     </message>
@@ -5108,18 +5108,18 @@ Orientation EXIF : %4</translation>
         <translation>Micro</translation>
     </message>
     <message>
-        <location line="-41"/>
-        <location line="+46"/>
+        <location line="-69"/>
+        <location line="+74"/>
         <source>System default</source>
         <translation>Valeur par défaut du système</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-68"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+72"/>
         <location line="+25"/>
         <source>(in use)</source>
         <translation type="unfinished"></translation>
@@ -5155,7 +5155,7 @@ Orientation EXIF : %4</translation>
         <translation>Utiliser uniquement ce microphone pour cette session</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Waiting for your chosen microphone. Choose another input to speak.</source>
         <translation>En attente du microphone choisi. Choisissez une autre entrée pour parler.</translation>
     </message>
@@ -5165,7 +5165,7 @@ Orientation EXIF : %4</translation>
         <translation>Le microphone que vous avez choisi n&apos;est pas connecté</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Your chosen microphone could not be opened. Choose another input to speak.</source>
         <translation>Le microphone choisi n’a pas pu être ouvert. Choisissez une autre entrée pour parler.</translation>
     </message>
@@ -5175,7 +5175,7 @@ Orientation EXIF : %4</translation>
         <translation>Le micro choisi n’a pas pu être ouvert. L’appel utilise celui du système par défaut.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Your chosen camera isn&apos;t connected</source>
         <translation>La caméra choisie n&apos;est pas connectée</translation>
     </message>
@@ -5185,7 +5185,7 @@ Orientation EXIF : %4</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+31"/>
         <source>Input level</source>
         <translation>Niveau d&apos;entrée</translation>
     </message>
@@ -5279,28 +5279,33 @@ Orientation EXIF : %4</translation>
 <context>
     <name>CallDeviceSettings</name>
     <message>
-        <location filename="../qml/CallDeviceSettings.qml" line="+82"/>
+        <location filename="../qml/CallDeviceSettings.qml" line="+83"/>
         <source>Chosen camera not connected</source>
         <translation>Caméra choisie non connectée</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Chosen microphone not connected</source>
         <translation>Microphone choisi non connecté</translation>
     </message>
     <message>
-        <location line="-63"/>
-        <location line="+66"/>
+        <location line="-66"/>
+        <location line="+69"/>
         <source>System default</source>
         <translation>Valeur par défaut du système</translation>
     </message>
     <message>
-        <location line="-60"/>
+        <location line="-63"/>
         <source>The chosen camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+59"/>
+        <source>Chosen output not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>(default)</source>
         <translation>(par défaut)</translation>
     </message>
@@ -5437,7 +5442,7 @@ Orientation EXIF : %4</translation>
         <translation>Périphérique de sortie</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Your chosen output device isn&apos;t connected. Calls use the system default until it&apos;s back.</source>
         <translation type="unfinished"></translation>
     </message>
