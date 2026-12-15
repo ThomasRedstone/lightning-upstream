@@ -16593,16 +16593,27 @@ ApplicationWindow {
             [&] { return search->hasActiveFocus(); }, 2000));
 
         int reachedAt = -1;
+        QString chain;
         for (int tab = 1; tab <= 25; ++tab) {
             QTest::keyClick(window, Qt::Key_Tab);
             QCoreApplication::processEvents();
+            QQuickItem *focused = window->activeFocusItem();
+            chain += QStringLiteral(" %1:%2/%3")
+                         .arg(tab)
+                         .arg(focused ? focused->metaObject()->className()
+                                      : QStringLiteral("null"),
+                              focused ? focused->objectName()
+                                      : QString());
             if (grid->hasActiveFocus()) {
                 reachedAt = tab;
                 break;
             }
         }
         QVERIFY2(reachedAt > 0,
-                 "Tab from the media search field never reached the grid");
+                 qPrintable(QStringLiteral(
+                     "Tab from the media search field never reached the "
+                     "grid; focus chain:%1")
+                                .arg(chain)));
 
         QTRY_VERIFY_WITH_TIMEOUT(
             grid->property("currentItem")
@@ -16640,6 +16651,9 @@ ApplicationWindow {
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 1, kSignalTimeoutMs);
         QCOMPARE(opened.at(0).at(1).toInt(), atEnter);
+        QTest::keyClick(window, Qt::Key_Space);
+        QTRY_VERIFY_WITH_TIMEOUT(opened.count() >= 2, kSignalTimeoutMs);
+        QCOMPARE(opened.at(1).at(1).toInt(), atEnter);
     }
 };
 
