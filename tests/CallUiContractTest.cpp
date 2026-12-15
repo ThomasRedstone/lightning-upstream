@@ -4513,8 +4513,8 @@ ApplicationWindow {
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
         QTRY_VERIFY2_WITH_TIMEOUT(
-            accept->hasActiveFocus(), 3000,
-            "activating the window must land focus on Accept");
+            accept->hasActiveFocus(),
+            "activating the window must land focus on Accept", 3000);
         QVERIFY2(accept->property("visualFocus").toBool(),
                  "Accept must show its focus ring once the window is active");
         QTest::keyClick(window, Qt::Key_Return);
