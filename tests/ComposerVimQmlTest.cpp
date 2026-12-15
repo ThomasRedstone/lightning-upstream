@@ -263,7 +263,7 @@ private Q_SLOTS:
         QVERIFY(vim()->normal());
         QCOMPARE(cursor(), 2);
         const auto sendRu = [this](int key, quint32 scan) {
-            const QString text(QChar(ushort(key)));
+            const QString text = QChar(ushort(key));
             QKeyEvent override(QEvent::ShortcutOverride, key, Qt::NoModifier, scan,
                                quint32(key), 0, text);
             QCoreApplication::sendEvent(m_window, &override);
