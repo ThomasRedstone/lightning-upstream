@@ -147,6 +147,58 @@ private Q_SLOTS:
                      qPrintable(QStringLiteral("uncaptioned %1 lost its name")
                                     .arg(c.filename)));
         }
+
+        const QString longName = QString(166, QLatin1Char('a'))
+            + QStringLiteral(".pdf");
+        TimelineEvent file;
+        file.type = TimelineEvent::File;
+        file.body = longName;
+        file.mediaFilename = longName;
+        QCOMPARE(oneLineSummary(file),
+                 QStringLiteral("File: ") + longName.left(119)
+                     + QChar(0x2026));
+    }
+
+    void aSpoilerMediaPreviewsOnlyItsKind()
+    {
+        const struct {
+            TimelineEvent::Type type;
+            QString filename;
+            QString kind;
+        } cases[] = {
+            { TimelineEvent::Image, QStringLiteral("photo.png"),
+              QStringLiteral("Image") },
+            { TimelineEvent::Video, QStringLiteral("clip.mp4"),
+              QStringLiteral("Video") },
+            { TimelineEvent::Audio, QStringLiteral("song.ogg"),
+              QStringLiteral("Audio") },
+            { TimelineEvent::File, QStringLiteral("report.pdf"),
+              QStringLiteral("File") },
+        };
+        for (const auto &c : cases) {
+            TimelineEvent e;
+            e.type = c.type;
+            e.body = QStringLiteral("hidden caption");
+            e.mediaFilename = c.filename;
+            e.mediaSpoiler = true;
+            QCOMPARE(oneLineSummary(e), c.kind);
+        }
+
+        TimelineEvent gif;
+        gif.type = TimelineEvent::Image;
+        gif.body = QStringLiteral("hidden caption");
+        gif.mediaFilename = QStringLiteral("dance.gif");
+        gif.mediaMimetype = QStringLiteral("image/gif");
+        gif.mediaSpoiler = true;
+        QCOMPARE(oneLineSummary(gif), QStringLiteral("Image"));
+
+        TimelineEvent voice;
+        voice.type = TimelineEvent::Audio;
+        voice.body = QStringLiteral("hidden caption");
+        voice.mediaFilename = QStringLiteral("note.ogg");
+        voice.mediaIsVoice = true;
+        voice.mediaSpoiler = true;
+        QCOMPARE(oneLineSummary(voice), QStringLiteral("Audio"));
     }
 
     void galleriesSummarizeAsWhatTheyHold()

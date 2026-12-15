@@ -204,12 +204,12 @@ Token summaryToken(const TimelineEvent &event, const QString &actorLabel)
 
     // MSC2530: a body that differs from the filename is the caption.
     const auto mediaCaption = [&]() -> std::optional<Token> {
-        const QString caption = normalizePreviewText(event.body);
+        const QString body = normalizePreviewText(event.body, 0);
         const QString name = event.mediaFilename.trimmed();
-        if (caption.isEmpty() || name.isEmpty()
-            || caption.compare(name, Qt::CaseInsensitive) == 0)
+        if (body.isEmpty() || name.isEmpty()
+            || body.compare(name, Qt::CaseInsensitive) == 0)
             return {};
-        return text(caption);
+        return text(normalizePreviewText(event.body));
     };
 
     switch (event.type) {
@@ -221,6 +221,8 @@ Token summaryToken(const TimelineEvent &event, const QString &actorLabel)
         }
         return text(normalizePreviewText(event.body));
     case TimelineEvent::Image:
+        if (event.mediaSpoiler)
+            return { Kind::Image, {} };
         if (const auto caption = mediaCaption())
             return *caption;
         if (event.mediaMimetype.compare(QLatin1String("image/gif"),
@@ -230,18 +232,24 @@ Token summaryToken(const TimelineEvent &event, const QString &actorLabel)
             ? Token{ Kind::Image, {} }
             : text(normalizePreviewText(event.mediaFilename));
     case TimelineEvent::File:
+        if (event.mediaSpoiler)
+            return { Kind::File, {} };
         if (const auto caption = mediaCaption())
             return *caption;
         return event.mediaFilename.isEmpty()
             ? Token{ Kind::File, {} }
             : Token{ Kind::FileNamed, normalizePreviewText(event.mediaFilename) };
     case TimelineEvent::Video:
+        if (event.mediaSpoiler)
+            return { Kind::Video, {} };
         if (const auto caption = mediaCaption())
             return *caption;
         return event.mediaFilename.isEmpty()
             ? Token{ Kind::Video, {} }
             : text(normalizePreviewText(event.mediaFilename));
     case TimelineEvent::Audio:
+        if (event.mediaSpoiler)
+            return { Kind::Audio, {} };
         if (event.mediaIsVoice)
             return { Kind::Voice, {} };
         if (const auto caption = mediaCaption())
