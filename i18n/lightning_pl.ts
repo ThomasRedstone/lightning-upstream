@@ -1607,7 +1607,7 @@ Nie dotyka kluczy szyfrowania, logowania ani żadnej wiadomości na serwerze i n
     <name>AppController</name>
     <message>
         <location filename="../qml/LoginScreen.qml" line="+441"/>
-        <location filename="../src/app/AppController.cpp" line="+11348"/>
+        <location filename="../src/app/AppController.cpp" line="+11361"/>
         <location line="+25"/>
         <location line="+840"/>
         <location line="+572"/>
@@ -1744,8 +1744,8 @@ Nie dotyka kluczy szyfrowania, logowania ani żadnej wiadomości na serwerze i n
         <translation>Hasło jest nieprawidłowe lub eksport kluczy jest uszkodzony.</translation>
     </message>
     <message>
-        <location line="-4459"/>
-        <location line="+8295"/>
+        <location line="-4472"/>
+        <location line="+8308"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48505,7 +48505,7 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../qml/TimelinePane.qml" line="+8279"/>
+        <location filename="../qml/TimelinePane.qml" line="+8301"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
@@ -48549,8 +48549,8 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+29"/>
-        <location filename="../qml/TimelinePane.qml" line="-6694"/>
-        <location line="+6199"/>
+        <location filename="../qml/TimelinePane.qml" line="-6715"/>
+        <location line="+6220"/>
         <source>Space</source>
         <translation>Przestrzeń</translation>
     </message>
@@ -48566,9 +48566,9 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+142"/>
-        <location filename="../qml/TimelinePane.qml" line="-7189"/>
+        <location filename="../qml/TimelinePane.qml" line="-7210"/>
         <location line="+5"/>
-        <location line="+7856"/>
+        <location line="+7877"/>
         <source>Room</source>
         <translation>Pokój</translation>
     </message>
@@ -48625,7 +48625,7 @@ Proponowani odbiorcy
         <translation>Wybierz %1</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7388"/>
+        <location filename="../qml/TimelinePane.qml" line="-7409"/>
         <source>Seen by 1 person</source>
         <translation>Widziane przez 1 osobę</translation>
     </message>
@@ -48753,12 +48753,12 @@ Proponowani odbiorcy
     <message>
         <location line="+16"/>
         <location line="+2"/>
-        <location line="+4445"/>
+        <location line="+4466"/>
         <source>Room information</source>
         <translation>Informacje o pokoju</translation>
     </message>
     <message>
-        <location line="-4434"/>
+        <location line="-4455"/>
         <location line="+1"/>
         <source>More room actions</source>
         <translation>Więcej działań w pokoju</translation>
@@ -49081,7 +49081,7 @@ Proponowani odbiorcy
         <translation>Nie udało się ukończyć wyszukiwania.</translation>
     </message>
     <message>
-        <location line="+3069"/>
+        <location line="+3090"/>
         <location line="+27"/>
         <location line="+470"/>
         <source>Loading older messages…</source>

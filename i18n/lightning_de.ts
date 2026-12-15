@@ -1596,7 +1596,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     <name>AppController</name>
     <message>
         <location filename="../qml/LoginScreen.qml" line="+441"/>
-        <location filename="../src/app/AppController.cpp" line="+11348"/>
+        <location filename="../src/app/AppController.cpp" line="+11361"/>
         <location line="+25"/>
         <location line="+840"/>
         <location line="+572"/>
@@ -1733,8 +1733,8 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Die Passphrase ist falsch oder der Schlüsselexport ist beschädigt.</translation>
     </message>
     <message>
-        <location line="-4459"/>
-        <location line="+8295"/>
+        <location line="-4472"/>
+        <location line="+8308"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48279,7 +48279,7 @@ Vorgeschlagene Zielgruppe
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../qml/TimelinePane.qml" line="+8279"/>
+        <location filename="../qml/TimelinePane.qml" line="+8301"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
@@ -48323,8 +48323,8 @@ Vorgeschlagene Zielgruppe
     </message>
     <message>
         <location line="+29"/>
-        <location filename="../qml/TimelinePane.qml" line="-6694"/>
-        <location line="+6199"/>
+        <location filename="../qml/TimelinePane.qml" line="-6715"/>
+        <location line="+6220"/>
         <source>Space</source>
         <translation>Space</translation>
     </message>
@@ -48348,9 +48348,9 @@ Vorgeschlagene Zielgruppe
     </message>
     <message>
         <location filename="../qml/SpaceLobby.qml" line="+142"/>
-        <location filename="../qml/TimelinePane.qml" line="-7214"/>
+        <location filename="../qml/TimelinePane.qml" line="-7235"/>
         <location line="+5"/>
-        <location line="+7856"/>
+        <location line="+7877"/>
         <source>Room</source>
         <translation>Raum</translation>
     </message>
@@ -48404,7 +48404,7 @@ Vorgeschlagene Zielgruppe
         <translation>%1 auswählen</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7388"/>
+        <location filename="../qml/TimelinePane.qml" line="-7409"/>
         <source>Seen by 1 person</source>
         <translation>Von 1 Person gesehen</translation>
     </message>
@@ -48541,12 +48541,12 @@ Vorgeschlagene Zielgruppe
     <message>
         <location line="+16"/>
         <location line="+2"/>
-        <location line="+4445"/>
+        <location line="+4466"/>
         <source>Room information</source>
         <translation>Rauminformationen</translation>
     </message>
     <message>
-        <location line="-4434"/>
+        <location line="-4455"/>
         <location line="+1"/>
         <source>More room actions</source>
         <translation>Weitere Raumaktionen</translation>
@@ -48843,7 +48843,7 @@ Vorgeschlagene Zielgruppe
         <translation>Die Suche konnte nicht abgeschlossen werden.</translation>
     </message>
     <message>
-        <location line="+3069"/>
+        <location line="+3090"/>
         <location line="+27"/>
         <location line="+470"/>
         <source>Loading older messages…</source>
@@ -49267,7 +49267,7 @@ Vorgeschlagene Zielgruppe
         <translation>Dateien zum Anhängen hier ablegen</translation>
     </message>
     <message>
-        <location line="-5951"/>
+        <location line="-5972"/>
         <source>Join space</source>
         <translation>Space beitreten</translation>
     </message>
