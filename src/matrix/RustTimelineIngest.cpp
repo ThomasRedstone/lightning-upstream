@@ -72,6 +72,53 @@ bool isRemoteEvent(const TimelineEvent &e)
     return !e.isLocalEcho && !e.isVirtual() && !e.eventId.isEmpty();
 }
 
+int rowOfRemoteEvent(const QList<TimelineEvent> &mirror, const QString &eventId)
+{
+    if (eventId.isEmpty())
+        return -1;
+    for (int row = 0; row < mirror.size(); ++row) {
+        const TimelineEvent &candidate = mirror.at(row);
+        if (!candidate.isLocalEcho && !candidate.isVirtual()
+            && candidate.eventId == eventId)
+            return row;
+    }
+    return -1;
+}
+
+int rowOfAnyEvent(const QList<TimelineEvent> &mirror, const QString &eventId)
+{
+    if (eventId.isEmpty())
+        return -1;
+    for (int row = 0; row < mirror.size(); ++row) {
+        if (mirror.at(row).eventId == eventId)
+            return row;
+    }
+    return -1;
+}
+
+// Folds a diff item into the row the mirror already holds for its event, so a
+// second delivery of the same event updates in place instead of duplicating.
+bool foldIntoMirror(QList<TimelineEvent> &mirror, const TimelineEvent &item,
+                    int *changedIndex)
+{
+    if (item.eventId.isEmpty())
+        return false;
+    const int remoteAt = rowOfRemoteEvent(mirror, item.eventId);
+    if (remoteAt >= 0) {
+        if (!item.isLocalEcho)
+            mirror[remoteAt] = item;
+        *changedIndex = remoteAt;
+        return true;
+    }
+    const int anyAt = rowOfAnyEvent(mirror, item.eventId);
+    if (anyAt < 0)
+        return false;
+    if (!item.isLocalEcho)
+        mirror[anyAt] = item;
+    *changedIndex = anyAt;
+    return true;
+}
+
 bool isLiveRemoteInsert(const QList<TimelineEvent> &mirror, int index)
 {
     if (!isRemoteEvent(mirror.at(index)))
@@ -510,6 +557,15 @@ QList<TimelineEvent> eventsFromItemArray(const QJsonArray &items,
     for (const auto &value : items)
         out.append(eventFromItemJson(value.toObject(), roomId));
 
+    QSet<QString> seenRemote;
+    out.removeIf([&seenRemote](const TimelineEvent &e) {
+        if (e.isLocalEcho || e.eventId.isEmpty() || e.isVirtual())
+            return false;
+        if (seenRemote.contains(e.eventId))
+            return true;
+        seenRemote.insert(e.eventId);
+        return false;
+    });
     QSet<QString> remoteIds;
     for (const auto &e : std::as_const(out)) {
         if (!e.isLocalEcho && !e.eventId.isEmpty())
@@ -522,6 +578,50 @@ QList<TimelineEvent> eventsFromItemArray(const QJsonArray &items,
         });
     }
     return out;
+}
+
+SyncAppendResult appendSyncEvent(QList<TimelineEvent> &mirror,
+                                 const TimelineEvent &event, int *index)
+{
+    int fallback = -1;
+    if (!index)
+        index = &fallback;
+    if (!event.eventId.isEmpty()) {
+        const int remoteAt = rowOfRemoteEvent(mirror, event.eventId);
+        if (remoteAt >= 0) {
+            *index = remoteAt;
+            return SyncAppendResult::Duplicate;
+        }
+        const int anyAt = rowOfAnyEvent(mirror, event.eventId);
+        if (anyAt >= 0) {
+            mirror[anyAt] = event;
+            *index = anyAt;
+            return SyncAppendResult::ReplacedEcho;
+        }
+    }
+    if (!event.sender.isEmpty()) {
+        for (int row = 0; row < mirror.size(); ++row) {
+            const TimelineEvent &candidate = mirror.at(row);
+            if (candidate.isLocalEcho
+                && candidate.status == TimelineEvent::Sending
+                && candidate.sender == event.sender
+                && candidate.body == event.body) {
+                mirror[row] = event;
+                *index = row;
+                return SyncAppendResult::ReplacedEcho;
+            }
+        }
+    }
+    int pos = mirror.size();
+    while (pos > 0 && mirror.at(pos - 1).isVirtual())
+        --pos;
+    *index = pos;
+    if (pos == mirror.size()) {
+        mirror.append(event);
+        return SyncAppendResult::Appended;
+    }
+    mirror.insert(pos, event);
+    return SyncAppendResult::Inserted;
 }
 
 bool shouldEmitEventEdited(const DiffOutcome &outcome)
@@ -544,15 +644,45 @@ DiffOutcome applyTimelineDiff(QList<TimelineEvent> &mirror,
 
     if (op == QLatin1String("append")) {
         const QJsonArray items = diff.value(QStringLiteral("items")).toArray();
-        out.items = eventsFromItemArray(items, roomId);
-        mirror.append(out.items);
+        const QList<TimelineEvent> incoming = eventsFromItemArray(items, roomId);
+        QList<TimelineEvent> fresh;
+        int changedIndex = -1;
+        for (const auto &item : std::as_const(incoming)) {
+            int at = -1;
+            if (foldIntoMirror(mirror, item, &at)) {
+                if (changedIndex < 0)
+                    changedIndex = at;
+            } else {
+                fresh.append(item);
+            }
+        }
+        if (fresh.isEmpty()) {
+            if (changedIndex >= 0) {
+                out.kind = DiffOutcome::Changed;
+                out.index = changedIndex;
+                out.items.append(mirror.at(changedIndex));
+            } else {
+                out.kind = DiffOutcome::Appended;
+            }
+            return out;
+        }
+        out.items = fresh;
+        mirror.append(fresh);
         out.kind = DiffOutcome::Appended;
         return out;
     }
     if (op == QLatin1String("push_back")) {
         if (!diff.contains(QStringLiteral("item")))
             return out;
-        out.items.append(singleItem());
+        TimelineEvent item = singleItem();
+        int changed = -1;
+        if (foldIntoMirror(mirror, item, &changed)) {
+            out.kind = DiffOutcome::Changed;
+            out.index = changed;
+            out.items.append(mirror.at(changed));
+            return out;
+        }
+        out.items.append(item);
         mirror.append(out.items.first());
         out.kind = DiffOutcome::Appended;
         return out;
@@ -560,7 +690,15 @@ DiffOutcome applyTimelineDiff(QList<TimelineEvent> &mirror,
     if (op == QLatin1String("push_front")) {
         if (!diff.contains(QStringLiteral("item")))
             return out;
-        out.items.append(singleItem());
+        TimelineEvent item = singleItem();
+        int changed = -1;
+        if (foldIntoMirror(mirror, item, &changed)) {
+            out.kind = DiffOutcome::Changed;
+            out.index = changed;
+            out.items.append(mirror.at(changed));
+            return out;
+        }
+        out.items.append(item);
         mirror.prepend(out.items.first());
         out.kind = DiffOutcome::Prepended;
         return out;
@@ -570,6 +708,16 @@ DiffOutcome applyTimelineDiff(QList<TimelineEvent> &mirror,
         if (index < 0 || index > mirror.size()
             || !diff.contains(QStringLiteral("item")))
             return out;
+        {
+            TimelineEvent item = singleItem();
+            int changed = -1;
+            if (foldIntoMirror(mirror, item, &changed)) {
+                out.kind = DiffOutcome::Changed;
+                out.index = changed;
+                out.items.append(mirror.at(changed));
+                return out;
+            }
+        }
         out.items.append(singleItem());
         mirror.insert(index, out.items.first());
         out.kind = DiffOutcome::Inserted;
@@ -609,6 +757,19 @@ DiffOutcome applyTimelineDiff(QList<TimelineEvent> &mirror,
                     || previous.formattedBody != next.formattedBody
                     || previous.mediaKey != next.mediaKey
                     || previous.type != next.type);
+        }
+        if (!out.items.first().eventId.isEmpty() && !out.items.first().isLocalEcho) {
+            int existing = rowOfRemoteEvent(mirror, out.items.first().eventId);
+            if (existing < 0)
+                existing = rowOfAnyEvent(mirror, out.items.first().eventId);
+            if (existing >= 0 && existing != index) {
+                const TimelineEvent next = out.items.first();
+                mirror[existing] = next;
+                mirror.removeAt(index);
+                out.kind = DiffOutcome::Removed;
+                out.index = index;
+                return out;
+            }
         }
         mirror[index] = out.items.first();
         out.kind = DiffOutcome::Changed;

@@ -60,6 +60,19 @@ enum class SyncRoute {
 };
 SyncRoute syncRouteFor(bool roomHasLiveTimeline, const TimelineEvent &event);
 
+enum class SyncAppendResult {
+    Appended,
+    Inserted,
+    ReplacedEcho,
+    Duplicate,
+};
+
+// Mirrors a sync-routed event into `mirror` exactly once: a remote eventId
+// already present is a Duplicate, a pending own echo of the same send is
+// replaced in place, anything else lands before trailing virtual rows.
+SyncAppendResult appendSyncEvent(QList<TimelineEvent> &mirror,
+                                 const TimelineEvent &event, int *index);
+
 TimelineEvent eventFromItemJson(const QJsonObject &item, const QString &roomId);
 
 QList<TimelineEvent> eventsFromItemArray(const QJsonArray &items,
