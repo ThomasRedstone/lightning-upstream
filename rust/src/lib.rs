@@ -24479,7 +24479,7 @@ mod tests {
         }
 
         #[test]
-        fn a_newer_incoming_request_supersedes_an_unanswered_one() {
+        fn verification_newer_incoming_supersedes_an_unanswered_one() {
             let (request, _, _) = slots();
             let gate = crate::VerificationStartGate::default();
             *request.lock().unwrap() = Some(FakeFlow::live("first-incoming"));
@@ -24495,7 +24495,7 @@ mod tests {
         }
 
         #[test]
-        fn a_redelivered_incoming_request_is_already_claimed() {
+        fn verification_redelivered_incoming_is_already_claimed() {
             let (request, _, _) = slots();
             let gate = crate::VerificationStartGate::default();
             *request.lock().unwrap() = Some(FakeFlow::live("incoming"));
@@ -24507,7 +24507,7 @@ mod tests {
         }
 
         #[test]
-        fn a_live_method_flow_blocks_incoming_admission() {
+        fn verification_live_method_flow_blocks_incoming_admission() {
             let (request, _, _) = slots();
             let gate = crate::VerificationStartGate::default();
             assert!(matches!(
