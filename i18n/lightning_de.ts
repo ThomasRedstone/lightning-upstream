@@ -11959,7 +11959,7 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+242"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+243"/>
         <source>Unable to decrypt</source>
         <translation>Entschlüsselung nicht möglich</translation>
     </message>
@@ -12200,7 +12200,17 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
         <translation>Sprachnachricht</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="+20"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-23"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>

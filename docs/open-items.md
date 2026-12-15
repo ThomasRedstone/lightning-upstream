@@ -1,5 +1,9 @@
 # Open items and the NOT TESTED inventory
 
+## 2026-12-15 — FIXED: a fresh DM's room-list preview read "Unable to decrypt" for a call event
+
+A decrypted call event now previews as "Call started"/"Call ended" (kind `call`), so a look that finds the call after its key arrived replaces the stale undecryptable marker; a still-undecryptable newest event keeps the honest placeholder.
+
 <## 2026-12-01 — OPEN CONTRACT: call media-key repair needs a fresh membership; no key request exists
 
 - No explicit repair action exists. The per-peer row for an undecryptable peer
@@ -128,7 +132,6 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 - When an H.264 share stops, the SFU's blank frames are logged as decrypt failures (`bad-iv-length`, tailBase62); the server-frame detector covers audio, not H.264 video.
 - Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
 - The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
-- A fresh test DM's room-list preview read "Unable to decrypt" for a call event.
 - The per-user MSI registers its Add/Remove entry under HKLM.
 - The AppImage bundles only libgstvpx: `LIGHTNING_SHARE_ENCODER=hardware` cannot pick nvh264enc/VA there.
 - Toast click routing on Windows not re-tested (the rig runner runs elevated); last live PASS 2026-09-12.
