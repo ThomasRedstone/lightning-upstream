@@ -121,11 +121,14 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 - Background (pinned) accounts do not watch for gaps, so their missed encrypted mentions still get no card.
 - The fetch stops at 200 events or three requests; a mention deeper in the gap gets no card and no Activity row.
 
+## 2026-12-15 — FIXED: SFU H.264/VP8 blank frames are dropped as server-injected, not decrypt failures
+
+- The exact LiveKit blank payloads (VP8 8x8 keyframe; H.264 2x2 SPS/PPS/IDR in depayloaded Annex-B, trailer clamped by `rtph264depay` into a pseudo-NAL) plus the armed room trailer are classified server-injected and dropped; near-miss frames still fail decryption. Unit-tested in call-frame-cryptor and sfu-media-engine. Live re-test owed (real-server H.264 share stop).
+
 ## 2026-11-21 — OPEN from the 0.10.7 package and real-server tests
 
 - Resend requests are sent with no loss: a received share logs `rtx` climbing with `rtxOk=0` and duplicates arriving (Linux and Windows receivers), ~30/s. Likely the pinned 40 ms retry firing on late-but-not-lost packets. Upstream NACK load and a misleading "Resend requests" count; not a media fault.
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
-- When an H.264 share stops, the SFU's blank frames are logged as decrypt failures (`bad-iv-length`, tailBase62); the server-frame detector covers audio, not H.264 video.
 - Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
 - The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
 - A fresh test DM's room-list preview read "Unable to decrypt" for a call event.

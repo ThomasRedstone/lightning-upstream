@@ -1070,6 +1070,26 @@ QByteArray roomTrailer()
     return QByteArray("k3P9dQ2mZ7xW4vB8nT1cY6hJ0fL5sG2aE9rU3oKqXiR");
 }
 
+QByteArray vp8BlankFrame(const QByteArray &trailer)
+{
+    return QByteArray::fromHex(
+               "1002009d012a080008000047088585888584880202000c0d6000feffab5080")
+        + trailer;
+}
+
+QByteArray h264BlankFrame(const QByteArray &trailer, bool withTrailerNal)
+{
+    const QByteArray startCode("\x00\x00\x00\x01", 4);
+    QByteArray frame = startCode
+        + QByteArray::fromHex(
+              "6742c01f0fd91f888884000003000400000300c83c60c920")
+        + startCode + QByteArray::fromHex("6887cb83cb20") + startCode
+        + QByteArray::fromHex("6588840af2628000a7be");
+    if (withTrailerNal)
+        frame += startCode + trailer.mid(2);
+    return frame;
+}
+
 struct ScriptedListing {
     QList<lightning::shareaudio::Stream> live;
     QSet<QString> running;
@@ -11478,6 +11498,82 @@ true);
         QVERIFY2(log.text().contains(QRegularExpression(
                      QStringLiteral("decrypt histogram final.*sif= 50"))),
                  qPrintable(log.text()));
+    }
+
+    void h264BlankFramesAreDroppedAsServerInjectedNotDecryptFailures()
+    {
+        SfuMediaEngine engine;
+        const QString stream = QStringLiteral("PA_h264sif");
+        engine.setEncryptionRequired(true);
+        engine.setInboundKey(stream, 0, QByteArray(16, 'e'));
+        engine.setServerInjectedTrailer(roomTrailer());
+
+        LogCapture log;
+        DecryptProbeRig rig(engine, stream, true, QStringLiteral("H264"));
+        QVERIFY(rig.ok());
+        for (int i = 0; i < 25; ++i)
+            rig.push(h264BlankFrame(roomTrailer(), true));
+        for (int i = 0; i < 25; ++i)
+            rig.push(h264BlankFrame(roomTrailer(), false));
+        QVERIFY(rig.drain());
+
+        QCOMPARE(engine.framesServerInjected(), quint64(50));
+        QCOMPARE(engine.framesDropped(), quint64(0));
+        QCOMPARE(rig.passed(), 0);
+        QVERIFY2(!log.contains("will not DECRYPT"),
+                 qPrintable(log.text()));
+        QVERIFY(log.contains("SERVER-INJECTED"));
+        rig.finish();
+    }
+
+    void vp8BlankFramesAreDroppedAsServerInjectedNotDecryptFailures()
+    {
+        SfuMediaEngine engine;
+        const QString stream = QStringLiteral("PA_vp8sif");
+        engine.setEncryptionRequired(true);
+        engine.setInboundKey(stream, 0, QByteArray(16, 'e'));
+        engine.setServerInjectedTrailer(roomTrailer());
+
+        LogCapture log;
+        DecryptProbeRig rig(engine, stream, true, QStringLiteral("VP8"));
+        QVERIFY(rig.ok());
+        for (int i = 0; i < 50; ++i)
+            rig.push(vp8BlankFrame(roomTrailer()));
+        QVERIFY(rig.drain());
+
+        QCOMPARE(engine.framesServerInjected(), quint64(50));
+        QCOMPARE(engine.framesDropped(), quint64(0));
+        QCOMPARE(rig.passed(), 0);
+        QVERIFY2(!log.contains("will not DECRYPT"),
+                 qPrintable(log.text()));
+        QVERIFY(log.contains("SERVER-INJECTED"));
+        rig.finish();
+    }
+
+    void aForgedH264BlankFrameIsNotClassifiedAsServerInjected()
+    {
+        SfuMediaEngine engine;
+        const QString stream = QStringLiteral("PA_h264forged");
+        engine.setEncryptionRequired(true);
+        engine.setInboundKey(stream, 0, QByteArray(16, 'e'));
+        engine.setServerInjectedTrailer(roomTrailer());
+
+        QByteArray forged = h264BlankFrame(roomTrailer(), true);
+        forged[forged.size() - 1] = forged.back() == 'A' ? 'B' : 'A';
+
+        LogCapture log;
+        DecryptProbeRig rig(engine, stream, true, QStringLiteral("H264"));
+        QVERIFY(rig.ok());
+        for (int i = 0; i < 50; ++i)
+            rig.push(forged);
+        QVERIFY(rig.drain());
+
+        QCOMPARE(engine.framesServerInjected(), quint64(0));
+        QCOMPARE(engine.framesDropped(), quint64(50));
+        QCOMPARE(rig.passed(), 0);
+        QVERIFY2(log.contains("will not DECRYPT: reason= bad-iv-length"),
+                 qPrintable(log.text()));
+        rig.finish();
     }
 
     void withoutATrailerTheSameFramesStillFailAsBadIvLength()

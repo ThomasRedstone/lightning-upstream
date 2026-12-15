@@ -1053,9 +1053,16 @@ GstPadProbeReturn cryptoProbe(GstPad *pad, GstPadProbeInfo *info,
             qsizetype size = 0;
             if (gst_buffer_map(buffer, &sifMap, GST_MAP_READ)) {
                 size = static_cast<qsizetype>(sifMap.size);
+                const char *data =
+                    reinterpret_cast<const char *>(sifMap.data);
                 injected = CallFrameCryptor::endsWithServerTrailer(
-                    reinterpret_cast<const char *>(sifMap.data), size,
-                    trailer);
+                               data, size, trailer)
+                    || (ctx->video
+                        && (ctx->h264
+                                ? CallFrameCryptor::isH264ServerBlankFrame(
+                                      data, size, trailer)
+                                : CallFrameCryptor::isVp8ServerBlankFrame(
+                                      data, size, trailer)));
                 gst_buffer_unmap(buffer, &sifMap);
             }
             if (injected) {
