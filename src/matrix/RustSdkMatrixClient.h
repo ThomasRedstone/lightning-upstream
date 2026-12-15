@@ -1518,6 +1518,7 @@ private:
     void handleContextError(const QJsonObject &event);
     void handleContextClosed(const QJsonObject &event);
     void clearContextTimelineState();
+    void retireContextUnlessInRoom(const QString &roomId);
     void reopenRoomView(const QString &roomId);
     void reopenThreadView(const QString &timelineId);
     bool threadTimelineActiveFor(const QString &timelineId) const;

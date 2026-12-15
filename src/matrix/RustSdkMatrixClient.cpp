@@ -5493,7 +5493,7 @@ void RustSdkMatrixClient::openRoomTimeline(const QString &roomId)
         || (!m_rustHandle && !m_openRoomTimelineForTest))
         return;
     clearThreadTimelineState();
-    clearContextTimelineState();
+    retireContextUnlessInRoom(roomId);
     const QStringList leaving = m_timelineTrackers.keys();
     for (const QString &oldRoom : leaving) {
         rememberViewGeneration(
@@ -6486,6 +6486,17 @@ void RustSdkMatrixClient::clearContextTimelineState()
             m_timelines.remove(timelineId);
     }
     m_contextTracker.reset();
+}
+
+void RustSdkMatrixClient::retireContextUnlessInRoom(const QString &roomId)
+{
+    const auto inRoom = [&roomId](const QString &timelineId) {
+        return !timelineId.isEmpty()
+            && timelineId.section(QChar(0x1f), 0, 0) == roomId;
+    };
+    if (!inRoom(m_contextTracker.requestedRoom())
+        && !inRoom(m_contextTracker.activeRoom()))
+        clearContextTimelineState();
 }
 
 void RustSdkMatrixClient::handleContextReset(const QJsonObject &event)

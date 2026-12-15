@@ -33113,6 +33113,9 @@ mod store_close_tests;
 mod sdk_store_migration_tests;
 
 #[cfg(test)]
+mod idle_wal_tests;
+
+#[cfg(test)]
 mod labs_tests {
     use std::collections::VecDeque;
     use std::ffi::{c_void, CStr, CString};

@@ -217,7 +217,9 @@ Item {
 
                 focus: slot.focused
                 SplitView.fillWidth: slot.index === 0
-                SplitView.minimumWidth: AppTheme.scaled(320)
+                // The scaled floor must not exceed the split, or the slot overflows the window.
+                SplitView.minimumWidth: Math.min(AppTheme.scaled(320),
+                                                  Math.max(1, paneSplit.width))
                 readonly property real preferredPaneWidth:
                     Math.max(SplitView.minimumWidth,
                              size * Math.max(1, paneSplit.width))
