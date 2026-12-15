@@ -42350,12 +42350,12 @@ Aktuell beigetretene Mitglieder: %5
     <message>
         <location line="-30"/>
         <location line="+73"/>
-        <location line="+264"/>
+        <location line="+273"/>
         <source>Loading rooms…</source>
         <translation>Räume werden geladen …</translation>
     </message>
     <message>
-        <location line="-336"/>
+        <location line="-345"/>
         <source>The rooms of this Space could not be loaded.</source>
         <translation>Die Räume dieses Space konnten nicht geladen werden.</translation>
     </message>
@@ -42396,7 +42396,7 @@ Aktuell beigetretene Mitglieder: %5
         <translation>Räume</translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+186"/>
         <source>More actions for %1</source>
         <translation>Weitere Aktionen für %1</translation>
     </message>
@@ -42411,7 +42411,7 @@ Aktuell beigetretene Mitglieder: %5
         <translation>%1, nicht beigetreten</translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+210"/>
         <source>Open space</source>
         <translation>Space öffnen</translation>
     </message>
@@ -48280,7 +48280,7 @@ Vorgeschlagene Zielgruppe
 <context>
     <name>TimelinePane</name>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-702"/>
+        <location filename="../qml/SpaceLobby.qml" line="-723"/>
         <source>ROOMS AND SPACES</source>
         <translation>RÄUME UND SPACES</translation>
     </message>
@@ -48300,18 +48300,18 @@ Vorgeschlagene Zielgruppe
     </message>
     <message>
         <location line="+9"/>
-        <location line="+651"/>
+        <location line="+672"/>
         <source>Mark as not suggested</source>
         <translation>Als nicht empfohlen markieren</translation>
     </message>
     <message>
-        <location line="-650"/>
-        <location line="+651"/>
+        <location line="-671"/>
+        <location line="+672"/>
         <source>Mark as suggested</source>
         <translation>Als empfohlen markieren</translation>
     </message>
     <message>
-        <location line="-640"/>
+        <location line="-661"/>
         <source>Search names and descriptions</source>
         <translation>Namen und Beschreibungen durchsuchen</translation>
     </message>
@@ -48327,12 +48327,12 @@ Vorgeschlagene Zielgruppe
     </message>
     <message>
         <location line="+26"/>
-        <location line="+265"/>
+        <location line="+274"/>
         <source>No rooms yet</source>
         <translation>Noch keine Räume</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-265"/>
         <source>Create a room here or add one of your existing rooms to organise it under this Space.</source>
         <translation>Erstelle hier einen Raum oder füge einen deiner bestehenden Räume hinzu, um ihn unter diesem Space zu ordnen.</translation>
     </message>
@@ -48344,7 +48344,7 @@ Vorgeschlagene Zielgruppe
         <translation>Space</translation>
     </message>
     <message numerus="yes">
-        <location line="+128"/>
+        <location line="+133"/>
         <source>%n room(s)</source>
         <comment>rooms inside a Space</comment>
         <translation>
@@ -48362,7 +48362,7 @@ Vorgeschlagene Zielgruppe
         </translation>
     </message>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="+142"/>
+        <location filename="../qml/SpaceLobby.qml" line="+146"/>
         <location filename="../qml/TimelinePane.qml" line="-7214"/>
         <location line="+5"/>
         <location line="+7856"/>
@@ -48370,7 +48370,7 @@ Vorgeschlagene Zielgruppe
         <translation>Raum</translation>
     </message>
     <message numerus="yes">
-        <location line="+80"/>
+        <location line="+86"/>
         <source>Space · %n room(s)</source>
         <translation>
             <numerusform>Space · %n Raum</numerusform>
@@ -48394,7 +48394,7 @@ Vorgeschlagene Zielgruppe
         </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+71"/>
         <source>Request pending</source>
         <translation>Anfrage ausstehend</translation>
     </message>

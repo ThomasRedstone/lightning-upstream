@@ -42505,12 +42505,12 @@ Obecni członkowie: %5
     <message>
         <location filename="../qml/SpaceLobby.qml" line="-133"/>
         <location line="+73"/>
-        <location line="+264"/>
+        <location line="+273"/>
         <source>Loading rooms…</source>
         <translation>Wczytywanie pokojów…</translation>
     </message>
     <message>
-        <location line="-336"/>
+        <location line="-345"/>
         <source>The rooms of this Space could not be loaded.</source>
         <translation>Nie udało się wczytać pokojów tej przestrzeni.</translation>
     </message>
@@ -42563,7 +42563,7 @@ Obecni członkowie: %5
         <translation>Pokoje</translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+186"/>
         <source>More actions for %1</source>
         <translation>Więcej działań dla %1</translation>
     </message>
@@ -42578,7 +42578,7 @@ Obecni członkowie: %5
         <translation>%1, nie dołączono</translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+210"/>
         <source>Open space</source>
         <translation>Otwórz przestrzeń</translation>
     </message>
@@ -48505,7 +48505,7 @@ Proponowani odbiorcy
 <context>
     <name>TimelinePane</name>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-702"/>
+        <location filename="../qml/SpaceLobby.qml" line="-723"/>
         <source>ROOMS AND SPACES</source>
         <translation>POKOJE I PRZESTRZENIE</translation>
     </message>
@@ -48526,18 +48526,18 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+9"/>
-        <location line="+651"/>
+        <location line="+672"/>
         <source>Mark as not suggested</source>
         <translation>Oznacz jako niepolecany</translation>
     </message>
     <message>
-        <location line="-650"/>
-        <location line="+651"/>
+        <location line="-671"/>
+        <location line="+672"/>
         <source>Mark as suggested</source>
         <translation>Oznacz jako polecany</translation>
     </message>
     <message>
-        <location line="-640"/>
+        <location line="-661"/>
         <source>Search names and descriptions</source>
         <translation>Szukaj w nazwach i opisach</translation>
     </message>
@@ -48553,12 +48553,12 @@ Proponowani odbiorcy
     </message>
     <message>
         <location line="+26"/>
-        <location line="+265"/>
+        <location line="+274"/>
         <source>No rooms yet</source>
         <translation>Brak pokojów</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-265"/>
         <source>Create a room here or add one of your existing rooms to organise it under this Space.</source>
         <translation>Utwórz tutaj pokój lub dodaj jeden z istniejących pokojów, aby uporządkować go w tej przestrzeni.</translation>
     </message>
@@ -48570,7 +48570,7 @@ Proponowani odbiorcy
         <translation>Przestrzeń</translation>
     </message>
     <message numerus="yes">
-        <location line="+128"/>
+        <location line="+133"/>
         <source>%n room(s)</source>
         <comment>rooms inside a Space</comment>
         <translation>
@@ -48580,7 +48580,7 @@ Proponowani odbiorcy
         </translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+146"/>
         <location filename="../qml/TimelinePane.qml" line="-7189"/>
         <location line="+5"/>
         <location line="+7856"/>
@@ -48588,7 +48588,7 @@ Proponowani odbiorcy
         <translation>Pokój</translation>
     </message>
     <message numerus="yes">
-        <location line="+80"/>
+        <location line="+86"/>
         <source>Space · %n room(s)</source>
         <translation>
             <numerusform>Przestrzeń · %n pokój</numerusform>
@@ -48615,7 +48615,7 @@ Proponowani odbiorcy
         </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+71"/>
         <source>Request pending</source>
         <translation>Prośba oczekuje</translation>
     </message>

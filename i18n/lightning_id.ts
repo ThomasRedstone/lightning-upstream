@@ -42189,12 +42189,12 @@ Anggota yang bergabung saat ini: %5
     <message>
         <location line="-30"/>
         <location line="+73"/>
-        <location line="+264"/>
+        <location line="+273"/>
         <source>Loading rooms…</source>
         <translation>Memuat ruang…</translation>
     </message>
     <message>
-        <location line="-336"/>
+        <location line="-345"/>
         <source>The rooms of this Space could not be loaded.</source>
         <translation>Ruang dalam Space ini tidak dapat dimuat.</translation>
     </message>
@@ -42233,7 +42233,7 @@ Anggota yang bergabung saat ini: %5
         <translation>Ruang</translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+186"/>
         <source>More actions for %1</source>
         <translation>Tindakan lainnya untuk %1</translation>
     </message>
@@ -42248,7 +42248,7 @@ Anggota yang bergabung saat ini: %5
         <translation>%1, belum bergabung</translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+210"/>
         <source>Open space</source>
         <translation>Buka space</translation>
     </message>
@@ -48076,7 +48076,7 @@ Audiens yang diusulkan
         </translation>
     </message>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-520"/>
+        <location filename="../qml/SpaceLobby.qml" line="-541"/>
         <location filename="../qml/TimelinePane.qml" line="+403"/>
         <location line="+6199"/>
         <source>Space</source>
@@ -48699,7 +48699,7 @@ Audiens yang diusulkan
         <translation>Anda satu-satunya administrator. Jika Anda keluar, tidak ada yang dapat mengubah pengaturan Space ini atau mengelola ruang dan anggotanya. Jadikan orang lain administrator terlebih dahulu.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/SpaceLobby.qml" line="+128"/>
+        <location filename="../qml/SpaceLobby.qml" line="+133"/>
         <source>%n room(s)</source>
         <comment>rooms inside a Space</comment>
         <translation>
@@ -48846,7 +48846,7 @@ Audiens yang diusulkan
         <translation>Meninggalkan Space tidak menghapus ruang di dalamnya.</translation>
     </message>
     <message>
-        <location filename="../qml/SpaceLobby.qml" line="-310"/>
+        <location filename="../qml/SpaceLobby.qml" line="-315"/>
         <source>ROOMS AND SPACES</source>
         <translation>RUANG DAN SPACE</translation>
     </message>
@@ -48865,18 +48865,18 @@ Audiens yang diusulkan
     </message>
     <message>
         <location line="+9"/>
-        <location line="+651"/>
+        <location line="+672"/>
         <source>Mark as not suggested</source>
         <translation>Tandai tidak disarankan</translation>
     </message>
     <message>
-        <location line="-650"/>
-        <location line="+651"/>
+        <location line="-671"/>
+        <location line="+672"/>
         <source>Mark as suggested</source>
         <translation>Tandai disarankan</translation>
     </message>
     <message>
-        <location line="-640"/>
+        <location line="-661"/>
         <source>Search names and descriptions</source>
         <translation>Cari nama dan deskripsi</translation>
     </message>
@@ -48892,17 +48892,17 @@ Audiens yang diusulkan
     </message>
     <message>
         <location line="+26"/>
-        <location line="+265"/>
+        <location line="+274"/>
         <source>No rooms yet</source>
         <translation>Belum ada ruang</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-265"/>
         <source>Create a room here or add one of your existing rooms to organise it under this Space.</source>
         <translation>Buat ruang di sini atau tambahkan salah satu ruang Anda yang sudah ada untuk mengaturnya di bawah Space ini.</translation>
     </message>
     <message>
-        <location line="+299"/>
+        <location line="+308"/>
         <location filename="../qml/TimelinePane.qml" line="-7684"/>
         <location line="+5"/>
         <location line="+7856"/>
@@ -48910,12 +48910,12 @@ Audiens yang diusulkan
         <translation>Ruang</translation>
     </message>
     <message>
-        <location line="+256"/>
+        <location line="+268"/>
         <source>Suggested</source>
         <translation>Disarankan</translation>
     </message>
     <message numerus="yes">
-        <location line="-176"/>
+        <location line="-182"/>
         <source>Space · %n room(s)</source>
         <translation>
             <numerusform>Space · %n ruang</numerusform>
@@ -48936,7 +48936,7 @@ Audiens yang diusulkan
         </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+71"/>
         <source>Request pending</source>
         <translation>Permintaan tertunda</translation>
     </message>
