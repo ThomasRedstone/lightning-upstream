@@ -2188,6 +2188,12 @@ void RustSdkMatrixClient::startOAuthAttempt(const QString &homeserver,
     }
 }
 
+void RustSdkMatrixClient::cancelPasswordLogin()
+{
+    if (m_rustHandle)
+        takeRustString(mx_rust_cancel_login(m_rustHandle));
+}
+
 void RustSdkMatrixClient::cancelOAuthLogin()
 {
     if (!m_oauthInFlight)
@@ -2444,6 +2450,12 @@ void RustSdkMatrixClient::drainAuthEvents()
             qCInfo(lcRust) << "oauth client registration retried without the "
                               "loopback port reason="
                            << event.value(QStringLiteral("reason")).toString();
+            continue;
+        }
+
+        if (type == QLatin1String("oauth_rate_limited")) {
+            Q_EMIT loginRateLimited(static_cast<qint64>(
+                event.value(QStringLiteral("retry_after_ms")).toDouble(0)));
             continue;
         }
 
@@ -8374,6 +8386,12 @@ void RustSdkMatrixClient::handleRustEvent(const QJsonObject &event,
             Q_EMIT loginSucceeded(m_userId);
         else
             Q_EMIT loginFailed(tr("Rust SDK login response did not include a user id."));
+        return;
+    }
+
+    if (type == QLatin1String("login_rate_limited")) {
+        Q_EMIT loginRateLimited(static_cast<qint64>(
+            event.value(QStringLiteral("retry_after_ms")).toDouble(0)));
         return;
     }
 
