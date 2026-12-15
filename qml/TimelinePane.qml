@@ -1530,8 +1530,6 @@ Rectangle {
                     colorKey: root.currentRoom.identityColorKey
                               || pane.roomId
                     circle: root.currentRoom.isDirect === true
-                    hoverCursorShape: header.dmPeerId !== ""
-                                      ? Qt.PointingHandCursor : Qt.ArrowCursor
 
                     // A DM's avatar opens the peer's profile. WithinBounds
                     // takes the exclusive grab.
@@ -1541,6 +1539,10 @@ Rectangle {
                         gesturePolicy: TapHandler.WithinBounds
                         acceptedButtons: Qt.LeftButton
                         onTapped: header.openPeerProfile()
+                    }
+                    HoverHandler {
+                        enabled: header.dmPeerId !== ""
+                        cursorShape: Qt.PointingHandCursor
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("View profile")

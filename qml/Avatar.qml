@@ -103,7 +103,6 @@ Rectangle {
 
     property bool animate: true
     property bool prominent: false
-    property int hoverCursorShape: Qt.ArrowCursor
     readonly property int _motionMode: MotionPolicy.mode
     property bool motionMaskable:
         root.GraphicsInfo.api !== GraphicsInfo.Software
@@ -220,6 +219,23 @@ Rectangle {
             _slotHeld = bridge.claimMotionSlot(root, false)
         }
     }
+    HoverHandler {
+        enabled: root._motionAllowed
+        onHoveredChanged: {
+            if (hovered) {
+                hoverDwell.restart()
+            } else {
+                hoverDwell.stop()
+                root._hovered = false
+            }
+        }
+    }
+    Timer {
+        id: hoverDwell
+        interval: 200
+        onTriggered: root._hovered = true
+    }
+
     function refresh() {
         resolveBridge()
         if (!hasImage) {
@@ -387,24 +403,5 @@ Rectangle {
                     motionErrorLater.restart()
             }
         }
-    }
-
-    HoverHandler {
-        enabled: root._motionAllowed
-                 || root.hoverCursorShape !== Qt.ArrowCursor
-        cursorShape: root.hoverCursorShape
-        onHoveredChanged: {
-            if (hovered) {
-                hoverDwell.restart()
-            } else {
-                hoverDwell.stop()
-                root._hovered = false
-            }
-        }
-    }
-    Timer {
-        id: hoverDwell
-        interval: 200
-        onTriggered: root._hovered = true
     }
 }

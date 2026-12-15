@@ -485,6 +485,7 @@ AnchoredPopup {
                     }
                 }
 
+                HoverHandler { id: tileHover }
                 ToolTip.text: tile.body.length > 0 ? tile.body : tile.shortcode
                 ToolTip.visible: tileHover.hovered
                 ToolTip.delay: 400
@@ -500,7 +501,6 @@ AnchoredPopup {
                         picker.choose(tile.snapshot())
                     }
                 }
-                HoverHandler { id: tileHover }
             }
         }
 
