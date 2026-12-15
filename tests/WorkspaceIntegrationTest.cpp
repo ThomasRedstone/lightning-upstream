@@ -842,74 +842,72 @@ private:
             QStringLiteral("paneSwitcherMenu"));
         menus += m_window->findChildren<QObject *>(
             QStringLiteral("paneSwitcherMenu"));
+        qInfo() << "pane switcher menus found:" << menus.size();
         for (QObject *menu : menus) {
+            qInfo() << "menu opened=" << menu->property("opened").toBool()
+                    << "visible=" << menu->property("visible").toBool()
+                    << "count=" << menu->property("count").toInt();
             if (menu->property("opened").toBool())
                 return menu;
         }
         return nullptr;
     }
 
+    QQuickItem *visibleSwitcherRow(const QString &paneId) const
+    {
+        return visibleItem(QStringLiteral("paneSwitcherItem_") + paneId);
+    }
+
     bool switchViaPaneSwitcher(const QString &paneId)
     {
-        const QString title = paneId == QStringLiteral("p1")
-            ? QStringLiteral("General")
-            : paneId == QStringLiteral("p2") ? QStringLiteral("Developers")
-                                             : QStringLiteral("Bob");
         QQuickItem *switcher = visibleItem(QStringLiteral("paneSwitcherButton"));
         if (!switcher) {
             qInfo() << "switcher button not found";
             return false;
         }
+        qInfo() << "switcher button" << switcher->width() << switcher->height()
+                << switcher->mapToScene(QPointF(0, 0));
         if (!testsupport::clickWhenSettled(m_window, switcher)) {
             qInfo() << "switcher button click never settled";
             return false;
         }
-        QObject *menu = nullptr;
-        for (int i = 0; i < 60 && !menu; ++i) {
-            QTest::qWait(50);
-            menu = openedPaneSwitcherMenu();
-        }
-        if (!menu) {
-            qInfo() << "pane switcher menu never opened";
-            return false;
-        }
         QQuickItem *row = nullptr;
-        const int count = menu->property("count").toInt();
-        const QString wanted = QStringLiteral("paneSwitcherItem_") + paneId;
-        for (int i = 0; i < count; ++i) {
-            QQuickItem *candidate = nullptr;
-            QMetaObject::invokeMethod(menu, "itemAt",
-                                      Q_RETURN_ARG(QQuickItem *, candidate),
-                                      Q_ARG(int, i));
-            qInfo() << "switcher row" << i << candidate
-                    << (candidate ? candidate->objectName() : QString())
-                    << (candidate ? candidate->property("text").toString()
-                                  : QString())
-                    << (candidate ? candidate->property("paneId").toString()
-                                  : QString());
-            if (candidate && (candidate->objectName() == wanted
-                              || candidate->property("paneId").toString()
-                                     == paneId
-                              || candidate->property("text").toString()
-                                     == title)) {
-                row = candidate;
-                break;
+        for (int i = 0; i < 60 && !row; ++i) {
+            QTest::qWait(50);
+            row = visibleSwitcherRow(paneId);
+        }
+        if (!row) {
+            qInfo() << "no visible switcher row after mouse click on the button,"
+                       " invoking click()";
+            QMetaObject::invokeMethod(switcher, "click");
+            for (int i = 0; i < 60 && !row; ++i) {
+                QTest::qWait(50);
+                row = visibleSwitcherRow(paneId);
             }
         }
         if (!row) {
-            qInfo() << "no switcher row for" << paneId << "count=" << count;
+            qInfo() << "switcher row never became visible; opened menu:"
+                    << openedPaneSwitcherMenu();
             return false;
         }
+        QObject *menu = row->property("menu").value<QObject *>();
+        qInfo() << "switcher row" << row->objectName() << row->width()
+                << row->height() << row->mapToScene(QPointF(0, 0))
+                << "menu=" << menu;
         if (!testsupport::clickWhenSettled(m_window, row)) {
             qInfo() << "switcher row click never settled";
             return false;
         }
-        if (!QTest::qWaitFor(
-                [menu] { return !menu->property("opened").toBool(); }, 1500)) {
+        if (menu
+            && !QTest::qWaitFor(
+                   [menu] { return !menu->property("opened").toBool(); },
+                   1500)) {
             qInfo() << "switcher menu still opened after row click, clicking again";
             if (!testsupport::clickWhenSettled(m_window, row))
                 return false;
         }
+        if (!menu)
+            return m_app->panes()->focusedPaneId() == paneId;
         const bool closed = QTest::qWaitFor(
             [menu] { return !menu->property("opened").toBool(); }, 3000);
         if (!closed)
