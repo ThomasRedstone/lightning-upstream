@@ -6091,7 +6091,7 @@ impl VerificationStartGate {
     where
         R: PendingRequestView + FlowLiveness,
     {
-        if method_live {
+        if method_live || value.is_finished() {
             return IncomingAdmission::Busy;
         }
         let _guard = self.gate.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -6102,7 +6102,11 @@ impl VerificationStartGate {
             Some(old) if !old.is_finished() && old.flow_key() == value.flow_key() => {
                 IncomingAdmission::AlreadyClaimed
             }
-            Some(old) if !old.is_finished() && !old.we_started() => {
+            Some(old)
+                if !old.is_finished()
+                    && !old.we_started()
+                    && old.pending() == PendingRequest::Waiting =>
+            {
                 let old = guard.take().expect("occupant checked");
                 *guard = Some(value);
                 IncomingAdmission::Superseded(old)
@@ -24346,17 +24350,41 @@ mod tests {
             flow_id: String,
             finished: bool,
             started: bool,
+            answered: bool,
         }
 
         impl FakeFlow {
             fn live(flow_id: &str) -> Self {
-                Self { flow_id: flow_id.to_owned(), finished: false, started: false }
+                Self {
+                    flow_id: flow_id.to_owned(),
+                    finished: false,
+                    started: false,
+                    answered: false,
+                }
             }
             fn live_outgoing(flow_id: &str) -> Self {
-                Self { flow_id: flow_id.to_owned(), finished: false, started: true }
+                Self {
+                    flow_id: flow_id.to_owned(),
+                    finished: false,
+                    started: true,
+                    answered: false,
+                }
+            }
+            fn answered(flow_id: &str) -> Self {
+                Self {
+                    flow_id: flow_id.to_owned(),
+                    finished: false,
+                    started: false,
+                    answered: true,
+                }
             }
             fn finished(flow_id: &str) -> Self {
-                Self { flow_id: flow_id.to_owned(), finished: true, started: false }
+                Self {
+                    flow_id: flow_id.to_owned(),
+                    finished: true,
+                    started: false,
+                    answered: false,
+                }
             }
         }
 
@@ -24380,6 +24408,8 @@ mod tests {
             fn pending(&self) -> PendingRequest {
                 if self.finished {
                     PendingRequest::Cancelled(crate::VerificationFailureCategory::Unknown)
+                } else if self.answered {
+                    PendingRequest::Answered
                 } else {
                     PendingRequest::Waiting
                 }
@@ -24512,6 +24542,29 @@ mod tests {
             let gate = crate::VerificationStartGate::default();
             assert!(matches!(
                 gate.admit_incoming(&request, FakeFlow::live("incoming"), true),
+                IncomingAdmission::Busy
+            ));
+            assert_eq!(request_flow(&request), None);
+        }
+
+        #[test]
+        fn verification_answered_incoming_is_not_superseded() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            *request.lock().unwrap() = Some(FakeFlow::answered("answered-incoming"));
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::live("second-incoming"), false),
+                IncomingAdmission::Busy
+            ));
+            assert_eq!(request_flow(&request).as_deref(), Some("answered-incoming"));
+        }
+
+        #[test]
+        fn verification_finished_incoming_is_not_claimed() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            assert!(matches!(
+                gate.admit_incoming(&request, FakeFlow::finished("dead-incoming"), false),
                 IncomingAdmission::Busy
             ));
             assert_eq!(request_flow(&request), None);
@@ -40201,18 +40254,32 @@ mod verification_failure_categories {
             );
         }
 
-        let reply = unsafe {
-            let id = std::ffi::CString::new(flow_id.as_str()).unwrap();
-            take(super::mx_rust_cancel_verification(ptr, id.as_ptr()))
+        // An SDK-internal cancel (no cancel FFI, so the gate stays current) must still terminate the poll loop visibly.
+        let direct = {
+            let slot = bridge.active_request.lock().expect("request slot");
+            slot.as_ref().expect("claimed request").clone()
         };
-        assert!(reply.is_empty(), "cancel dispatch: {reply}");
-        let cancelled = wait_for_event(
+        runtime
+            .block_on(async { direct.cancel().await })
+            .expect("direct SDK cancel");
+        let failure = wait_for_event(
             &bridge,
-            |event| event["type"] == "verification_cancelled",
+            |event| {
+                event["type"] == "verification_failed"
+                    && event["flow_id"].as_str() == Some(flow_id.as_str())
+            },
             Duration::from_secs(10),
         );
-        assert_eq!(cancelled["flow_id"], flow_id.as_str());
-        assert_eq!(cancelled["category"], "cancelled_local");
+        assert_eq!(failure["category"], "unknown", "{failure}");
+        assert_eq!(failure["we_started"], true);
+        let cancellations = queued_events(&bridge)
+            .into_iter()
+            .filter(|event| {
+                event["type"] == "verification_cancelled"
+                    && event["flow_id"].as_str() == Some(flow_id.as_str())
+            })
+            .count();
+        assert_eq!(cancellations, 0, "an SDK-internal cancel also emitted a user cancel");
     }
 }
 
