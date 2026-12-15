@@ -6103,12 +6103,17 @@ impl VerificationStartGate {
             return IncomingAdmission::Busy;
         };
         match guard.as_ref() {
-            Some(old) if !old.is_finished() && old.flow_key() == value.flow_key() => {
+            Some(old)
+                if !old.is_finished()
+                    && old.flow_key() == value.flow_key()
+                    && old.peer_key() == value.peer_key() =>
+            {
                 IncomingAdmission::AlreadyClaimed
             }
             Some(old)
                 if !old.is_finished()
                     && !old.we_started()
+                    && old.peer_key() == value.peer_key()
                     && old.pending() == PendingRequest::Waiting =>
             {
                 let old = guard.take().expect("occupant checked");
@@ -24354,6 +24359,7 @@ mod tests {
         #[derive(Debug)]
         struct FakeFlow {
             flow_id: String,
+            peer: String,
             finished: bool,
             started: bool,
             answered: bool,
@@ -24361,8 +24367,12 @@ mod tests {
 
         impl FakeFlow {
             fn live(flow_id: &str) -> Self {
+                Self::live_from(flow_id, "@peer:example.org")
+            }
+            fn live_from(flow_id: &str, peer: &str) -> Self {
                 Self {
                     flow_id: flow_id.to_owned(),
+                    peer: peer.to_owned(),
                     finished: false,
                     started: false,
                     answered: false,
@@ -24371,6 +24381,7 @@ mod tests {
             fn live_outgoing(flow_id: &str) -> Self {
                 Self {
                     flow_id: flow_id.to_owned(),
+                    peer: "@peer:example.org".to_owned(),
                     finished: false,
                     started: true,
                     answered: false,
@@ -24379,6 +24390,7 @@ mod tests {
             fn answered(flow_id: &str) -> Self {
                 Self {
                     flow_id: flow_id.to_owned(),
+                    peer: "@peer:example.org".to_owned(),
                     finished: false,
                     started: false,
                     answered: true,
@@ -24387,6 +24399,7 @@ mod tests {
             fn finished(flow_id: &str) -> Self {
                 Self {
                     flow_id: flow_id.to_owned(),
+                    peer: "@peer:example.org".to_owned(),
                     finished: true,
                     started: false,
                     answered: false,
@@ -24408,7 +24421,7 @@ mod tests {
 
         impl PendingRequestView for FakeFlow {
             fn peer_key(&self) -> &str {
-                ""
+                &self.peer
             }
 
             fn pending(&self) -> PendingRequest {
@@ -24476,7 +24489,7 @@ mod tests {
         }
 
         #[test]
-        fn incoming_admission_cannot_overwrite_a_concurrent_outgoing_request() {
+        fn verification_incoming_admission_cannot_overwrite_a_concurrent_outgoing_request() {
             let (request, sas, qr) = slots();
             let gate = crate::VerificationStartGate::default();
             let events: crate::EventQueueRef = Arc::new(Mutex::new(Default::default()));
@@ -24498,7 +24511,7 @@ mod tests {
         }
 
         #[test]
-        fn incoming_admission_reserves_the_slot_before_delivery() {
+        fn verification_incoming_admission_reserves_the_slot_before_delivery() {
             let (request, sas, qr) = slots();
             let gate = crate::VerificationStartGate::default();
             let events: crate::EventQueueRef = Arc::new(Mutex::new(Default::default()));
@@ -24563,6 +24576,22 @@ mod tests {
                 IncomingAdmission::Busy
             ));
             assert_eq!(request_flow(&request).as_deref(), Some("answered-incoming"));
+        }
+
+        #[test]
+        fn verification_incoming_from_another_peer_does_not_supersede_a_waiting_one() {
+            let (request, _, _) = slots();
+            let gate = crate::VerificationStartGate::default();
+            *request.lock().unwrap() = Some(FakeFlow::live("first-incoming"));
+            assert!(matches!(
+                gate.admit_incoming(
+                    &request,
+                    FakeFlow::live_from("second-incoming", "@other:example.org"),
+                    false
+                ),
+                IncomingAdmission::Busy
+            ));
+            assert_eq!(request_flow(&request).as_deref(), Some("first-incoming"));
         }
 
         #[test]
