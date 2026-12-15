@@ -3542,7 +3542,7 @@ QVariantMap TimelineModel::layoutMetadataAt(int row) const
         || e.type == TimelineEvent::Audio
         || e.type == TimelineEvent::Sticker;
     const bool hasCaption = !e.redacted && isMediaRow
-        && !body.isEmpty()
+        && e.type != TimelineEvent::Sticker && !body.isEmpty()
         && (filename.isEmpty()
             || body.compare(filename, Qt::CaseInsensitive) != 0);
 

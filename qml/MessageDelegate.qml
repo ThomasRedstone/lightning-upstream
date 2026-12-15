@@ -1638,7 +1638,7 @@ Item {
     readonly property real uploadProgress:
         model.uploadProgress === undefined ? -1 : model.uploadProgress
     readonly property bool mediaCaptionBody: {
-        if (!mediaRowBody) return false
+        if (!mediaRowBody || model.isSticker === true) return false
         var body = (model.body || "").trim()
         var name = (model.mediaFilename || "").trim()
         return body.length > 0
