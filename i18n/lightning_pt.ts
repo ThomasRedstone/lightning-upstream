@@ -10315,7 +10315,7 @@ Orientação EXIF: %4</translation>
         <translation>Pré-visualizações de mensagens na lista de salas</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>Substituir pelo tema importado</translation>
     </message>
@@ -10451,7 +10451,7 @@ Orientação EXIF: %4</translation>
         <translation>Desagrupar %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>Texto secundário em painéis e cartões</translation>
     </message>
@@ -10557,24 +10557,24 @@ Orientação EXIF: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>O meu tema</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>Cópia de %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Já tem o número máximo de temas.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>Isso não parece um tema partilhado.</translation>
@@ -10583,11 +10583,6 @@ Orientação EXIF: %4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>Tema partilhado</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Esse tema não tem cores.</translation>
     </message>
 </context>
 <context>

@@ -10315,7 +10315,7 @@ EXIF ওরিয়েন্টেশন: %4</translation>
         <translation>রুমের তালিকায় বার্তার প্রিভিউ</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>আমদানি করা থিম দিয়ে প্রতিস্থাপন করুন</translation>
     </message>
@@ -10451,7 +10451,7 @@ EXIF ওরিয়েন্টেশন: %4</translation>
         <translation>%1 গোষ্ঠীমুক্ত করুন</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>প্যানেল ও কার্ডে গৌণ লেখা</translation>
     </message>
@@ -10557,24 +10557,24 @@ EXIF ওরিয়েন্টেশন: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>আমার থিম</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>%1-এর অনুলিপি</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>আপনার ইতিমধ্যেই সর্বোচ্চ সংখ্যক থিম আছে।</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>এটি শেয়ার করা থিমের মতো মনে হচ্ছে না।</translation>
@@ -10583,11 +10583,6 @@ EXIF ওরিয়েন্টেশন: %4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>শেয়ার করা থিম</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>ওই থিমে কোনো রঙ নেই।</translation>
     </message>
 </context>
 <context>

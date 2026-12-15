@@ -10353,7 +10353,7 @@ EXIF orientation: %4</source>
         <translation>Превью сообщений в списке комнат</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>Заменить импортированной темой</translation>
     </message>
@@ -10489,7 +10489,7 @@ EXIF orientation: %4</source>
         <translation>Разгруппировать %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>Вторичный текст на панелях и карточках</translation>
     </message>
@@ -10595,24 +10595,24 @@ EXIF orientation: %4</source>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Моя тема</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>Копия %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>У вас уже максимальное количество тем.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>Это не похоже на общую тему.</translation>
@@ -10621,11 +10621,6 @@ EXIF orientation: %4</source>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>Общая тема</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>В этой теме нет ни одного цвета.</translation>
     </message>
 </context>
 <context>

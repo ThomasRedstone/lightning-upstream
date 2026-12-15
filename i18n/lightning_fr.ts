@@ -10315,7 +10315,7 @@ Orientation EXIF : %4</translation>
         <translation>Aperçus des messages dans la liste des salons</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>Remplacer par le thème importé</translation>
     </message>
@@ -10451,7 +10451,7 @@ Orientation EXIF : %4</translation>
         <translation>Dissocier %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>Texte secondaire sur les panneaux et les cartes</translation>
     </message>
@@ -10557,24 +10557,24 @@ Orientation EXIF : %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Mon thème</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>Copie de %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Vous avez déjà le nombre maximal de thèmes.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>Cela ne ressemble pas à un thème partagé.</translation>
@@ -10583,11 +10583,6 @@ Orientation EXIF : %4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>Thème partagé</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Ce thème ne contient aucune couleur.</translation>
     </message>
 </context>
 <context>

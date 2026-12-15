@@ -10353,7 +10353,7 @@ EXIF orientacija: %4</translation>
         <translation>Žinučių peržiūros kambarių sąraše</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>Pakeisti importuota tema</translation>
     </message>
@@ -10489,7 +10489,7 @@ EXIF orientacija: %4</translation>
         <translation>Išskaidyti %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>Antrinis tekstas skydeliuose ir kortelėse</translation>
     </message>
@@ -10595,24 +10595,24 @@ EXIF orientacija: %4</translation>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>Mano tema</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>%1 kopija</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>Jau turite didžiausią temų skaičių.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>Tai neatrodo kaip bendra tema.</translation>
@@ -10621,11 +10621,6 @@ EXIF orientacija: %4</translation>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>Bendrinama tema</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>Toje temoje nėra spalvų.</translation>
     </message>
 </context>
 <context>

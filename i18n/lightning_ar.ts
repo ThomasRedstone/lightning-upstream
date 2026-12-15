@@ -10467,7 +10467,7 @@ EXIF orientation: %4</source>
         <translation>معاينات الرسائل في قائمة الغرف</translation>
     </message>
     <message>
-        <location line="+1174"/>
+        <location line="+1170"/>
         <source>Replace with the imported theme</source>
         <translation>الاستبدال بالسمة المستوردة</translation>
     </message>
@@ -10603,7 +10603,7 @@ EXIF orientation: %4</source>
         <translation>فك تجميع %1</translation>
     </message>
     <message>
-        <location line="-2058"/>
+        <location line="-2054"/>
         <source>Secondary text on panels and cards</source>
         <translation>النص الثانوي على اللوحات والبطاقات</translation>
     </message>
@@ -10709,24 +10709,24 @@ EXIF orientation: %4</source>
     </message>
     <message>
         <location line="+916"/>
-        <location line="+208"/>
+        <location line="+204"/>
         <location line="+28"/>
         <location line="+207"/>
         <source>My theme</source>
         <translation>سمتي</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-414"/>
         <source>%1 copy</source>
         <translation>نسخة من %1</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+92"/>
         <source>You already have the maximum number of themes.</source>
         <translation>لديك بالفعل الحد الأقصى من السمات.</translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-39"/>
         <location line="+5"/>
         <source>That does not look like a shared theme.</source>
         <translation>هذا لا يبدو سمة مشاركة.</translation>
@@ -10735,11 +10735,6 @@ EXIF orientation: %4</source>
         <location line="+8"/>
         <source>Shared theme</source>
         <translation>سمة مشاركة</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>That theme has no colours in it.</source>
-        <translation>تلك السمة لا تحتوي على أي ألوان.</translation>
     </message>
 </context>
 <context>
