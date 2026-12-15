@@ -1179,6 +1179,10 @@ private:
     bool ensureRustHandleForStorePath(const QString &storePath,
                                       const QString &slug);
     void applyStoreProtection(const QString &slug);
+    // Refuses a fresh protected sign-in whose keys no store could keep,
+    // before any handle or store exists; `signedIn` says the server already
+    // accepted this sign-in (browser flows), so the words differ.
+    bool refuseFreshProtectedSignIn(bool signedIn);
     void adoptOpeningStoreKeys();
     void applySearchStoreKey(const QString &slug, const QString &storePath);
     void applyMediaStoreKey(const QString &slug);
