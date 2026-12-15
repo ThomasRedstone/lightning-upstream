@@ -205,6 +205,30 @@ private slots:
         QSKIP("glibc only");
 #endif
     }
+
+    void aPromptTrimNeedsNoQuietOrGapWindow()
+    {
+        using lightning::shouldIdleTrim;
+        using lightning::shouldPromptTrim;
+        auto s = ready();
+        s.msSinceInput = 0;
+        s.msSinceLastTrim = 0;
+        QVERIFY(!shouldIdleTrim(s));
+        QVERIFY(shouldPromptTrim(true, 0));
+        QVERIFY(!shouldPromptTrim(false, 0));
+        QVERIFY(!shouldPromptTrim(true, 1));
+    }
+
+    void aPromptTrimArmsAnImminentCheck()
+    {
+#if defined(LIGHTNING_IDLE_TRIM)
+        lightning::IdleTrim trim;
+        trim.requestPromptTrim();
+        QVERIFY(trim.checkArmed());
+#else
+        QSKIP("glibc only");
+#endif
+    }
 };
 
 QTEST_GUILESS_MAIN(AllocatorPolicyTest)

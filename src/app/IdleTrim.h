@@ -50,6 +50,14 @@ inline bool shouldIdleTrim(const IdleTrimState &s)
     return s.windowHidden || s.msSinceInput >= kIdleTrimQuietMs;
 }
 
+// A room switch frees a whole timeline at once; the quiet/gap gates would
+// keep that heap resident through the next interaction, so a prompted trim
+// skips them. The pool job still rechecks the free floor and live calls.
+inline bool shouldPromptTrim(bool promptArmed, int activeCalls)
+{
+    return promptArmed && activeCalls <= 0;
+}
+
 inline qint64 idleTrimWaitMs(const IdleTrimState &s)
 {
     if (s.activeCalls > 0 || s.freeArenaBytes < 0
@@ -91,6 +99,17 @@ public:
 #if defined(LIGHTNING_IDLE_TRIM)
         if (!m_timer.isActive() || m_timer.remainingTime() > 5000)
             m_timer.start(5000);
+#endif
+    }
+
+    // Arms an imminent trim check for a large release the app just made
+    // (a room switch); bypasses the quiet and gap gates in onTimeout().
+    void requestPromptTrim()
+    {
+#if defined(LIGHTNING_IDLE_TRIM)
+        m_promptPending = true;
+        if (!m_timer.isActive() || m_timer.remainingTime() > 1000)
+            m_timer.start(1000);
 #endif
     }
 
@@ -139,8 +158,12 @@ protected:
         s.freeArenaBytes = std::numeric_limits<qint64>::max();
         const qint64 last = lastTrimAtMs().load();
         s.msSinceLastTrim = last < 0 ? -1 : nowMs() - last;
+        const bool prompt = m_promptPending;
+        m_promptPending = false;
         qint64 wait = kIdleTrimMinGapMs;
-        if (shouldIdleTrim(s))
+        if (shouldPromptTrim(prompt, s.activeCalls))
+            runTrim();
+        else if (shouldIdleTrim(s))
             runTrim();
         else if (const qint64 w = idleTrimWaitMs(s); w >= 0)
             wait = qMax<qint64>(w, 1000);
@@ -232,6 +255,7 @@ private:
 
     QTimer m_timer;
     QElapsedTimer m_sinceInput;
+    bool m_promptPending = false;
 };
 
 }
