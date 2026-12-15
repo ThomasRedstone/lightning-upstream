@@ -3424,6 +3424,9 @@ Item {
                                             if (why === "verified_user_unsigned_device")
                                                 return qsTr("%1 • not sent: a recipient's device is unsigned")
                                                     .arg(ts)
+                                            if (why === "unsupported_encryption")
+                                                return qsTr("%1 • not sent: unsupported encryption in this room")
+                                                    .arg(ts)
                                             return qsTr("%1 • not sent: an unknown error occurred")
                                                 .arg(ts)
                                         }

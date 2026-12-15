@@ -12195,7 +12195,7 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../src/models/TimelineModel.cpp" line="+4030"/>
+        <location filename="../src/models/TimelineModel.cpp" line="+4031"/>
         <source>Voice message</source>
         <translation>ভয়েস বার্তা</translation>
     </message>
@@ -14446,7 +14446,7 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../qml/MessageDelegate.qml" line="+7001"/>
+        <location filename="../qml/MessageDelegate.qml" line="+7004"/>
         <source>Image %1 of %2</source>
         <translation>%2টির মধ্যে ছবি %1</translation>
     </message>
@@ -18867,7 +18867,7 @@ Signing out and signing in again is the only fix.</source>
 <context>
     <name>MessageDelegate</name>
     <message>
-        <location filename="../qml/MessageDelegate.qml" line="-5149"/>
+        <location filename="../qml/MessageDelegate.qml" line="-5152"/>
         <source>Today</source>
         <translation>আজ</translation>
     </message>
@@ -18915,14 +18915,14 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="+108"/>
-        <location line="+1138"/>
+        <location line="+1141"/>
         <location line="+1640"/>
         <location line="+1649"/>
         <source>Reply</source>
         <translation>উত্তর</translation>
     </message>
     <message>
-        <location line="-4411"/>
+        <location line="-4414"/>
         <source>(original message not loaded)</source>
         <translation>(মূল বার্তা লোড হয়নি)</translation>
     </message>
@@ -18977,12 +18977,12 @@ Signing out and signing in again is the only fix.</source>
         <translation>লিঙ্ক</translation>
     </message>
     <message>
-        <location line="+3361"/>
+        <location line="+3364"/>
         <source>Open this thread</source>
         <translation>এই থ্রেডটি খুলুন</translation>
     </message>
     <message>
-        <location line="-977"/>
+        <location line="-980"/>
         <source>Show the link preview again</source>
         <translation>আবার লিঙ্ক প্রিভিউ দেখান</translation>
     </message>
@@ -19007,7 +19007,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>%1 • পাঠানো হচ্ছে…</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+61"/>
         <source>edited — show edit history</source>
         <translation>সম্পাদিত — সম্পাদনার ইতিহাস দেখুন</translation>
     </message>
@@ -19145,7 +19145,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>থ্রেডে উত্তর দিন</translation>
     </message>
     <message>
-        <location line="-5419"/>
+        <location line="-5422"/>
         <source>Watch together</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19238,12 +19238,12 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="+126"/>
         <location line="+30"/>
-        <location line="+2914"/>
+        <location line="+2917"/>
         <source>Review identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2135"/>
+        <location line="-2138"/>
         <location line="+10"/>
         <source>Copied</source>
         <translation type="unfinished"></translation>
@@ -19306,6 +19306,11 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="+3"/>
         <source>%1 • not sent: a recipient&apos;s device is unsigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 • not sent: unsupported encryption in this room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -19748,7 +19753,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>সম্পাদনা</translation>
     </message>
     <message>
-        <location line="-4670"/>
+        <location line="-4673"/>
         <source>%1 B</source>
         <translation>%1 B</translation>
     </message>
@@ -19782,22 +19787,22 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="-728"/>
         <location line="+726"/>
-        <location line="+4679"/>
+        <location line="+4682"/>
         <location line="+479"/>
         <location line="+805"/>
         <source>GIF</source>
         <translation>GIF</translation>
     </message>
     <message>
-        <location line="-6689"/>
+        <location line="-6692"/>
         <location line="+53"/>
         <location line="+672"/>
-        <location line="+5583"/>
+        <location line="+5586"/>
         <source>Image</source>
         <translation>ছবি</translation>
     </message>
     <message>
-        <location line="-6306"/>
+        <location line="-6309"/>
         <source>Attachment</source>
         <translation>সংযুক্তি</translation>
     </message>
@@ -19828,13 +19833,13 @@ Signing out and signing in again is the only fix.</source>
         <translation>থ্রেড খুলুন</translation>
     </message>
     <message>
-        <location line="+2259"/>
+        <location line="+2262"/>
         <source>Back to the room</source>
         <translation>রুমে ফিরে যান</translation>
     </message>
     <message>
-        <location line="-3886"/>
-        <location line="+3918"/>
+        <location line="-3889"/>
+        <location line="+3921"/>
         <source>in thread</source>
         <translation>থ্রেডে</translation>
     </message>
@@ -19844,7 +19849,7 @@ Signing out and signing in again is the only fix.</source>
         <translation>থ্রেড</translation>
     </message>
     <message>
-        <location line="-1474"/>
+        <location line="-1477"/>
         <source>Message deleted</source>
         <translation>বার্তা মুছে ফেলা হয়েছে</translation>
     </message>
@@ -19860,7 +19865,7 @@ Signing out and signing in again is the only fix.</source>
     </message>
     <message>
         <location line="-2983"/>
-        <location line="+3006"/>
+        <location line="+3009"/>
         <source>(edited)</source>
         <translation>(সম্পাদিত)</translation>
     </message>
@@ -20004,12 +20009,12 @@ Signing out and signing in again is the only fix.</source>
         <translation>উত্তরের লক্ষ্য</translation>
     </message>
     <message>
-        <location line="-2827"/>
+        <location line="-2830"/>
         <source>Show preview</source>
         <translation>প্রাকদর্শন দেখান</translation>
     </message>
     <message>
-        <location line="+2665"/>
+        <location line="+2668"/>
         <source>Remove edits?</source>
         <translation>সম্পাদনা সরাবেন?</translation>
     </message>
@@ -20123,10 +20128,10 @@ Signing out and signing in again is the only fix.</source>
         <translation>স্টিকার লোড হয়নি — আবার চেষ্টা করতে ক্লিক করুন</translation>
     </message>
     <message>
-        <location line="-7110"/>
+        <location line="-7113"/>
         <location line="+57"/>
         <location line="+675"/>
-        <location line="+5581"/>
+        <location line="+5584"/>
         <location line="+1076"/>
         <location line="+93"/>
         <source>Video</source>
@@ -20139,9 +20144,9 @@ Signing out and signing in again is the only fix.</source>
         <translation>ভিডিও</translation>
     </message>
     <message>
-        <location line="-7493"/>
+        <location line="-7496"/>
         <location line="+728"/>
-        <location line="+5685"/>
+        <location line="+5688"/>
         <location line="+1279"/>
         <location line="+2"/>
         <location line="+29"/>

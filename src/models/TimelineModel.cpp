@@ -50,6 +50,7 @@ QString sendErrorCategory(const QString &raw)
         QStringLiteral("verified_identity_changed"),
         QStringLiteral("verified_user_unsigned_device"),
         QStringLiteral("cross_verification_required"),
+        QStringLiteral("unsupported_encryption"),
         QStringLiteral("unknown"),
     };
     if (raw.isEmpty() || kFixed.contains(raw))

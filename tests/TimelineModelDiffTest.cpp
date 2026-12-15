@@ -1533,6 +1533,7 @@ void TimelineModelDiffTest::sendRefusalCategoriesAreAllowListedWithoutResending(
         QStringLiteral("own_session_unverified"),
         QStringLiteral("verified_identity_changed"),
         QStringLiteral("verified_user_unsigned_device"),
+        QStringLiteral("unsupported_encryption"),
     };
     for (const QString &category : fixed) {
         TimelineEvent failed = makeEvent(QString(), QStringLiteral("nope"),
