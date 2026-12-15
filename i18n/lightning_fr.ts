@@ -11959,7 +11959,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+242"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+243"/>
         <source>Unable to decrypt</source>
         <translation>Déchiffrement impossible</translation>
     </message>
@@ -12200,7 +12200,17 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Message vocal</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="+20"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished">Appel lancé</translation>
+    </message>
+    <message>
+        <location line="-23"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>

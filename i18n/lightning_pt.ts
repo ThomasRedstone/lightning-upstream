@@ -11959,7 +11959,7 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+242"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+243"/>
         <source>Unable to decrypt</source>
         <translation>Não é possível desencriptar</translation>
     </message>
@@ -12200,7 +12200,17 @@ Terminar a sessão e voltar a iniciá-la é a única solução.</translation>
         <translation>Mensagem de voz</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="+20"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished">Chamada iniciada</translation>
+    </message>
+    <message>
+        <location line="-23"/>
         <source>Audio</source>
         <translation>Áudio</translation>
     </message>

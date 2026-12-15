@@ -157,17 +157,25 @@ impl Backfill {
 }
 
 pub(crate) fn pick_preview(newest_first: &[TimelineEvent]) -> Option<Outcome> {
-    let (event, ts) = newest_first
-        .iter()
-        .filter(|event| !crate::timeline::is_redacted(event.raw()))
-        .find_map(|event| Some((event, crate::event_ordering_stamp_ms(event)?)))?;
-    let raw = event.raw();
-    if raw.get_field::<String>("type").ok().flatten().as_deref() == Some("m.room.encrypted") {
-        return Some(Outcome::Undecryptable(ts, event.event_id().map(Into::into)));
+    for event in newest_first.iter().filter(|event| !crate::timeline::is_redacted(event.raw())) {
+        let raw = event.raw();
+        let sender = raw.get_field::<OwnedUserId>("sender").ok().flatten();
+        if let Some(line) = crate::call_preview_line(raw) {
+            if let Some(ts) = crate::call_preview_stamp_ms(event) {
+                return Some(Outcome::Found(line, ts, sender));
+            }
+            continue;
+        }
+        let Some(ts) = crate::event_ordering_stamp_ms(event) else { continue };
+        if raw.get_field::<String>("type").ok().flatten().as_deref() == Some("m.room.encrypted") {
+            return Some(Outcome::Undecryptable(ts, event.event_id().map(Into::into)));
+        }
+        let text = crate::raw_event_preview_line(raw);
+        if !text.is_empty() {
+            return Some(Outcome::Found(text, ts, sender));
+        }
     }
-    let text = crate::raw_event_preview_line(raw);
-    let sender = raw.get_field::<OwnedUserId>("sender").ok().flatten();
-    if text.is_empty() { None } else { Some(Outcome::Found(text, ts, sender)) }
+    None
 }
 
 /// Not every homeserver leaves an ignored user's events out of `/messages`.
@@ -697,6 +705,42 @@ mod tests {
         let page = vec![raw(churn(40)), raw(churn(30)), raw(message(20, "last words")),
                         raw(message(10, "older"))];
         assert_eq!(pick_preview(&page), Some(Outcome::Found("last words".to_owned(), 20, Some(uid("@a:x")))));
+    }
+
+    #[test]
+    fn a_decrypted_call_event_is_the_preview_and_retires_a_stale_undecryptable() {
+        let call = |kind: &str, ts: u64, content: serde_json::Value| {
+            raw(json!({
+                "type": kind, "event_id": format!("$c{ts}:x"), "room_id": "!a:example.org",
+                "sender": "@a:x", "origin_server_ts": ts, "content": content
+            }))
+        };
+        // Fresh-DM shape: churn above, decrypted call newest, message below.
+        let page = vec![
+            raw(churn(50)),
+            call("org.matrix.msc4075.rtc.notification", 40, json!({ "notification_type": "ring" })),
+            raw(message(20, "last words")),
+        ];
+        assert_eq!(
+            pick_preview(&page),
+            Some(Outcome::Found(crate::kind_preview("call", "started"), 40, Some(uid("@a:x"))))
+        );
+        let declined = vec![call("m.rtc.notification", 40, json!({ "declined_by": ["@b:x"] }))];
+        assert_eq!(
+            pick_preview(&declined),
+            Some(Outcome::Found(crate::kind_preview("call", "ended"), 40, Some(uid("@a:x"))))
+        );
+        // A still-undecryptable newest event keeps its marker over a call below.
+        let utd = raw(json!({
+            "type": "m.room.encrypted", "event_id": "$u:x", "sender": "@a:x",
+            "origin_server_ts": 30,
+            "content": { "algorithm": "m.megolm.v1.aes-sha2", "ciphertext": "x" }
+        }));
+        let page = vec![utd, call("m.call.invite", 20, json!({}))];
+        assert_eq!(
+            pick_preview(&page),
+            Some(Outcome::Undecryptable(30, Some(OwnedEventId::try_from("$u:x").unwrap())))
+        );
     }
 
     #[test]

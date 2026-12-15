@@ -40,6 +40,8 @@ struct German : QTranslator {
         if (s == "Image") return QStringLiteral("Bild");
         if (s == "Voice message") return QStringLiteral("Sprachnachricht");
         if (s == "Poll: %1") return QStringLiteral("Umfrage: %1");
+        if (s == "Call started") return QStringLiteral("Anruf gestartet");
+        if (s == "Call ended") return QStringLiteral("Anruf beendet");
         if (s == "%n image(s)")
             return n == 1 ? QStringLiteral("%n Bild") : QStringLiteral("%n Bilder");
         return {};
@@ -139,6 +141,29 @@ private Q_SLOTS:
             RoomInfo{});
         QCOMPARE(body.lastMessagePreview, QStringLiteral("Image"));
         QCOMPARE(body.previewKind, Kind::Text);
+    }
+
+    void aCallKindFromTheBridgeReplacesTheUndecryptablePlaceholder()
+    {
+        German german;
+        Installed on(&german);
+        const auto ingest = [](const QString &english, const QString &arg) {
+            return matrix::rust_rooms::roomInfoFromJson(
+                payload({ { QStringLiteral("last_message_preview"), english },
+                          { QStringLiteral("last_message_preview_kind"), QStringLiteral("call") },
+                          { QStringLiteral("last_message_preview_arg"), arg } }),
+                RoomInfo{}).lastMessagePreview;
+        };
+        QCOMPARE(ingest(QStringLiteral("Call started"), QStringLiteral("started")),
+                 QStringLiteral("Anruf gestartet"));
+        QCOMPARE(ingest(QStringLiteral("Call ended"), QStringLiteral("ended")),
+                 QStringLiteral("Anruf beendet"));
+        const RoomInfo call = matrix::rust_rooms::roomInfoFromJson(
+            payload({ { QStringLiteral("last_message_preview"), QStringLiteral("Call started") },
+                      { QStringLiteral("last_message_preview_kind"), QStringLiteral("call") },
+                      { QStringLiteral("last_message_preview_arg"), QStringLiteral("started") } }),
+            RoomInfo{});
+        QCOMPARE(call.previewKind, Kind::Call);
     }
 
     void aNewMessageClearsTheKind()

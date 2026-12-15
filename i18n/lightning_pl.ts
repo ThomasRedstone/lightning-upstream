@@ -12005,7 +12005,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+78"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+79"/>
         <source>%1 created the room.</source>
         <translation>%1 utworzył(a) pokój.</translation>
     </message>
@@ -12271,6 +12271,16 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
             <numerusform>%n załączniki</numerusform>
             <numerusform>%n załączników</numerusform>
         </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished">Rozpoczęto połączenie</translation>
     </message>
 </context>
 <context>
