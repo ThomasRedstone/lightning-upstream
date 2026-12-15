@@ -56,9 +56,9 @@ case (`ffi-wrapper-contract`) unless a runtime suite already owns the row (`oper
 
 ## Totals
 
-- Exported declarations: **419** (374 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
-- Kinds: accepted 177, send 69, auth 36, sub 36, sync 59, control 28, job 14.
-- Asynchronous rows without a usable correlation key: **133** (recorded per row in the residual block below).
+- Exported declarations: **420** (375 string/buffer-returning `char*`/`unsigned char*`, 45 handle/status/void/number returns).
+- Kinds: accepted 177, send 69, auth 37, sub 36, sync 59, control 28, job 14.
+- Asynchronous rows without a usable correlation key: **134** (recorded per row in the residual block below).
 - Ignored-return call sites in `src/matrix/RustSdkMatrixClient.cpp`: **57**
   (32 legacy-contract, 25 fire-and-forget).
 - Every row names `ffi-wrapper-contract` as its structural test. Runtime evidence per family is
