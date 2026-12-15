@@ -1595,7 +1595,7 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12691"/>
+        <location filename="../src/app/AppController.cpp" line="+12686"/>
         <source>Room invitation</source>
         <translation>Invitación a una sala</translation>
     </message>
@@ -1718,7 +1718,7 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>Llamada entrante</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-9552"/>
+        <location filename="../src/app/AppController.cpp" line="-9547"/>
         <source>The sign-out was cancelled because the account changed. Nothing was reset.</source>
         <translation>El cierre de sesión se canceló porque la cuenta cambió. No se restableció nada.</translation>
     </message>
@@ -1770,13 +1770,13 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7803"/>
+        <location line="+7798"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>Sin conexión</translation>
     </message>
     <message>
-        <location line="-9162"/>
+        <location line="-9157"/>
         <source>Connecting…</source>
         <translation>Conectando…</translation>
     </message>
@@ -1847,27 +1847,27 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6158"/>
+        <location line="+6153"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning no pudo leer el archivo seleccionado.</translation>
     </message>
     <message>
-        <location line="-6164"/>
+        <location line="-6159"/>
         <location line="+23"/>
-        <location line="+6156"/>
+        <location line="+6151"/>
         <source>A room-key import is already in progress.</source>
         <translation>Ya hay una importación de claves de sala en curso.</translation>
     </message>
     <message>
-        <location line="-6176"/>
-        <location line="+6177"/>
+        <location line="-6171"/>
+        <location line="+6172"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>No has iniciado sesión.</translation>
     </message>
     <message>
-        <location line="-7537"/>
+        <location line="-7532"/>
         <source>Room-key import failed.</source>
         <translation>Falló la importación de claves de sala.</translation>
     </message>
@@ -1937,7 +1937,7 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>La imagen es demasiado grande: %1×%1 como máximo.</translation>
     </message>
     <message>
-        <location line="+823"/>
+        <location line="+818"/>
         <source>Enter a size limit from 1 to 2000 MB.</source>
         <translation>Introduce un límite de tamaño de 1 a 2000 MB.</translation>
     </message>
@@ -1953,7 +1953,7 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>Usa fechas reales en formato YYYY-MM-DD, con «Desde» no posterior a «Hasta».</translation>
     </message>
     <message>
-        <location line="-8655"/>
+        <location line="-8650"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
@@ -2134,14 +2134,14 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
     </message>
     <message>
         <location line="+8"/>
-        <location line="+2631"/>
+        <location line="+2626"/>
         <location line="+41"/>
         <location line="+201"/>
         <source>This build has no Rust SDK backend.</source>
         <translation>Esta compilación no incluye el backend del SDK de Rust.</translation>
     </message>
     <message>
-        <location line="-2569"/>
+        <location line="-2564"/>
         <source>That message is no longer available; showing the latest messages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2207,14 +2207,14 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>Ya no estás en esa sala, así que no se puede abrir.</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+317"/>
         <location line="+48"/>
         <source>No room is open.</source>
         <translation>No hay ninguna sala abierta.</translation>
     </message>
     <message>
-        <location line="-1039"/>
-        <location line="+993"/>
+        <location line="-1034"/>
+        <location line="+988"/>
         <location line="+66"/>
         <source>Choose a file on this computer.</source>
         <translation>Elige un archivo de este equipo.</translation>
@@ -2401,8 +2401,8 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>El nombre visible no puede superar los %1 caracteres.</translation>
     </message>
     <message>
-        <location line="-7344"/>
-        <location line="+7512"/>
+        <location line="-7339"/>
+        <location line="+7507"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
@@ -22894,7 +22894,7 @@ La única solución es cerrar sesión y volver a iniciarla.</translation>
 <context>
     <name>PaneManager</name>
     <message>
-        <location filename="../src/app/PaneManager.cpp" line="+924"/>
+        <location filename="../src/app/PaneManager.cpp" line="+936"/>
         <source>Side-by-side panes need the Matrix SDK backend.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30969,12 +30969,12 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <location line="+7"/>
         <location line="+10"/>
         <location line="+51"/>
-        <location line="+3529"/>
+        <location line="+3536"/>
         <source>Lightning could not completely reset the local session for this account. Check the application logs and filesystem permissions, then try again.</source>
         <translation>Lightning no pudo restablecer por completo la sesión local de esta cuenta. Revisa los registros de la aplicación y los permisos del sistema de archivos, y vuelve a intentarlo.</translation>
     </message>
     <message>
-        <location line="-3543"/>
+        <location line="-3550"/>
         <source>Local Lightning session rebuilt. The previous encryption store was moved aside, not deleted, and is still in this account&apos;s data directory. You can sign in again.</source>
         <translation>Se ha reconstruido la sesión local de Lightning. El almacén de cifrado anterior se ha apartado, no se ha eliminado, y sigue en la carpeta de datos de esta cuenta. Ya puedes iniciar sesión de nuevo.</translation>
     </message>
@@ -30987,7 +30987,7 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6779"/>
+        <location line="+6787"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -30996,15 +30996,15 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <translation>No has iniciado sesión.</translation>
     </message>
     <message>
-        <location line="-7282"/>
+        <location line="-7290"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7077"/>
+        <location line="+7085"/>
         <source>Unknown room: %1</source>
         <translation>Sala desconocida: %1</translation>
     </message>
     <message>
-        <location line="-7284"/>
+        <location line="-7292"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31012,7 +31012,7 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4190"/>
+        <location line="+4197"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>No se pudo enviar la pegatina.</translation>
@@ -31121,7 +31121,7 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <translation>No se pudo completar la acción de la encuesta.</translation>
     </message>
     <message>
-        <location line="-8694"/>
+        <location line="-8701"/>
         <source>This account&apos;s data is still in use by a background session. Wait a moment and try again.</source>
         <translation>Los datos de esta cuenta siguen en uso por una sesión en segundo plano. Espera un momento e inténtalo de nuevo.</translation>
     </message>
@@ -31151,7 +31151,7 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <translation>Introduce tu contraseña.</translation>
     </message>
     <message>
-        <location line="+7509"/>
+        <location line="+7516"/>
         <source>Message could not be sent. You can retry from the message&apos;s Retry action.</source>
         <translation>No se pudo enviar el mensaje. Puedes volver a intentarlo con la acción Reintentar del mensaje.</translation>
     </message>
@@ -31161,7 +31161,7 @@ Estos enlaces permanecen en el estado de la sala. Abre la sucesora desde el avis
         <translation>No se pudo abrir la cronología de la sala.</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+13"/>
         <source>Room-key import failed.</source>
         <translation>No se pudieron importar las claves de la sala.</translation>

@@ -1596,7 +1596,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     <name>AppController</name>
     <message>
         <location filename="../qml/LoginScreen.qml" line="+441"/>
-        <location filename="../src/app/AppController.cpp" line="+11348"/>
+        <location filename="../src/app/AppController.cpp" line="+11343"/>
         <location line="+25"/>
         <location line="+840"/>
         <location line="+572"/>
@@ -1604,7 +1604,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Lightning kann die gespeicherten Anmeldungen dieses Geräts gerade nicht lesen – der System-Schlüsselbund ist gesperrt oder nicht verfügbar. Entsperre ihn und versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="../src/app/AppController.cpp" line="-11350"/>
+        <location filename="../src/app/AppController.cpp" line="-11345"/>
         <location line="+3783"/>
         <source>Lightning</source>
         <translation>Lightning</translation>
@@ -1677,13 +1677,13 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     <message>
         <location line="+1"/>
         <location line="+46"/>
-        <location line="+7803"/>
+        <location line="+7798"/>
         <location line="+1316"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location line="-9162"/>
+        <location line="-9157"/>
         <source>Connecting…</source>
         <translation>Verbindet …</translation>
     </message>
@@ -1755,27 +1755,27 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     </message>
     <message>
         <location line="+4"/>
-        <location line="+6158"/>
+        <location line="+6153"/>
         <location line="+9"/>
         <source>Lightning could not read the selected file.</source>
         <translation>Lightning konnte die ausgewählte Datei nicht lesen.</translation>
     </message>
     <message>
-        <location line="-6164"/>
+        <location line="-6159"/>
         <location line="+23"/>
-        <location line="+6156"/>
+        <location line="+6151"/>
         <source>A room-key import is already in progress.</source>
         <translation>Ein Raumschlüssel-Import läuft bereits.</translation>
     </message>
     <message>
-        <location line="-6176"/>
-        <location line="+6177"/>
+        <location line="-6171"/>
+        <location line="+6172"/>
         <location line="+1365"/>
         <source>Not signed in.</source>
         <translation>Nicht angemeldet.</translation>
     </message>
     <message>
-        <location line="-7540"/>
+        <location line="-7535"/>
         <source>The room-key import stopped because the account changed.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1924,14 +1924,14 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
     </message>
     <message>
         <location line="+8"/>
-        <location line="+2631"/>
+        <location line="+2626"/>
         <location line="+41"/>
         <location line="+201"/>
         <source>This build has no Rust SDK backend.</source>
         <translation>Diese Version enthält kein Rust-SDK-Backend.</translation>
     </message>
     <message>
-        <location line="-2569"/>
+        <location line="-2564"/>
         <source>That message is no longer available; showing the latest messages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2002,14 +2002,14 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Du bist nicht mehr in diesem Raum, daher kann er nicht geöffnet werden.</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+317"/>
         <location line="+48"/>
         <source>No room is open.</source>
         <translation>Es ist kein Raum geöffnet.</translation>
     </message>
     <message>
-        <location line="-1039"/>
-        <location line="+993"/>
+        <location line="-1034"/>
+        <location line="+988"/>
         <location line="+66"/>
         <source>Choose a file on this computer.</source>
         <translation>Wähle eine Datei auf diesem Computer aus.</translation>
@@ -2217,15 +2217,15 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation>Raumeinladung</translation>
     </message>
     <message>
-        <location line="-7458"/>
-        <location line="+7512"/>
+        <location line="-7453"/>
+        <location line="+7507"/>
         <location line="+987"/>
         <location line="+572"/>
         <source>That account is not signed in on this device.</source>
         <translation>Dieses Konto ist auf diesem Gerät nicht angemeldet.</translation>
     </message>
     <message>
-        <location line="-9085"/>
+        <location line="-9080"/>
         <source>That notification&apos;s account is not available, so nothing was sent. Open that account and try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2285,7 +2285,7 @@ Deine Verschlüsselungsschlüssel, deine Anmeldung und alle Nachrichten auf dem 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5207"/>
+        <location line="+5202"/>
         <source>That account&apos;s sign-in has expired. Sign in to it again.</source>
         <translation>Die Anmeldung dieses Kontos ist abgelaufen. Melde dich erneut an.</translation>
     </message>
@@ -22894,7 +22894,7 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
 <context>
     <name>PaneManager</name>
     <message>
-        <location filename="../src/app/PaneManager.cpp" line="+924"/>
+        <location filename="../src/app/PaneManager.cpp" line="+936"/>
         <source>Side-by-side panes need the Matrix SDK backend.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30999,12 +30999,12 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <location line="+7"/>
         <location line="+10"/>
         <location line="+51"/>
-        <location line="+3529"/>
+        <location line="+3536"/>
         <source>Lightning could not completely reset the local session for this account. Check the application logs and filesystem permissions, then try again.</source>
         <translation>Lightning konnte die lokale Sitzung dieses Kontos nicht vollständig zurücksetzen. Prüfe die Anwendungsprotokolle und die Dateisystemberechtigungen und versuche es dann erneut.</translation>
     </message>
     <message>
-        <location line="-3543"/>
+        <location line="-3550"/>
         <source>Local Lightning session rebuilt. The previous encryption store was moved aside, not deleted, and is still in this account&apos;s data directory. You can sign in again.</source>
         <translation>Lokale Lightning-Sitzung neu aufgebaut. Der vorherige Verschlüsselungsspeicher wurde beiseitegelegt, nicht gelöscht, und liegt weiterhin im Datenverzeichnis dieses Kontos. Du kannst dich erneut anmelden.</translation>
     </message>
@@ -31017,7 +31017,7 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <location line="+199"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+6779"/>
+        <location line="+6787"/>
         <location line="+161"/>
         <location line="+48"/>
         <location line="+27"/>
@@ -31026,15 +31026,15 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <translation>Nicht angemeldet.</translation>
     </message>
     <message>
-        <location line="-7282"/>
+        <location line="-7290"/>
         <location line="+59"/>
         <location line="+152"/>
-        <location line="+7077"/>
+        <location line="+7085"/>
         <source>Unknown room: %1</source>
         <translation>Unbekannter Raum: %1</translation>
     </message>
     <message>
-        <location line="-7284"/>
+        <location line="-7292"/>
         <location line="+59"/>
         <location line="+152"/>
         <source>Cannot send to encrypted rooms yet: Rust SDK encrypted send is not verified.</source>
@@ -31042,7 +31042,7 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
     </message>
     <message>
         <location line="+963"/>
-        <location line="+4190"/>
+        <location line="+4197"/>
         <location line="+98"/>
         <source>The sticker could not be sent.</source>
         <translation>Der Sticker konnte nicht gesendet werden.</translation>
@@ -31161,7 +31161,7 @@ Diese Verknüpfungen bleiben im Raumstatus erhalten. Öffne den Nachfolger über
         <translation>Der Raumverlauf konnte nicht geöffnet werden.</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+13"/>
         <source>Room-key import failed.</source>
         <translation>Der Raumschlüssel-Import ist fehlgeschlagen.</translation>
