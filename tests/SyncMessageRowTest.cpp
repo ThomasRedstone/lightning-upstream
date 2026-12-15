@@ -438,6 +438,14 @@ private slots:
         QVERIFY(client.roomInfo(room).lastMessagePreview.isEmpty());
 
         client.m_timelineTrackers[room].request(room);
+        const auto countInTimeline = [&client, &room](const QString &id) {
+            int n = 0;
+            for (const auto &row : client.timeline(room)) {
+                if (row.eventId == id)
+                    ++n;
+            }
+            return n;
+        };
         QJsonObject fromBob = syncedMessage(QStringLiteral("text"),
                                             QStringLiteral("bob again"), QString(),
                                             QStringLiteral("$bob-ignored"));
@@ -445,14 +453,21 @@ private slots:
         bobEvent.insert(QStringLiteral("sender"), QStringLiteral("@bob:example.org"));
         fromBob.insert(QStringLiteral("event"), bobEvent);
         client.handleRustEventForTest(fromBob);
-        QVERIFY2(sink.rows.isEmpty(), "the event took the mirror path, not PreviewOnly");
+        QCOMPARE(sink.rows.size(), 1);
+        QCOMPARE(sink.rows.first().eventId, QStringLiteral("$bob-ignored"));
+        QCOMPARE(sink.rows.first().body, QStringLiteral("bob again"));
+        QCOMPARE(countInTimeline(QStringLiteral("$bob-ignored")), 1);
         QVERIFY2(client.roomInfo(room).lastMessagePreview.isEmpty(),
                  "an ignored sender refilled the preview on the PreviewOnly path");
 
+        sink.rows.clear();
         client.handleRustEventForTest(syncedMessage(QStringLiteral("text"),
-                                                    QStringLiteral("from alice"), QString(),
-                                                    QStringLiteral("$alice-preview")));
-        QVERIFY(sink.rows.isEmpty());
+                                                     QStringLiteral("from alice"), QString(),
+                                                     QStringLiteral("$alice-preview")));
+        QCOMPARE(sink.rows.size(), 1);
+        QCOMPARE(sink.rows.first().eventId, QStringLiteral("$alice-preview"));
+        QCOMPARE(countInTimeline(QStringLiteral("$bob-ignored")), 1);
+        QCOMPARE(countInTimeline(QStringLiteral("$alice-preview")), 1);
         QCOMPARE(client.roomInfo(room).lastMessagePreview, QStringLiteral("from alice"));
 #endif
     }
