@@ -11959,7 +11959,7 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+242"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+243"/>
         <source>Unable to decrypt</source>
         <translation>Entschlüsselung nicht möglich</translation>
     </message>
@@ -12200,7 +12200,17 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
         <translation>Sprachnachricht</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="+20"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished">Anruf gestartet</translation>
+    </message>
+    <message>
+        <location line="-23"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
@@ -13495,7 +13505,7 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
 <context>
     <name>GlobalShortcutsPortal</name>
     <message>
-        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+203"/>
+        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+204"/>
         <source>Off.</source>
         <translation>Aus.</translation>
     </message>
@@ -13521,17 +13531,17 @@ Abmelden und erneut Anmelden ist die einzige Lösung.</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+250"/>
+        <location line="+256"/>
         <source>xdg-desktop-portal is not running, so there is nobody to ask for global shortcuts.</source>
         <translation>xdg-desktop-portal läuft nicht, daher kann niemand nach globalen Tastenkombinationen gefragt werden.</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-253"/>
         <source>Your desktop does not offer global shortcuts. It needs KDE Plasma 6, GNOME 48 or newer, or Hyprland.</source>
         <translation>Dein Desktop bietet keine globalen Tastenkombinationen an. Dafür wird KDE Plasma 6, GNOME 48 oder neuer oder Hyprland benötigt.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+60"/>
         <location line="+29"/>
         <source>Your desktop refused to start a global shortcuts session.</source>
         <translation>Dein Desktop hat es abgelehnt, eine Sitzung für globale Tastenkombinationen zu starten.</translation>
@@ -50277,7 +50287,7 @@ Vorgeschlagene Zielgruppe
 <context>
     <name>VideoControlBar</name>
     <message>
-        <location filename="../qml/VideoControlBar.qml" line="+131"/>
+        <location filename="../qml/VideoControlBar.qml" line="+97"/>
         <source>Track %1</source>
         <translation>Spur %1</translation>
     </message>
@@ -50380,7 +50390,7 @@ Vorgeschlagene Zielgruppe
         <translation>Videoplayer</translation>
     </message>
     <message>
-        <location line="+507"/>
+        <location line="+523"/>
         <source>Downloading…</source>
         <translation>Wird heruntergeladen…</translation>
     </message>
@@ -51210,7 +51220,7 @@ Vorgeschlagene Zielgruppe
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+2655"/>
+        <location filename="../src/main.cpp" line="+2656"/>
         <source>Native Qt/QML Matrix client. Backend: --backend={mock,http,rust}. Default: rust (http in builds without the Rust SDK).</source>
         <translation>Nativer Qt/QML-Matrix-Client. Backend: --backend={mock,http,rust}. Standard: rust (http in Versionen ohne das Rust-SDK).</translation>
     </message>

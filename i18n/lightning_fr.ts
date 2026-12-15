@@ -11959,7 +11959,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
 <context>
     <name>EventPreview</name>
     <message>
-        <location filename="../src/matrix/PreviewToken.h" line="+242"/>
+        <location filename="../src/matrix/PreviewToken.h" line="+243"/>
         <source>Unable to decrypt</source>
         <translation>Déchiffrement impossible</translation>
     </message>
@@ -12200,7 +12200,17 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Message vocal</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="+20"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Call started</source>
+        <translation type="unfinished">Appel lancé</translation>
+    </message>
+    <message>
+        <location line="-23"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
@@ -13495,7 +13505,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
 <context>
     <name>GlobalShortcutsPortal</name>
     <message>
-        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+203"/>
+        <location filename="../src/app/GlobalShortcutsPortal.cpp" line="+204"/>
         <source>Off.</source>
         <translation>Désactivé.</translation>
     </message>
@@ -13521,17 +13531,17 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     </message>
     <message>
         <location line="+61"/>
-        <location line="+250"/>
+        <location line="+256"/>
         <source>xdg-desktop-portal is not running, so there is nobody to ask for global shortcuts.</source>
         <translation>xdg-desktop-portal n&apos;est pas en cours d&apos;exécution, personne ne peut donc fournir les raccourcis globaux.</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-253"/>
         <source>Your desktop does not offer global shortcuts. It needs KDE Plasma 6, GNOME 48 or newer, or Hyprland.</source>
         <translation>Votre bureau ne propose pas de raccourcis globaux. Il faut KDE Plasma 6, GNOME 48 ou plus récent, ou Hyprland.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+60"/>
         <location line="+29"/>
         <source>Your desktop refused to start a global shortcuts session.</source>
         <translation>Votre bureau a refusé de démarrer une session de raccourcis globaux.</translation>
@@ -50277,7 +50287,7 @@ Audience proposée
 <context>
     <name>VideoControlBar</name>
     <message>
-        <location filename="../qml/VideoControlBar.qml" line="+131"/>
+        <location filename="../qml/VideoControlBar.qml" line="+97"/>
         <source>Track %1</source>
         <translation>Piste %1</translation>
     </message>
@@ -50380,7 +50390,7 @@ Audience proposée
         <translation>Lecteur vidéo</translation>
     </message>
     <message>
-        <location line="+507"/>
+        <location line="+523"/>
         <source>Downloading…</source>
         <translation>Téléchargement…</translation>
     </message>
@@ -51210,7 +51220,7 @@ Audience proposée
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+2655"/>
+        <location filename="../src/main.cpp" line="+2656"/>
         <source>Native Qt/QML Matrix client. Backend: --backend={mock,http,rust}. Default: rust (http in builds without the Rust SDK).</source>
         <translation>Client Matrix natif Qt/QML. Backend : --backend={mock,http,rust}. Par défaut : rust (http dans les versions sans le Rust SDK).</translation>
     </message>

@@ -1,5 +1,9 @@
 # Open items and the NOT TESTED inventory
 
+## 2026-12-15 — FIXED: a fresh DM's room-list preview read "Unable to decrypt" for a call event
+
+A decrypted call event now previews as "Call started"/"Call ended" (kind `call`), so a look that finds the call after its key arrived replaces the stale undecryptable marker; a still-undecryptable newest event keeps the honest placeholder.
+
 <## 2026-12-01 — OPEN CONTRACT: call media-key repair needs a fresh membership; no key request exists
 
 - No explicit repair action exists. The per-peer row for an undecryptable peer
@@ -131,7 +135,6 @@ An encrypted mention found by the post-gap fetch gets its summary card and Activ
 - `rtp stats ... kind=audio` reports the video jitterbuffer's loss (bundled session counter); diagnostic label only.
 - Signing in while the homeserver rate-limits logins (429) shows "Signing in…" with no explanation for minutes.
 - The sender's own room-list preview of a captioned image shows the filename, the other side shows the caption.
-- A fresh test DM's room-list preview read "Unable to decrypt" for a call event.
 - The per-user MSI registers its Add/Remove entry under HKLM.
 - The AppImage bundles only libgstvpx: `LIGHTNING_SHARE_ENCODER=hardware` cannot pick nvh264enc/VA there.
 - Toast click routing on Windows not re-tested (the rig runner runs elevated); last live PASS 2026-09-12.
@@ -362,17 +365,11 @@ implement the filter would answer with an empty set.
 - A-obs: "rtp stats: no audio leaving ... outbound=0" every 5 s after the first
   mute and unmute while audio flows. Not located in the code or reproduced; the
   only producer is `GstCallMediaBackend::handleStats`.
-- B09: the track menu now lists each heading above its tracks (verified
-  live). A pick does not stick, and it is NOT a Qt Multimedia limit: a plain
-  `MediaPlayer` on the same file keeps `activeAudioTrack` after a pick while
-  playing and while paused (measured 2026-11-01, six steps in a standalone
-  QML run). On the real card the property reads the new value straight after
-  the write and the menu then shows the old track with NO player source
-  change in that case (a source change only appears when the 6 s clip ends:
-  `handleEndOfMedia` then `resetPlayback`, which is intended). What restores
-  the default is undetermined. MITIGATED in `06ac6bf1`, which re-applies the
-  pick when the player reverts it; root cause not found, mitigation not
-  live-verified.
+- B09 FIXED: nothing restored the default in the player — the FFmpeg
+  backend emits no `activeTracksChanged`, so the tick stayed stale, and the
+  pick lived on the card and was wiped on close (`949dd082`); the budget
+  re-apply from `06ac6bf1` is removed, the card applies the remembered pick
+  when the tracks load.
 
 ## 2026-11-01 — KNOWN LIMIT: DMs created before 0.10.3 keep stock call power levels
 

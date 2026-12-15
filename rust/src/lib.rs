@@ -19748,6 +19748,51 @@ pub(crate) const CONVERSATION_EVENT_TYPES: &[&str] = &[
     "org.matrix.msc3381.poll.start",
 ];
 
+/// Decrypted call signaling previews as started/ended; never raises activity.
+pub(crate) const CALL_PREVIEW_EVENT_TYPES: &[&str] = &[
+    "m.call.invite",
+    "m.call.hangup",
+    "m.call.reject",
+    "m.rtc.notification",
+    "org.matrix.msc4075.rtc.notification",
+    "m.rtc.decline",
+    "org.matrix.msc4310.rtc.decline",
+];
+
+const CALL_ENDED_EVENT_TYPES: &[&str] = &[
+    "m.call.hangup",
+    "m.call.reject",
+    "m.rtc.decline",
+    "org.matrix.msc4310.rtc.decline",
+];
+
+pub(crate) fn call_preview_line(
+    raw: &matrix_sdk::ruma::serde::Raw<matrix_sdk::ruma::events::AnySyncTimelineEvent>,
+) -> Option<String> {
+    if raw.get_field::<serde_json::Value>("state_key").ok().flatten().is_some() {
+        return None;
+    }
+    let kind = raw.get_field::<String>("type").ok().flatten()?;
+    if !CALL_PREVIEW_EVENT_TYPES.contains(&kind.as_str()) {
+        return None;
+    }
+    let state = if CALL_ENDED_EVENT_TYPES.contains(&kind.as_str()) { "ended" } else { "started" };
+    Some(kind_preview("call", state))
+}
+
+pub(crate) fn call_preview_stamp_ms(
+    event: &matrix_sdk::deserialized_responses::TimelineEvent,
+) -> Option<u64> {
+    let raw = event.raw();
+    call_preview_line(raw)?;
+    let ts = u64::from(raw.get_field::<UInt>("origin_server_ts").ok().flatten()?);
+    if ts == 0 {
+        return None;
+    }
+    let own = event.timestamp_raw().map(|t| u64::from(t.get())).filter(|t| *t != 0);
+    Some(own.map_or(ts, |t| t.min(ts)))
+}
+
 pub(crate) fn conversation_timestamp_ms(
     raw: &matrix_sdk::ruma::serde::Raw<
         matrix_sdk::ruma::events::AnySyncTimelineEvent,
@@ -20387,6 +20432,7 @@ pub(crate) fn preview_english(line: &str) -> String {
         "audio" => "Audio".to_owned(),
         "voice" => "Voice message".to_owned(),
         "sticker" => "Sticker".to_owned(),
+        "call" => if arg == "ended" { "Call ended".to_owned() } else { "Call started".to_owned() },
         "poll" | "poll_question" => format!("Poll: {arg}"),
         "images" => format!("{arg} images"),
         "attachments" => format!("{arg} attachments"),
@@ -20420,6 +20466,9 @@ pub(crate) fn raw_event_preview_line(
             .join(" ")
     }
 
+    if let Some(line) = call_preview_line(raw) {
+        return line;
+    }
     let Ok(deserialized) = raw.deserialize() else {
         return String::new();
     };
@@ -32866,7 +32915,7 @@ mod conversation_recency_tests {
     use matrix_sdk::ruma::OwnedEventId;
     use serde_json::json;
 
-    use super::conversation_timestamp_ms;
+    use super::{conversation_timestamp_ms, preview_english, raw_event_preview_line};
 
     fn raw(value: serde_json::Value) -> Raw<AnySyncTimelineEvent> {
         Raw::from_json_string(value.to_string()).expect("valid raw event")
@@ -33007,6 +33056,30 @@ mod conversation_recency_tests {
             }));
             assert_eq!(conversation_timestamp_ms(&event), None, "{kind}");
         }
+    }
+
+    #[test]
+    fn a_decrypted_call_event_previews_as_a_call() {
+        let call = |kind: &str, content: serde_json::Value| {
+            let event = raw(json!({
+                "type": kind,
+                "event_id": "$call",
+                "sender": "@a:example.org",
+                "origin_server_ts": 1_700_000_000_007u64,
+                "content": content,
+            }));
+            preview_english(&raw_event_preview_line(&event))
+        };
+        assert_eq!(call("m.call.invite", json!({})), "Call started");
+        assert_eq!(call("m.rtc.notification", json!({ "notification_type": "ring" })), "Call started");
+        assert_eq!(
+            call("org.matrix.msc4075.rtc.notification", json!({ "notification_type": "ring" })),
+            "Call started"
+        );
+        assert_eq!(call("m.call.hangup", json!({})), "Call ended");
+        assert_eq!(call("m.call.reject", json!({})), "Call ended");
+        assert_eq!(call("m.rtc.decline", json!({})), "Call ended");
+        assert_eq!(call("org.matrix.msc4310.rtc.decline", json!({})), "Call ended");
     }
 
     #[test]
