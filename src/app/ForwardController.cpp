@@ -101,8 +101,9 @@ QString ForwardController::mediaCaption(const QVariantMap &snapshot)
         snapshot.value(QStringLiteral("body")).toString()).trimmed();
     const QString name =
         snapshot.value(QStringLiteral("mediaFilename")).toString().trimmed();
-    if (body.isEmpty() || name.isEmpty()
-        || body.compare(name, Qt::CaseInsensitive) == 0)
+    if (body.isEmpty()
+        || (!name.isEmpty()
+            && body.compare(name, Qt::CaseInsensitive) == 0))
         return {};
     return body;
 }

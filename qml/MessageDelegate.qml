@@ -1641,8 +1641,9 @@ Item {
         if (!mediaRowBody) return false
         var body = (model.body || "").trim()
         var name = (model.mediaFilename || "").trim()
-        return body.length > 0 && name.length > 0
-               && body.toLowerCase() !== name.toLowerCase()
+        return body.length > 0
+               && (name.length === 0
+                   || body.toLowerCase() !== name.toLowerCase())
     }
     readonly property bool isEmoteRow:
         model.eventType === 1 && model.redacted !== true

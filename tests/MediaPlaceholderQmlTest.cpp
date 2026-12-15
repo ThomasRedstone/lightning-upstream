@@ -1391,6 +1391,68 @@ QtObject {
         }
     }
 
+    void aFilenameLessImageAndGalleryShowTheirCaptions()
+    {
+        AppController controller(AppController::MockBackend);
+        QVariantMap fixture = baseFixture(controller);
+        fixture.insert(QStringLiteral("isImage"), true);
+        fixture.insert(QStringLiteral("mediaWidth"), 800);
+        fixture.insert(QStringLiteral("mediaHeight"), 600);
+        fixture.insert(QStringLiteral("mediaFilename"), QString{});
+        fixture.insert(QStringLiteral("body"),
+                       QStringLiteral("t104 single caption here"));
+        fixture.insert(QStringLiteral("mediaSourceAvailable"), true);
+        fixture.insert(QStringLiteral("mediaKey"),
+                       QStringLiteral("$fixture"));
+        Delegate d;
+        QVERIFY(createDelegate(controller, fixture, d));
+        QVERIFY2(QQmlProperty::read(d.root,
+                                     QStringLiteral("mediaCaptionBody"))
+                     .toBool(),
+                 "a filename-less body is not read as a caption");
+        auto *body = d.root->findChild<QQuickItem *>(
+            QStringLiteral("messageBody"));
+        QVERIFY(body != nullptr);
+        QVERIFY2(body->isVisible(), "filename-less caption hidden");
+        QVERIFY(body->property("text").toString()
+                    .contains(QStringLiteral("t104 single caption here")));
+
+        QVariantMap echo = fixture;
+        echo.insert(QStringLiteral("mediaFilename"),
+                    QStringLiteral("IMG_2041.jpg"));
+        echo.insert(QStringLiteral("body"), QStringLiteral("IMG_2041.jpg"));
+        Delegate e;
+        QVERIFY(createDelegate(controller, echo, e));
+        QVERIFY(!QQmlProperty::read(e.root,
+                                     QStringLiteral("mediaCaptionBody"))
+                      .toBool());
+        auto *echoBody = e.root->findChild<QQuickItem *>(
+            QStringLiteral("messageBody"));
+        QVERIFY(!echoBody || !echoBody->isVisible());
+
+        QVariantMap gallery = fixture;
+        gallery.insert(QStringLiteral("body"),
+                       QStringLiteral("t104 caption on image two"));
+        gallery.insert(QStringLiteral("galleryItems"), QVariantList{
+            galleryItem(QStringLiteral("$fixture"), QStringLiteral("image"),
+                        QString{}),
+            galleryItem(QStringLiteral("$fixture#item1"),
+                        QStringLiteral("image"), QString{}),
+        });
+        Delegate g;
+        QVERIFY(createDelegate(controller, gallery, g));
+        QVERIFY2(QQmlProperty::read(g.root,
+                                     QStringLiteral("mediaCaptionBody"))
+                     .toBool(),
+                 "a filename-less gallery caption is not read as a caption");
+        auto *galleryBody = g.root->findChild<QQuickItem *>(
+            QStringLiteral("messageBody"));
+        QVERIFY2(galleryBody && galleryBody->isVisible(),
+                 "filename-less gallery caption hidden");
+        QVERIFY(galleryBody->property("text").toString()
+                    .contains(QStringLiteral("t104 caption on image two")));
+    }
+
     void mediaCaptionsUseTheBodyFontSize_data()
     {
         QTest::addColumn<double>("scale");
