@@ -7084,6 +7084,51 @@ private slots:
         QVERIFY(unlock->unlocked());
         QVERIFY(unlock->vaultExists());
     }
+
+    void aCanonicalRootRecordedForAnotherAccountIsNotAdoptedAsVault()
+    {
+        auto *settings = m_controller->settings();
+        const QString alice = QStringLiteral("@alice:mock.local");
+        const QString bob = QStringLiteral("@bob:mock.local");
+        QVERIFY(settings->saveSession(
+            QStringLiteral("https://mock.local"), alice,
+            QStringLiteral("ALICEDEVICE"),
+            QStringLiteral("alice-fixture-token")));
+        QVERIFY(settings->saveSession(
+            QStringLiteral("https://mock.local"), bob,
+            QStringLiteral("BOBDEVICE"),
+            QStringLiteral("bob-fixture-token")));
+        settings->setStoreSlugFor(alice, QString());
+        settings->setStoreSlugFor(
+            bob, matrix::app_data::safeUserSlug(alice));
+        matrix::app_data::AccountIdentity identity;
+        QVERIFY(settings->resolveSavedIdentity(alice, &identity));
+        const QString dummyVaultPath = QDir(identity.accountRoot).filePath(
+            QStringLiteral("passphrase-vault.age"));
+        QVERIFY(QDir().mkpath(identity.accountRoot));
+        QFile::remove(dummyVaultPath);
+        {
+            QFile dummy(dummyVaultPath);
+            QVERIFY(dummy.open(QIODevice::WriteOnly));
+        }
+        const auto restore = qScopeGuard([&] {
+            QFile::remove(dummyVaultPath);
+            settings->setStoreSlugFor(alice, QString());
+            settings->setStoreSlugFor(bob, QString());
+            settings->setActiveAccountUserId(alice);
+            QCoreApplication::processEvents();
+        });
+
+        settings->setStoreSlugFor(alice,
+                                  QStringLiteral("alice_127.0.0.1_18008"));
+        settings->setActiveAccountUserId(QString());
+        settings->setActiveAccountUserId(alice);
+        QCoreApplication::processEvents();
+        auto *unlock = m_controller->storeUnlock();
+        QVERIFY(unlock->available());
+        QVERIFY2(!unlock->vaultExists(),
+                 "another account's recorded root was adopted as the vault root");
+    }
 #endif
 };
 

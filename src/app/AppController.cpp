@@ -1307,6 +1307,8 @@ AppController::AppController(Backend backend, bool screenshotDemo,
             const QString canonicalRoot =
                 matrix::app_data::accountRoot(identity.userId);
             if (!canonicalRoot.isEmpty() && canonicalRoot != vaultRoot
+                && !m_settings->isRecordedRootOfAnotherAccount(userId,
+                                                               canonicalRoot)
                 && !QFile::exists(QDir(vaultRoot).filePath(vaultName))
                 && QFile::exists(QDir(canonicalRoot).filePath(vaultName))) {
                 vaultRoot = canonicalRoot;
