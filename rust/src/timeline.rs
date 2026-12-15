@@ -1615,7 +1615,15 @@ impl TimelineRegistry {
         shrink_first: bool,
     ) {
         self.close_thread_views();
-        self.close_context();
+        // A jump can open this room's context before its live timeline.
+        let context_room = self
+            .active_context
+            .lock()
+            .ok()
+            .and_then(|guard| guard.as_ref().map(|ctx| ctx.room_id.clone()));
+        if context_room.as_deref() != Some(room_id.as_str()) {
+            self.close_context();
+        }
         self.close_thread_list();
         let mut closed = self.take_all_room_views();
         if let Ok(mut covers) = self.unthreaded_read_cover.lock() {
@@ -16724,6 +16732,30 @@ mod context_utd_tests {
         }
     }
 
+    fn queued_types(events: &EventQueueRef) -> Vec<String> {
+        let guard = events.lock().unwrap();
+        guard
+            .iter()
+            .filter_map(|raw| serde_json::from_str::<Value>(raw).ok())
+            .filter_map(|value| value["type"].as_str().map(str::to_owned))
+            .collect()
+    }
+
+    async fn wait_for_context_reset(events: &EventQueueRef) {
+        let deadline = Instant::now() + Duration::from_secs(12);
+        loop {
+            if queued_types(events).iter().any(|kind| kind == "context_reset") {
+                return;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "no context_reset; saw {:?}",
+                queued_types(events)
+            );
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    }
+
     async fn session_requests(server: &MatrixMockServer) -> Vec<String> {
         server
             .server()
@@ -16885,6 +16917,48 @@ mod context_utd_tests {
             assert!(
                 !fetched.iter().any(|session| session == "s-a"),
                 "a closed context fetched its key: {fetched:?}"
+            );
+        });
+    }
+
+    #[test]
+    fn opening_the_live_timeline_keeps_a_context_for_that_room() {
+        let runtime = runtime();
+        runtime.block_on(async {
+            let server = MatrixMockServer::new().await;
+            let client = test_client(&server).await;
+            let event = encrypted("$ctx-a:localhost", "s-a", 1_700_000_000_000);
+            sync_room(&client, std::slice::from_ref(&event)).await;
+            mount_context(&server, &event).await;
+
+            let events = queue();
+            let registry = Arc::new(TimelineRegistry::new(events.clone()));
+            registry.open_context(
+                &runtime,
+                client.clone(),
+                ROOM.to_owned(),
+                "$ctx-a:localhost".to_owned(),
+            );
+            wait_for_context_reset(&events).await;
+
+            registry.open_room(&runtime, client.clone(), ROOM.to_owned());
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            let types = queued_types(&events);
+            assert!(
+                !types.iter().any(|kind| kind == "context_closed"),
+                "opening the live timeline closed the room's context: {types:?}"
+            );
+            let still_open = {
+                let guard = registry.active_context.lock().unwrap();
+                guard.as_ref().map(|ctx| ctx.room_id.clone())
+            };
+            assert_eq!(still_open.as_deref(), Some(ROOM));
+
+            registry.open_room(&runtime, client.clone(), "!other:localhost".to_owned());
+            let types = queued_types(&events);
+            assert!(
+                types.iter().any(|kind| kind == "context_closed"),
+                "opening another room kept the context: {types:?}"
             );
         });
     }
