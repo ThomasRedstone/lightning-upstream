@@ -40275,7 +40275,7 @@ mod verification_failure_categories {
                 }
             }
             let requests = runtime
-                .block_on(async { _server.server().received_requests() })
+                .block_on(_server.server().received_requests())
                 .expect("recorded requests");
             let mut sends = Vec::new();
             for request in &requests {
