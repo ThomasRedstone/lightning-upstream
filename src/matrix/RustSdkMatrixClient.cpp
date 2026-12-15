@@ -9944,8 +9944,10 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
                 noteNotifiedEvent(roomId, timelineEvent);
                 if (result == SyncAppendResult::ReplacedEcho)
                     Q_EMIT eventChangedAt(roomId, at, timelineEvent);
-                else if (result == SyncAppendResult::Inserted)
+                else if (result == SyncAppendResult::Inserted) {
                     Q_EMIT eventInsertedAt(roomId, at, timelineEvent);
+                    Q_EMIT liveEventObserved(roomId, timelineEvent);
+                }
                 else
                     Q_EMIT eventAppended(roomId, timelineEvent);
             }
@@ -10011,8 +10013,10 @@ void RustSdkMatrixClient::handleTimelineEvent(const QJsonObject &event)
         && syncResult == SyncAppendResult::ReplacedEcho)
         Q_EMIT eventChangedAt(roomId, syncIndex, timelineEvent);
     else if (route == SyncRoute::MirrorAndAppend
-             && syncResult == SyncAppendResult::Inserted)
+             && syncResult == SyncAppendResult::Inserted) {
         Q_EMIT eventInsertedAt(roomId, syncIndex, timelineEvent);
+        Q_EMIT liveEventObserved(roomId, timelineEvent);
+    }
     else
         Q_EMIT eventAppended(roomId, timelineEvent);
 
