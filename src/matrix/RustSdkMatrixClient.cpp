@@ -4428,6 +4428,14 @@ void RustSdkMatrixClient::setKeepMediaOnDevice(bool enabled)
         qCWarning(lcRust) << "keep-media command rejected";
 }
 
+void RustSdkMatrixClient::setEventCacheRetentionDays(int days)
+{
+    const QString result = takeRustString(
+        mx_rust_set_event_cache_retention_days(days));
+    if (!result.isEmpty())
+        qCWarning(lcRust) << "event cache retention command rejected";
+}
+
 void RustSdkMatrixClient::setReadReceiptPrivacy(int mode)
 {
     m_readReceiptPrivacy = (mode < 0 || mode > 2) ? 0 : mode;

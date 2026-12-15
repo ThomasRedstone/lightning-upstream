@@ -707,6 +707,9 @@ AppController::AppController(Backend backend, bool screenshotDemo,
     connect(m_settings.get(), &SettingsManager::keepMediaOnDeviceChanged, this,
             [this] { applyKeepMediaOnDevice(); });
     applyKeepMediaOnDevice();
+    connect(m_settings.get(), &SettingsManager::eventCacheRetentionDaysChanged, this,
+            [this] { applyEventCacheRetentionDays(); });
+    applyEventCacheRetentionDays();
     connect(m_settings.get(), &SettingsManager::labsProtectFreshStoresChanged, this,
             [this] {
                 applyStoreProtectionPreference();
@@ -5275,6 +5278,14 @@ void AppController::applyKeepMediaOnDevice()
 {
 #ifdef ENABLE_RUST_SDK_BACKEND
     RustSdkMatrixClient::setKeepMediaOnDevice(m_settings->keepMediaOnDevice());
+#endif
+}
+
+void AppController::applyEventCacheRetentionDays()
+{
+#ifdef ENABLE_RUST_SDK_BACKEND
+    RustSdkMatrixClient::setEventCacheRetentionDays(
+        m_settings->eventCacheRetentionDays());
 #endif
 }
 

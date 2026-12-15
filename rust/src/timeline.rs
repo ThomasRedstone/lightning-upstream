@@ -1180,6 +1180,21 @@ impl TimelineRegistry {
     }
 
     #[cfg(test)]
+    pub(crate) fn set_active_thread_for_test(&self, room_id: &str, root_event_id: &str) {
+        self.reserve_thread_view(room_id, root_event_id).unwrap();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn poison_views_for_test(self: &Arc<Self>) {
+        let registry = Arc::clone(self);
+        let _ = std::thread::spawn(move || {
+            let _guard = registry.views.lock().unwrap();
+            panic!("poison views lock");
+        })
+        .join();
+    }
+
+    #[cfg(test)]
     pub(crate) fn set_active_timeline_for_test(&self, room_id: &str, timeline: Arc<Timeline>) {
         self.set_active_room_for_test(room_id);
         if let Some(view) = self.views.lock().unwrap().get_mut(room_id) {
@@ -1237,6 +1252,30 @@ impl TimelineRegistry {
                     .max_by_key(|view| view.room_gen)
                     .map(|view| view.room_id.clone())
             });
+    }
+
+    /// Rooms whose event cache a retention sweep must not clear: every open
+    /// room view, thread view, thread list and context target. `None` when a
+    /// lock cannot be read: the sweep must fail closed rather than guess.
+    pub(crate) fn protected_event_cache_room_ids(
+        &self,
+    ) -> Option<std::collections::HashSet<String>> {
+        let mut ids = std::collections::HashSet::new();
+        ids.extend(self.views.lock().ok()?.keys().cloned());
+        ids.extend(
+            self.thread_views
+                .lock()
+                .ok()?
+                .keys()
+                .map(|(room, _)| room.clone()),
+        );
+        if let Some(list) = self.active_thread_list.lock().ok()?.as_ref() {
+            ids.insert(list.room_id.clone());
+        }
+        if let Some(ctx) = self.active_context.lock().ok()?.as_ref() {
+            ids.insert(ctx.room_id.clone());
+        }
+        Some(ids)
     }
 
     pub(crate) fn any_view_open(&self) -> bool {
@@ -1660,6 +1699,7 @@ impl TimelineRegistry {
         let Ok(Some((room_gen, lifecycle))) = self.reserve_room_view(&room_id) else {
             return;
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_room_view_task(
             runtime, client.clone(), room_id.clone(), room_gen, lifecycle,
             previous_task,
@@ -1710,9 +1750,11 @@ impl TimelineRegistry {
         room_id: String,
     ) -> Result<(), String> {
         let Some((room_gen, lifecycle)) = self.reserve_room_view(&room_id)? else {
+            crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
             self.focus_room_view(runtime, client, &room_id);
             return Ok(());
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_room_view_task(
             runtime, client.clone(), room_id.clone(), room_gen, lifecycle, None,
         );
@@ -1966,6 +2008,7 @@ impl TimelineRegistry {
         else {
             return Ok(());
         };
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         self.spawn_thread_view_task(
             runtime, client, room_id, root_event_id, thread_gen, lifecycle,
         );
@@ -2093,6 +2136,7 @@ impl TimelineRegistry {
         }
         let registry = Arc::clone(self);
         let events = Arc::clone(&self.events);
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         let handle = runtime.spawn(open_context_task(
             registry, client, room_id, event_id, context_gen, lifecycle, events,
         ));
@@ -2232,6 +2276,7 @@ impl TimelineRegistry {
 
         let registry = Arc::clone(self);
         let events = Arc::clone(&self.events);
+        crate::eventcachecap::record_room_opened(runtime.handle(), &client, &room_id);
         let handle = runtime.spawn(open_thread_list_task(
             registry, client, room_id, list_gen, lifecycle, events,
         ));
