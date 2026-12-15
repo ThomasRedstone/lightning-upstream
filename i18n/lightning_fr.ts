@@ -8133,18 +8133,18 @@ Orientation EXIF : %4</translation>
     </message>
     <message>
         <location line="+293"/>
-        <location line="+919"/>
+        <location line="+921"/>
         <source>[encrypted message - E2EE not implemented yet]</source>
         <translation>[message chiffré — le chiffrement de bout en bout n&apos;est pas encore implémenté]</translation>
     </message>
     <message>
-        <location line="-901"/>
-        <location line="+923"/>
+        <location line="-903"/>
+        <location line="+927"/>
         <source>[encrypted media - E2EE not implemented yet]</source>
         <translation>[média chiffré — le chiffrement de bout en bout n&apos;est pas encore implémenté]</translation>
     </message>
     <message>
-        <location line="-635"/>
+        <location line="-637"/>
         <source>Send failed: %1</source>
         <translation>Échec de l&apos;envoi : %1</translation>
     </message>
@@ -12195,7 +12195,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../src/models/TimelineModel.cpp" line="+4031"/>
+        <location filename="../src/models/TimelineModel.cpp" line="+4034"/>
         <source>Voice message</source>
         <translation>Message vocal</translation>
     </message>
@@ -12877,7 +12877,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
 <context>
     <name>ForwardController</name>
     <message>
-        <location filename="../src/app/ForwardController.cpp" line="+179"/>
+        <location filename="../src/app/ForwardController.cpp" line="+180"/>
         <source>Photo</source>
         <translation>Photo</translation>
     </message>
@@ -14378,7 +14378,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+530"/>
         <source>Copy image</source>
         <translation>Copier l&apos;image</translation>
     </message>
@@ -14446,7 +14446,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../qml/MessageDelegate.qml" line="+7004"/>
+        <location filename="../qml/MessageDelegate.qml" line="+7005"/>
         <source>Image %1 of %2</source>
         <translation>Image %1 sur %2</translation>
     </message>
@@ -18972,12 +18972,12 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Paramètres de sécurité</translation>
     </message>
     <message>
-        <location line="-2314"/>
+        <location line="-2315"/>
         <source>Link</source>
         <translation>Lien</translation>
     </message>
     <message>
-        <location line="+3364"/>
+        <location line="+3365"/>
         <source>Open this thread</source>
         <translation>Ouvrir ce fil</translation>
     </message>
@@ -19015,12 +19015,12 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <location line="+15"/>
         <location line="+3225"/>
         <location line="+1324"/>
-        <location line="+1390"/>
+        <location line="+1391"/>
         <source>Retry</source>
         <translation>Réessayer</translation>
     </message>
     <message>
-        <location line="-5877"/>
+        <location line="-5878"/>
         <location line="+1648"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
@@ -19145,7 +19145,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Répondre dans un fil</translation>
     </message>
     <message>
-        <location line="-5422"/>
+        <location line="-5423"/>
         <source>Watch together</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19238,18 +19238,18 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     <message>
         <location line="+126"/>
         <location line="+30"/>
-        <location line="+2917"/>
+        <location line="+2918"/>
         <source>Review identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2138"/>
+        <location line="-2139"/>
         <location line="+10"/>
         <source>Copied</source>
         <translation type="unfinished">Copié</translation>
     </message>
     <message>
-        <location line="+1195"/>
+        <location line="+1196"/>
         <source>Your message, replied to by %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19354,12 +19354,12 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     </message>
     <message>
         <location line="+238"/>
-        <location line="+5409"/>
+        <location line="+5410"/>
         <source>Replies (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-5397"/>
+        <location line="-5398"/>
         <location line="+1213"/>
         <source>View replies</source>
         <translation type="unfinished"></translation>
@@ -19696,7 +19696,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Police</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <location line="+1"/>
         <source>Cancel download</source>
         <translation>Annuler le téléchargement</translation>
@@ -19747,13 +19747,13 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Aucune position reçue pour l’instant.</translation>
     </message>
     <message>
-        <location line="-5029"/>
+        <location line="-5030"/>
         <location line="+1680"/>
         <source>Edit</source>
         <translation>Modifier</translation>
     </message>
     <message>
-        <location line="-4673"/>
+        <location line="-4674"/>
         <source>%1 B</source>
         <translation>%1 o</translation>
     </message>
@@ -19787,22 +19787,22 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     <message>
         <location line="-728"/>
         <location line="+726"/>
-        <location line="+4682"/>
+        <location line="+4683"/>
         <location line="+479"/>
         <location line="+805"/>
         <source>GIF</source>
         <translation>GIF</translation>
     </message>
     <message>
-        <location line="-6692"/>
+        <location line="-6693"/>
         <location line="+53"/>
         <location line="+672"/>
-        <location line="+5586"/>
+        <location line="+5587"/>
         <source>Image</source>
         <translation>Image</translation>
     </message>
     <message>
-        <location line="-6309"/>
+        <location line="-6310"/>
         <source>Attachment</source>
         <translation>Pièce jointe</translation>
     </message>
@@ -19823,7 +19823,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         </translation>
     </message>
     <message>
-        <location line="+436"/>
+        <location line="+437"/>
         <source>A reply in a thread is waiting for keys</source>
         <translation>Une réponse dans un fil attend des clés</translation>
     </message>
@@ -19838,8 +19838,8 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Retour au salon</translation>
     </message>
     <message>
-        <location line="-3889"/>
-        <location line="+3921"/>
+        <location line="-3890"/>
+        <location line="+3922"/>
         <source>in thread</source>
         <translation>dans le fil</translation>
     </message>
@@ -19864,8 +19864,8 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>%1 • non envoyé : le serveur l&apos;a refusé</translation>
     </message>
     <message>
-        <location line="-2983"/>
-        <location line="+3009"/>
+        <location line="-2984"/>
+        <location line="+3010"/>
         <source>(edited)</source>
         <translation>(modifié)</translation>
     </message>
@@ -20100,19 +20100,19 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     <message>
         <location line="+645"/>
         <location line="+1058"/>
-        <location line="+306"/>
+        <location line="+307"/>
         <source>Download %1</source>
         <translation>Télécharger %1</translation>
     </message>
     <message>
-        <location line="-1362"/>
+        <location line="-1363"/>
         <location line="+1058"/>
-        <location line="+309"/>
+        <location line="+310"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
     <message>
-        <location line="-891"/>
+        <location line="-892"/>
         <source>Media server unreachable — retrying in %1 min</source>
         <translation>Serveur média injoignable — nouvelle tentative dans %1 min</translation>
     </message>
@@ -20128,10 +20128,10 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Échec du chargement de l&apos;autocollant — cliquez pour réessayer</translation>
     </message>
     <message>
-        <location line="-7113"/>
+        <location line="-7114"/>
         <location line="+57"/>
         <location line="+675"/>
-        <location line="+5584"/>
+        <location line="+5585"/>
         <location line="+1076"/>
         <location line="+93"/>
         <source>Video</source>
@@ -20144,12 +20144,12 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>vidéo</translation>
     </message>
     <message>
-        <location line="-7496"/>
+        <location line="-7497"/>
         <location line="+728"/>
-        <location line="+5688"/>
+        <location line="+5689"/>
         <location line="+1279"/>
         <location line="+2"/>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>File</source>
         <translation>Fichier</translation>
     </message>
@@ -20174,8 +20174,8 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
         <translation>Échec de l&apos;enregistrement</translation>
     </message>
     <message>
-        <location line="-1306"/>
-        <location line="+1364"/>
+        <location line="-1307"/>
+        <location line="+1365"/>
         <source>file</source>
         <translation>fichier</translation>
     </message>
@@ -45929,7 +45929,7 @@ Audience proposée
 <context>
     <name>SvgRaster</name>
     <message>
-        <location filename="../src/media/SvgRaster.h" line="+443"/>
+        <location filename="../src/media/SvgRaster.h" line="+444"/>
         <source>That SVG has no size. Add a width and height or a viewBox and try again.</source>
         <translation>Ce SVG n&apos;a pas de dimensions. Ajoutez une largeur et une hauteur, ou un viewBox, puis réessayez.</translation>
     </message>
@@ -48137,7 +48137,7 @@ Audience proposée
 <context>
     <name>TimelineModel</name>
     <message>
-        <location filename="../src/models/TimelineModel.cpp" line="-2458"/>
+        <location filename="../src/models/TimelineModel.cpp" line="-2460"/>
         <source>%1 changed their display name from “%2” to “%3” and changed their avatar.</source>
         <translation>%1 a changé son nom affiché de « %2 » en « %3 » et a changé son avatar.</translation>
     </message>
@@ -48202,7 +48202,7 @@ Audience proposée
         <translation>%1 personnes sont en train d&apos;écrire…</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>hidden spoiler</source>
         <translation type="unfinished"></translation>
     </message>

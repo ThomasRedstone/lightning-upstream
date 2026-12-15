@@ -8173,18 +8173,18 @@ Orientacja EXIF: %4</translation>
     </message>
     <message>
         <location line="+293"/>
-        <location line="+919"/>
+        <location line="+921"/>
         <source>[encrypted message - E2EE not implemented yet]</source>
         <translation>[zaszyfrowana wiadomość – E2EE jeszcze nie zaimplementowane]</translation>
     </message>
     <message>
-        <location line="-901"/>
-        <location line="+923"/>
+        <location line="-903"/>
+        <location line="+927"/>
         <source>[encrypted media - E2EE not implemented yet]</source>
         <translation>[zaszyfrowane multimedia – E2EE jeszcze nie zaimplementowane]</translation>
     </message>
     <message>
-        <location line="-635"/>
+        <location line="-637"/>
         <source>Send failed: %1</source>
         <translation>Wysyłanie nie powiodło się: %1</translation>
     </message>
@@ -12228,7 +12228,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/models/TimelineModel.cpp" line="+4031"/>
+        <location filename="../src/models/TimelineModel.cpp" line="+4034"/>
         <source>Voice message</source>
         <translation>Wiadomość głosowa</translation>
     </message>
@@ -12928,7 +12928,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
 <context>
     <name>ForwardController</name>
     <message>
-        <location filename="../src/app/ForwardController.cpp" line="+179"/>
+        <location filename="../src/app/ForwardController.cpp" line="+180"/>
         <source>Photo</source>
         <translation>Zdjęcie</translation>
     </message>
@@ -14434,7 +14434,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+530"/>
         <source>Copy image</source>
         <translation>Kopiuj obraz</translation>
     </message>
@@ -14502,7 +14502,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../qml/MessageDelegate.qml" line="+7004"/>
+        <location filename="../qml/MessageDelegate.qml" line="+7005"/>
         <source>Image %1 of %2</source>
         <translation>Obraz %1 z %2</translation>
     </message>
@@ -18939,7 +18939,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
 <context>
     <name>MessageDelegate</name>
     <message>
-        <location filename="../qml/MessageDelegate.qml" line="-6584"/>
+        <location filename="../qml/MessageDelegate.qml" line="-6585"/>
         <source>sending…</source>
         <translation>wysyłanie…</translation>
     </message>
@@ -18950,18 +18950,18 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3009"/>
+        <location line="+3010"/>
         <source>(edited)</source>
         <translation>(edytowano)</translation>
     </message>
     <message>
-        <location line="-3007"/>
-        <location line="+3921"/>
+        <location line="-3008"/>
+        <location line="+3922"/>
         <source>in thread</source>
         <translation>w wątku</translation>
     </message>
     <message>
-        <location line="-3477"/>
+        <location line="-3478"/>
         <source>%1 B</source>
         <translation>%1 B</translation>
     </message>
@@ -18985,14 +18985,14 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <location line="-735"/>
         <location line="+57"/>
         <location line="+675"/>
-        <location line="+5584"/>
+        <location line="+5585"/>
         <location line="+1076"/>
         <location line="+93"/>
         <source>Video</source>
         <translation>Wideo</translation>
     </message>
     <message>
-        <location line="-7483"/>
+        <location line="-7484"/>
         <source>Voice message</source>
         <translation>Wiadomość głosowa</translation>
     </message>
@@ -19005,32 +19005,32 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     <message>
         <location line="-728"/>
         <location line="+726"/>
-        <location line="+4682"/>
+        <location line="+4683"/>
         <location line="+479"/>
         <location line="+805"/>
         <source>GIF</source>
         <translation>GIF</translation>
     </message>
     <message>
-        <location line="-6692"/>
+        <location line="-6693"/>
         <location line="+53"/>
         <location line="+672"/>
-        <location line="+5586"/>
+        <location line="+5587"/>
         <source>Image</source>
         <translation>Obraz</translation>
     </message>
     <message>
-        <location line="-6310"/>
+        <location line="-6311"/>
         <location line="+728"/>
-        <location line="+5688"/>
+        <location line="+5689"/>
         <location line="+1279"/>
         <location line="+2"/>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>File</source>
         <translation>Plik</translation>
     </message>
     <message>
-        <location line="-7725"/>
+        <location line="-7727"/>
         <source>Attachment</source>
         <translation>Załącznik</translation>
     </message>
@@ -19064,7 +19064,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         </translation>
     </message>
     <message>
-        <location line="+242"/>
+        <location line="+243"/>
         <source>Today</source>
         <translation>Dzisiaj</translation>
     </message>
@@ -19137,7 +19137,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Przejdź do wiadomości od %1</translation>
     </message>
     <message>
-        <location line="-2519"/>
+        <location line="-2520"/>
         <source>Watch together</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19220,7 +19220,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     <message>
         <location line="+457"/>
         <location line="+30"/>
-        <location line="+2917"/>
+        <location line="+2918"/>
         <source>Review identity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19406,12 +19406,12 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <location line="+15"/>
         <location line="+3225"/>
         <location line="+1324"/>
-        <location line="+1390"/>
+        <location line="+1391"/>
         <source>Retry</source>
         <translation>Ponów</translation>
     </message>
     <message>
-        <location line="-5920"/>
+        <location line="-5921"/>
         <source>Verify this session</source>
         <translation type="unfinished">Zweryfikuj tę sesję</translation>
     </message>
@@ -19557,12 +19557,12 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     </message>
     <message>
         <location line="+69"/>
-        <location line="+5409"/>
+        <location line="+5410"/>
         <source>Replies (%1)</source>
         <translation>Odpowiedzi (%1)</translation>
     </message>
     <message>
-        <location line="-5397"/>
+        <location line="-5398"/>
         <location line="+1213"/>
         <source>View replies</source>
         <translation>Pokaż odpowiedzi</translation>
@@ -20071,25 +20071,25 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     <message>
         <location line="+645"/>
         <location line="+1058"/>
-        <location line="+306"/>
+        <location line="+307"/>
         <source>Download %1</source>
         <translation>Pobierz %1</translation>
     </message>
     <message>
-        <location line="-1363"/>
-        <location line="+1364"/>
+        <location line="-1364"/>
+        <location line="+1365"/>
         <source>file</source>
         <translation>plik</translation>
     </message>
     <message>
-        <location line="-1363"/>
+        <location line="-1364"/>
         <location line="+1058"/>
-        <location line="+309"/>
+        <location line="+310"/>
         <source>Download</source>
         <translation>Pobierz</translation>
     </message>
     <message>
-        <location line="-959"/>
+        <location line="-960"/>
         <source>Remove from the GIF picker</source>
         <translation>Usuń z wyboru GIF-ów</translation>
     </message>
@@ -20186,7 +20186,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
         <translation>Czcionka</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+50"/>
         <source>Saving…</source>
         <translation>Zapisywanie…</translation>
     </message>
@@ -46127,7 +46127,7 @@ Proponowani odbiorcy
 <context>
     <name>SvgRaster</name>
     <message>
-        <location filename="../src/media/SvgRaster.h" line="+443"/>
+        <location filename="../src/media/SvgRaster.h" line="+444"/>
         <source>That SVG has no size. Add a width and height or a viewBox and try again.</source>
         <translation>Ten plik SVG nie ma rozmiaru. Dodaj szerokość i wysokość lub viewBox i spróbuj ponownie.</translation>
     </message>
@@ -48362,7 +48362,7 @@ Proponowani odbiorcy
 <context>
     <name>TimelineModel</name>
     <message>
-        <location filename="../src/models/TimelineModel.cpp" line="-2458"/>
+        <location filename="../src/models/TimelineModel.cpp" line="-2460"/>
         <source>%1 changed their display name from “%2” to “%3” and changed their avatar.</source>
         <translation>%1 zmienił(a) nazwę wyświetlaną z „%2” na „%3” i zmienił(a) awatar.</translation>
     </message>
@@ -48427,7 +48427,7 @@ Proponowani odbiorcy
         <translation>Osoby piszące: %1…</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>hidden spoiler</source>
         <translation>ukryty spoiler</translation>
     </message>
