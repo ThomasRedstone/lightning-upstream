@@ -1249,11 +1249,15 @@ impl TimelineRegistry {
         if let Ok(threads) = self.thread_views.lock() {
             ids.extend(threads.keys().map(|(room, _)| room.clone()));
         }
-        if let Ok(Some(list)) = self.active_thread_list.lock() {
-            ids.insert(list.room_id.clone());
+        if let Ok(guard) = self.active_thread_list.lock() {
+            if let Some(list) = guard.as_ref() {
+                ids.insert(list.room_id.clone());
+            }
         }
-        if let Ok(Some(ctx)) = self.active_context.lock() {
-            ids.insert(ctx.room_id.clone());
+        if let Ok(guard) = self.active_context.lock() {
+            if let Some(ctx) = guard.as_ref() {
+                ids.insert(ctx.room_id.clone());
+            }
         }
         ids
     }
