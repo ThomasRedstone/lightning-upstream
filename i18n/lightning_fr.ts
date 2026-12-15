@@ -12207,7 +12207,7 @@ Seule une déconnexion puis une nouvelle connexion corrige ce problème.</transl
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Appel lancé</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-23"/>

@@ -12280,7 +12280,7 @@ Jedynym rozwiązaniem jest wylogowanie i ponowne zalogowanie.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Rozpoczęto połączenie</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

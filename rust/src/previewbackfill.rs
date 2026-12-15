@@ -197,11 +197,24 @@ pub(crate) fn conversation_filter() -> RoomEventFilter {
     filter
 }
 
+/// The look also asks for call types; `conversation_filter` stays conversation-only.
+pub(crate) fn look_filter() -> RoomEventFilter {
+    let mut filter = RoomEventFilter::default();
+    filter.types = Some(
+        crate::CONVERSATION_EVENT_TYPES
+            .iter()
+            .chain(crate::CALL_PREVIEW_EVENT_TYPES.iter())
+            .map(|kind| (*kind).to_owned())
+            .collect(),
+    );
+    filter
+}
+
 pub(crate) async fn look(room: &matrix_sdk::Room) -> Outcome {
     use matrix_sdk::room::MessagesOptions;
     let mut options = MessagesOptions::backward();
     options.limit = BACKFILL_LIMIT.into();
-    options.filter = conversation_filter();
+    options.filter = look_filter();
     let response = tokio::time::timeout(
         std::time::Duration::from_secs(20),
         room.messages(options),
@@ -725,7 +738,10 @@ mod tests {
             pick_preview(&page),
             Some(Outcome::Found(crate::kind_preview("call", "started"), 40, Some(uid("@a:x"))))
         );
-        let declined = vec![call("m.rtc.notification", 40, json!({ "declined_by": ["@b:x"] }))];
+        let declined = vec![
+            call("org.matrix.msc4310.rtc.decline", 40, json!({})),
+            call("m.rtc.notification", 30, json!({ "notification_type": "ring" })),
+        ];
         assert_eq!(
             pick_preview(&declined),
             Some(Outcome::Found(crate::kind_preview("call", "ended"), 40, Some(uid("@a:x"))))
@@ -1151,6 +1167,18 @@ mod tests {
         assert!(types.contains(&"m.room.message".to_owned()));
         assert!(types.contains(&"m.room.encrypted".to_owned()));
         assert!(!types.iter().any(|kind| kind.contains("call")));
+    }
+
+    #[test]
+    fn the_look_filter_also_asks_for_the_call_types() {
+        let look = look_filter().types.unwrap();
+        for kind in crate::CALL_PREVIEW_EVENT_TYPES {
+            assert!(look.contains(&(*kind).to_owned()), "{kind}");
+        }
+        let conversation = conversation_filter().types.unwrap();
+        for kind in crate::CALL_PREVIEW_EVENT_TYPES {
+            assert!(!conversation.contains(&(*kind).to_owned()), "{kind}");
+        }
     }
 
     // look() against a mock homeserver, with MORE than ten churn events above the

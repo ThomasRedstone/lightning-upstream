@@ -12254,7 +12254,7 @@ Signing out and signing in again is the only fix.</source>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Звонок начался</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-23"/>

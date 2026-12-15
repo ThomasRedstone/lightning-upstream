@@ -12207,7 +12207,7 @@ La única solución es cerrar sesión y volver a iniciarla.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Llamada iniciada</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-23"/>

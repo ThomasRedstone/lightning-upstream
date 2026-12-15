@@ -12254,7 +12254,7 @@ Vienintelis sprendimas – atsijungti ir prisijungti iš naujo.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Skambutis prasidėjo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-23"/>

@@ -19664,12 +19664,22 @@ pub(crate) const CONVERSATION_EVENT_TYPES: &[&str] = &[
     "org.matrix.msc3381.poll.start",
 ];
 
-/// Decrypted call signaling previews as a call; never raises activity.
+/// Decrypted call signaling previews as started/ended; never raises activity.
 pub(crate) const CALL_PREVIEW_EVENT_TYPES: &[&str] = &[
     "m.call.invite",
     "m.call.hangup",
+    "m.call.reject",
     "m.rtc.notification",
     "org.matrix.msc4075.rtc.notification",
+    "m.rtc.decline",
+    "org.matrix.msc4310.rtc.decline",
+];
+
+const CALL_ENDED_EVENT_TYPES: &[&str] = &[
+    "m.call.hangup",
+    "m.call.reject",
+    "m.rtc.decline",
+    "org.matrix.msc4310.rtc.decline",
 ];
 
 pub(crate) fn call_preview_line(
@@ -19682,13 +19692,7 @@ pub(crate) fn call_preview_line(
     if !CALL_PREVIEW_EVENT_TYPES.contains(&kind.as_str()) {
         return None;
     }
-    let declined = raw
-        .get_field::<serde_json::Value>("content")
-        .ok()
-        .flatten()
-        .and_then(|content| content.get("declined_by")?.as_array().map(|d| !d.is_empty()))
-        .unwrap_or(false);
-    let state = if kind == "m.call.hangup" || declined { "ended" } else { "started" };
+    let state = if CALL_ENDED_EVENT_TYPES.contains(&kind.as_str()) { "ended" } else { "started" };
     Some(kind_preview("call", state))
 }
 
@@ -32847,14 +32851,9 @@ mod conversation_recency_tests {
             "Call started"
         );
         assert_eq!(call("m.call.hangup", json!({})), "Call ended");
-        assert_eq!(
-            call("m.rtc.notification", json!({ "declined_by": ["@b:example.org"] })),
-            "Call ended"
-        );
-        assert_eq!(
-            call("m.rtc.notification", json!({ "declined_by": [] })),
-            "Call started"
-        );
+        assert_eq!(call("m.call.reject", json!({})), "Call ended");
+        assert_eq!(call("m.rtc.decline", json!({})), "Call ended");
+        assert_eq!(call("org.matrix.msc4310.rtc.decline", json!({})), "Call ended");
     }
 
     #[test]

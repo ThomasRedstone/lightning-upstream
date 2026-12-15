@@ -147,23 +147,22 @@ private Q_SLOTS:
     {
         German german;
         Installed on(&german);
-        const auto ingest = [](const QString &english, const QString &arg) {
+        RoomInfo previous;
+        previous.setPreview(Kind::Undecryptable);
+        QCOMPARE(previous.lastMessagePreview, QStringLiteral("Entschlüsselung fehlgeschlagen"));
+        const auto ingest = [&previous](const QString &english, const QString &arg) {
             return matrix::rust_rooms::roomInfoFromJson(
                 payload({ { QStringLiteral("last_message_preview"), english },
                           { QStringLiteral("last_message_preview_kind"), QStringLiteral("call") },
                           { QStringLiteral("last_message_preview_arg"), arg } }),
-                RoomInfo{}).lastMessagePreview;
+                previous);
         };
-        QCOMPARE(ingest(QStringLiteral("Call started"), QStringLiteral("started")),
-                 QStringLiteral("Anruf gestartet"));
-        QCOMPARE(ingest(QStringLiteral("Call ended"), QStringLiteral("ended")),
-                 QStringLiteral("Anruf beendet"));
-        const RoomInfo call = matrix::rust_rooms::roomInfoFromJson(
-            payload({ { QStringLiteral("last_message_preview"), QStringLiteral("Call started") },
-                      { QStringLiteral("last_message_preview_kind"), QStringLiteral("call") },
-                      { QStringLiteral("last_message_preview_arg"), QStringLiteral("started") } }),
-            RoomInfo{});
-        QCOMPARE(call.previewKind, Kind::Call);
+        const RoomInfo started = ingest(QStringLiteral("Call started"), QStringLiteral("started"));
+        QCOMPARE(started.previewKind, Kind::Call);
+        QCOMPARE(started.lastMessagePreview, QStringLiteral("Anruf gestartet"));
+        const RoomInfo ended = ingest(QStringLiteral("Call ended"), QStringLiteral("ended"));
+        QCOMPARE(ended.previewKind, Kind::Call);
+        QCOMPARE(ended.lastMessagePreview, QStringLiteral("Anruf beendet"));
     }
 
     void aNewMessageClearsTheKind()

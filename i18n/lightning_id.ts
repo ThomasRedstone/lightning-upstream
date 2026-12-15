@@ -12160,7 +12160,7 @@ Keluar lalu masuk lagi adalah satu-satunya perbaikan.</translation>
     <message>
         <location line="+1"/>
         <source>Call started</source>
-        <translation type="unfinished">Panggilan dimulai</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-23"/>
