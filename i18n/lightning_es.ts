@@ -1595,7 +1595,7 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/app/AppController.cpp" line="+12691"/>
+        <location filename="../src/app/AppController.cpp" line="+12704"/>
         <source>Room invitation</source>
         <translation>Invitación a una sala</translation>
     </message>
@@ -1959,8 +1959,8 @@ No toca tus claves de cifrado, tu inicio de sesión ni ningún mensaje del servi
         <translation>Lightning</translation>
     </message>
     <message>
-        <location line="-4749"/>
-        <location line="+8295"/>
+        <location line="-4762"/>
+        <location line="+8308"/>
         <source>All tab slots are in use. Close a tab before opening another.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -48265,7 +48265,7 @@ Audiencia propuesta
 <context>
     <name>TimelinePane</name>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="+1068"/>
+        <location filename="../qml/TimelinePane.qml" line="+1069"/>
         <source>Seen by 1 person</source>
         <translation>Visto por 1 persona</translation>
     </message>
@@ -48285,12 +48285,12 @@ Audiencia propuesta
     <message>
         <location filename="../qml/SpaceLobby.qml" line="-520"/>
         <location filename="../qml/TimelinePane.qml" line="+403"/>
-        <location line="+6199"/>
+        <location line="+6220"/>
         <source>Space</source>
         <translation>Espacio</translation>
     </message>
     <message>
-        <location filename="../qml/TimelinePane.qml" line="-7186"/>
+        <location filename="../qml/TimelinePane.qml" line="-7207"/>
         <location line="+988"/>
         <source>Home</source>
         <translation>Inicio</translation>
@@ -48403,12 +48403,12 @@ Audiencia propuesta
     <message>
         <location line="+16"/>
         <location line="+2"/>
-        <location line="+4445"/>
+        <location line="+4466"/>
         <source>Room information</source>
         <translation>Información de la sala</translation>
     </message>
     <message>
-        <location line="-4434"/>
+        <location line="-4455"/>
         <location line="+1"/>
         <source>More room actions</source>
         <translation>Más acciones de la sala</translation>
@@ -48705,7 +48705,7 @@ Audiencia propuesta
         <translation>No se pudo completar la búsqueda.</translation>
     </message>
     <message>
-        <location line="+3069"/>
+        <location line="+3090"/>
         <location line="+27"/>
         <location line="+470"/>
         <source>Loading older messages…</source>
@@ -49115,9 +49115,9 @@ Audiencia propuesta
     </message>
     <message>
         <location line="+299"/>
-        <location filename="../qml/TimelinePane.qml" line="-7684"/>
+        <location filename="../qml/TimelinePane.qml" line="-7705"/>
         <location line="+5"/>
-        <location line="+7856"/>
+        <location line="+7877"/>
         <source>Room</source>
         <translation>Sala</translation>
     </message>
@@ -49184,13 +49184,13 @@ Audiencia propuesta
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-6801"/>
+        <location line="-6822"/>
         <location line="+65"/>
         <source>View profile</source>
         <translation>Ver perfil</translation>
     </message>
     <message>
-        <location line="+6018"/>
+        <location line="+6039"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.svg)</source>
         <translation>Imágenes (*.png *.jpg *.jpeg *.gif *.webp *.svg)</translation>
     </message>
@@ -49267,7 +49267,7 @@ Audiencia propuesta
         <translation>Suelta archivos para adjuntarlos</translation>
     </message>
     <message>
-        <location line="-5951"/>
+        <location line="-5972"/>
         <source>Join space</source>
         <translation>Unirse al espacio</translation>
     </message>

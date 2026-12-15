@@ -400,6 +400,7 @@ Rectangle {
         function onTargetChanged() {
             // The pane announces its new room before its timeline reloads.
             root.rememberSelectionOnScreen()
+            timeline.saveLeavingPosition(root.selectionRoomId)
             root.selectionRoomId = ""
             root.keyboardSelectedEventId = ""
             root.resumeSelectedEventId = ""
@@ -4379,11 +4380,13 @@ Rectangle {
                 property string roomJoinRule: root.currentRoom.joinRule || ""
                 property var expandedStateGroups: ({})
                 property var lastRoomSnapshot: null
-                function roomPositionSnapshot() {
-                    if (pane.roomId === "" || root.focusedContextActive)
+                function roomPositionSnapshot(roomId) {
+                    var snapshotRoomId = roomId !== undefined
+                                         ? roomId : pane.roomId
+                    if (snapshotRoomId === "" || root.focusedContextActive)
                         return null
                     if (stickToBottom) {
-                        return { roomId: pane.roomId, eventId: "",
+                        return { roomId: snapshotRoomId, eventId: "",
                                  pixelOffset: 0, viewRow: 0,
                                  followingLatest: true }
                     }
@@ -4394,10 +4397,29 @@ Rectangle {
                         eventId = eventIdAtViewRow(probe)
                     if (eventId === "") return null
                     var item = itemAtViewRow(viewRowForStableId(eventId))
-                    return { roomId: pane.roomId, eventId: eventId,
+                    return { roomId: snapshotRoomId, eventId: eventId,
                              pixelOffset: item
                                  ? contentY - anchorPositionForItem(item) : 0,
                              viewRow: row, followingLatest: false }
+                }
+                function saveLeavingPosition(roomId) {
+                    if (roomId === "" || roomId === pane.roomId)
+                        return
+                    scrollSettleTimer.stop()
+                    if (!app.loggedIn || root.threadInMainView || !pane.timeline
+                            || pane.timeline.roomId !== roomId
+                            || !presentationReady || restoreHoldsGate
+                            || navigationPendingId !== "")
+                        return
+                    var snapshot = roomPositionSnapshot(roomId)
+                    if (!snapshot)
+                        return
+                    if (snapshot.followingLatest)
+                        pane.pagination.saveFollowingLatest(roomId)
+                    else
+                        pane.pagination.saveScrollAnchor(
+                                    roomId, snapshot.eventId,
+                                    snapshot.pixelOffset, false)
                 }
                 function saveRoomPosition() {
                     if (root.threadInMainView)
