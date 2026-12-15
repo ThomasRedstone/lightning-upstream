@@ -125,12 +125,13 @@ public:
     Selection microphoneSelection() const;
     Selection speakerSelection() const;
 
-    /// Test seam: Qt's (possibly stale) speaker/microphone rows plus the
-    /// independently probed names actually present on the sound server.
+    /// Test seam: replaces Qt's speaker/microphone enumeration (which may
+    /// be stale); the rows are trusted until `applyPresentAudioForTest`
+    /// feeds independently probed names through the production apply path.
     void setAudioDevicesForTest(const QVariantList &speakers,
-                                const QVariantList &microphones,
-                                const QSet<QString> &presentSpeakers,
-                                const QSet<QString> &presentMicrophones);
+                                const QVariantList &microphones);
+    void applyPresentAudioForTest(const QSet<QString> &presentSpeakers,
+                                  const QSet<QString> &presentMicrophones);
 
 Q_SIGNALS:
     void devicesChanged();
@@ -172,9 +173,7 @@ private:
     mutable bool m_hasTestAudioDevices = false;
     mutable QSet<QString> m_presentSpeakers;
     mutable QSet<QString> m_presentMicrophones;
-    mutable QSet<QString> m_lastProbedSpeakers;
-    mutable QSet<QString> m_lastProbedMicrophones;
     mutable bool m_presentAudioKnown = false;
-    mutable bool m_probeAnswered = false;
     std::atomic_bool m_probeRunning{false};
+    std::atomic_bool m_probePending{false};
 };

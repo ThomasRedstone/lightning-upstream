@@ -1,5 +1,6 @@
 #include "calls/CallDeviceController.h"
 
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QAudioDevice>
 #include <QCameraDevice>
@@ -78,7 +79,8 @@ bool pumpPulseUntil(pa_mainloop *mainloop, pa_context *context,
 
 bool probePulseAudioNames(PulseDeviceNames *out)
 {
-    if (!lightning::calls::pulseServerReachable())
+    if (!lightning::calls::qtPulseThreadRunning()
+        || !lightning::calls::pulseServerReachable())
         return false;
     pa_mainloop *mainloop = pa_mainloop_new();
     if (!mainloop)
@@ -747,25 +749,30 @@ void CallDeviceController::launchPresentAudioProbe()
     if (m_hasTestAudioDevices)
         return;
     bool expected = false;
-    if (!m_probeRunning.compare_exchange_strong(expected, true))
+    if (!m_probeRunning.compare_exchange_strong(expected, true)) {
+        m_probePending.store(true);
         return;
+    }
     QPointer<CallDeviceController> guard(this);
     std::thread([guard] {
         PulseDeviceNames names;
         const bool answered = probePulseAudioNames(&names);
-        if (auto *self = guard.data()) {
-            QMetaObject::invokeMethod(
-                self,
-                [guard, answered, names] {
-                    auto *devices = guard.data();
-                    if (!devices)
-                        return;
-                    devices->m_probeRunning.store(false);
-                    if (answered)
-                        devices->applyPresentAudio(names.sinks, names.sources);
-                },
-                Qt::QueuedConnection);
-        }
+        QCoreApplication *app = QCoreApplication::instance();
+        if (!app)
+            return;
+        QMetaObject::invokeMethod(
+            app,
+            [guard, answered, names] {
+                auto *devices = guard.data();
+                if (!devices)
+                    return;
+                devices->m_probeRunning.store(false);
+                if (answered)
+                    devices->applyPresentAudio(names.sinks, names.sources);
+                if (devices->m_probePending.exchange(false))
+                    devices->launchPresentAudioProbe();
+            },
+            Qt::QueuedConnection);
     }).detach();
 #endif
 }
@@ -776,12 +783,9 @@ void CallDeviceController::applyPresentAudio(const QStringList &speakers,
     const QSet<QString> presentSpeakers(speakers.begin(), speakers.end());
     const QSet<QString> presentMicrophones(microphones.begin(),
                                            microphones.end());
-    if (m_probeAnswered && presentSpeakers == m_lastProbedSpeakers
-        && presentMicrophones == m_lastProbedMicrophones)
+    if (m_presentAudioKnown && presentSpeakers == m_presentSpeakers
+        && presentMicrophones == m_presentMicrophones)
         return;
-    m_lastProbedSpeakers = presentSpeakers;
-    m_lastProbedMicrophones = presentMicrophones;
-    m_probeAnswered = true;
 
     bool anyListed = false;
     for (const AudioDeviceRow &row : speakerRows()) {
@@ -822,9 +826,7 @@ void CallDeviceController::applyPresentAudio(const QStringList &speakers,
 }
 
 void CallDeviceController::setAudioDevicesForTest(
-    const QVariantList &speakers, const QVariantList &microphones,
-    const QSet<QString> &presentSpeakers,
-    const QSet<QString> &presentMicrophones)
+    const QVariantList &speakers, const QVariantList &microphones)
 {
     const auto rows = [](const QVariantList &list) {
         QList<AudioDeviceRow> out;
@@ -839,20 +841,17 @@ void CallDeviceController::setAudioDevicesForTest(
     m_testSpeakers = rows(speakers);
     m_testMicrophones = rows(microphones);
     m_hasTestAudioDevices = true;
-    m_presentSpeakers = presentSpeakers;
-    m_presentMicrophones = presentMicrophones;
-    m_lastProbedSpeakers = presentSpeakers;
-    m_lastProbedMicrophones = presentMicrophones;
-    bool anyListed = false;
-    for (const AudioDeviceRow &row : m_testSpeakers) {
-        if (presentSpeakers.contains(row.id))
-            anyListed = true;
-    }
-    for (const AudioDeviceRow &row : m_testMicrophones) {
-        if (presentMicrophones.contains(row.id))
-            anyListed = true;
-    }
-    m_presentAudioKnown = anyListed;
-    m_probeAnswered = true;
+    m_presentSpeakers.clear();
+    m_presentMicrophones.clear();
+    m_presentAudioKnown = false;
     announceDeviceState();
+}
+
+void CallDeviceController::applyPresentAudioForTest(
+    const QSet<QString> &presentSpeakers,
+    const QSet<QString> &presentMicrophones)
+{
+    applyPresentAudio(QStringList(presentSpeakers.begin(), presentSpeakers.end()),
+                      QStringList(presentMicrophones.begin(),
+                                  presentMicrophones.end()));
 }

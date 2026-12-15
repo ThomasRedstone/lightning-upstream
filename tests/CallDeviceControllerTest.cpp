@@ -196,13 +196,19 @@ private Q_SLOTS:
             device.insert(QStringLiteral("isDefault"), isDefault);
             return QVariant(device);
         };
-        // Qt still lists null2; the sound server no longer has it.
+        // Qt still lists null2; nothing has contradicted it yet.
         devices.setAudioDevicesForTest(
             {row(QStringLiteral("null"), true),
              row(QStringLiteral("null2"), false)},
-            {}, {QStringLiteral("null")}, {});
+            {});
 
         devices.selectSpeaker(QStringLiteral("null2"));
+        QVERIFY(!devices.preferredSpeakerMissing());
+        QCOMPARE(devices.activeSpeakerId(), QStringLiteral("null2"));
+        QCOMPARE(devices.speakers().size(), 2);
+
+        // The sound server no longer has null2.
+        devices.applyPresentAudioForTest({QStringLiteral("null")}, {});
         QVERIFY2(devices.preferredSpeakerMissing(),
                  "the stale Qt list kept the removed output in use");
         QVERIFY2(devices.activeSpeakerId().isEmpty(),
@@ -239,11 +245,16 @@ private Q_SLOTS:
         devices.setAudioDevicesForTest(
             {row(QStringLiteral("null"), true)},
             {row(QStringLiteral("null.monitor"), true),
-             row(QStringLiteral("virtmic"), false)},
-            {QStringLiteral("null")}, {QStringLiteral("null.monitor")});
+             row(QStringLiteral("virtmic"), false)});
 
         devices.selectMicrophone(QStringLiteral("virtmic"));
         devices.setMicrophonePinned(true);
+        QVERIFY(!devices.preferredMicrophoneMissing());
+        QCOMPARE(devices.activeMicrophoneId(), QStringLiteral("virtmic"));
+        QCOMPARE(devices.microphones().size(), 2);
+
+        devices.applyPresentAudioForTest({QStringLiteral("null")},
+                                         {QStringLiteral("null.monitor")});
         QVERIFY2(devices.preferredMicrophoneMissing(),
                  "the stale Qt list kept the removed pinned microphone");
         QVERIFY(devices.activeMicrophoneId().isEmpty());
@@ -276,13 +287,14 @@ private Q_SLOTS:
             device.insert(QStringLiteral("isDefault"), true);
             return QVariant(device);
         };
-        // Another backend's names: filtering by them would empty the menus.
         devices.setAudioDevicesForTest(
             {row(QStringLiteral("dev-speaker"))},
-            {row(QStringLiteral("dev-mic"))},
-            {QStringLiteral("other-speaker")}, {QStringLiteral("other-mic")});
+            {row(QStringLiteral("dev-mic"))});
 
         devices.selectSpeaker(QStringLiteral("dev-speaker"));
+        // Another backend's names: filtering by them would empty the menus.
+        devices.applyPresentAudioForTest(
+            {QStringLiteral("other-speaker")}, {QStringLiteral("other-mic")});
         QVERIFY(!devices.preferredSpeakerMissing());
         QCOMPARE(devices.activeSpeakerId(),
                  QStringLiteral("dev-speaker"));
@@ -291,6 +303,46 @@ private Q_SLOTS:
         devices.selectMicrophone(QStringLiteral("dev-mic"));
         QVERIFY(!devices.preferredMicrophoneMissing());
         QCOMPARE(devices.microphones().size(), 1);
+    }
+
+    void anUnappliedProbeAppliesWhenTheRowsCatchUp()
+    {
+        SettingsManager settings;
+        CallDeviceController devices;
+        devices.setSettings(&settings);
+        const auto row = [](const QString &id, bool isDefault) {
+            QVariantMap device;
+            device.insert(QStringLiteral("id"), id);
+            device.insert(QStringLiteral("description"), id);
+            device.insert(QStringLiteral("isDefault"), isDefault);
+            return QVariant(device);
+        };
+        devices.setAudioDevicesForTest(
+            {row(QStringLiteral("speaker-gone"), false),
+             row(QStringLiteral("speaker-b"), true)},
+            {});
+
+        devices.selectSpeaker(QStringLiteral("speaker-gone"));
+        devices.applyPresentAudioForTest({QStringLiteral("speaker-a")}, {});
+        QVERIFY2(!devices.preferredSpeakerMissing(),
+                 "a probe naming no listed device was applied anyway");
+        QCOMPARE(devices.activeSpeakerId(), QStringLiteral("speaker-gone"));
+        QCOMPARE(devices.speakers().size(), 2);
+
+        // The rows catch up with the probed name; the identical sets must
+        // apply now, not be remembered as already handled.
+        devices.setAudioDevicesForTest(
+            {row(QStringLiteral("speaker-a"), true),
+             row(QStringLiteral("speaker-gone"), false)},
+            {});
+        devices.applyPresentAudioForTest({QStringLiteral("speaker-a")}, {});
+        QVERIFY2(devices.preferredSpeakerMissing(),
+                 "the identical probe sets never applied after the rows changed");
+        QCOMPARE(devices.speakers().size(), 1);
+        QCOMPARE(devices.speakers().first().toMap()
+                     .value(QStringLiteral("id"))
+                     .toString(),
+                 QStringLiteral("speaker-a"));
     }
 
     void deviceNoticesWrapInsideTheMenu()
