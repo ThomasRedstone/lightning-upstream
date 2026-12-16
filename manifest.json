@@ -4,7 +4,7 @@
     "version": "0.10.1",
     "description": "Native Qt Matrix client",
     "framework": "@CLICK_FRAMEWORK@",
-    "maintainer": "Thomas Redstone <redders@gmail.com>",
+    "maintainer": "Thomas Redstone <thomas@redstone.me.uk>",
     "architecture": "@CLICK_ARCH@",
     "hooks": {
         "lightning": {

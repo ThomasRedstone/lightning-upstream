@@ -1,11 +1,10 @@
 {
-    "policy_version": 2404.2,
+    "policy_version": "@APPARMOR_POLICY@",
     "policy_groups": [
         "networking",
         "accounts",
         "audio",
         "content_exchange",
         "content_exchange_source"
-    ],
-    "template": "ubuntu-sdk"
+    ]
 }
