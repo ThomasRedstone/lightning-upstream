@@ -14,11 +14,10 @@ build_args:
   # every packaging build configures this way. Omitting it built 1200+
   # targets per click and dominated the cycle time.
   - -DBUILD_TESTING=OFF
-  # Diagnosing a confined app on a phone is expensive — no external
-  # driving, journald over ssh, failures minutes apart. The sender is
-  # compiled into device builds and still needs LIGHTNING_TELEMETRY=1 at
-  # runtime, so it stays inert until a capture is actually wanted.
-  - -DLIGHTNING_ENABLE_TELEMETRY=ON
+  # Store builds carry no telemetry sender at all. For a private diagnostic
+  # click, flip this to ON (the sender then still needs LIGHTNING_TELEMETRY=1
+  # at runtime via telemetry.env; see packaging/ubuntu-touch/README.md).
+  - -DLIGHTNING_ENABLE_TELEMETRY=OFF
   # Notifications on the phone come through lomiri-push-service; this adds
   # the registration and the bin/lightning-push-helper the push hook runs.
   - -DLIGHTNING_ENABLE_UBUNTU_TOUCH_PUSH=ON
